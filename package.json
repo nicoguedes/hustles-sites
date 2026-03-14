@@ -9,6 +9,8 @@
     "build:calcfree": "pnpm --filter calcfree build",
     "build:slimpdf": "pnpm --filter slimpdf build",
     "build:geradorfacil": "pnpm --filter geradorfacil build",
+    "dev:calculepro": "pnpm --filter @hustles/calculepro dev",
+    "build:calculepro": "pnpm --filter @hustles/calculepro build",
     "lint": "turbo lint"
   },
   "devDependencies": {
