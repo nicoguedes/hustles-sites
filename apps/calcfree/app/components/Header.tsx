@@ -23,7 +23,18 @@ export function Header() {
           href="/"
           className="text-xl font-bold text-primary-600 dark:text-primary-400"
         >
-          <img src="/logo.svg" alt="CalcFree" className="h-8" />
+          <svg viewBox="0 0 200 40" className="h-8" aria-label="CalcFree">
+            <defs>
+              <linearGradient id="cf-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style={{stopColor:'#4F46E5'}}/>
+                <stop offset="100%" style={{stopColor:'#7C3AED'}}/>
+              </linearGradient>
+            </defs>
+            <rect width="36" height="36" rx="8" x="2" y="2" fill="url(#cf-grad)"/>
+            <text x="20" y="28" textAnchor="middle" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="800" fontSize="20" fill="white">C</text>
+            <text x="48" y="28" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="700" fontSize="22" fill="currentColor">Calc</text>
+            <text x="100" y="28" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="700" fontSize="22" fill="#4F46E5">Free</text>
+          </svg>
         </Link>
 
         {/* Desktop nav */}

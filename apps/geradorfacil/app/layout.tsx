@@ -83,12 +83,20 @@ export default function RootLayout({
                 href="/"
                 className="text-xl font-bold bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent"
               >
-                <img src="/logo.svg" alt="GeradorFacil" className="h-8" />
+                <svg viewBox="0 0 260 40" className="h-8" aria-label="GeradorFácil">
+                  <defs>
+                    <linearGradient id="gf-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" style={{stopColor:'#059669'}}/>
+                      <stop offset="100%" style={{stopColor:'#0D9488'}}/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="36" height="36" rx="8" x="2" y="2" fill="url(#gf-grad)"/>
+                  <text x="20" y="28" textAnchor="middle" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="800" fontSize="20" fill="white">G</text>
+                  <text x="48" y="28" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="700" fontSize="22" fill="currentColor">Gerador</text>
+                  <text x="141" y="28" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="700" fontSize="22" fill="#059669">Fácil</text>
+                </svg>
               </a>
               <nav className="hidden md:flex items-center gap-1">
-                <span className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mr-2">
-                  Geradores
-                </span>
                 {navLinks.slice(0, 5).map((link) => (
                   <a
                     key={link.href}
@@ -98,9 +106,7 @@ export default function RootLayout({
                     {link.label}
                   </a>
                 ))}
-                <span className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mx-2">
-                  Ferramentas
-                </span>
+                <div className="w-px h-5 bg-gray-300 dark:bg-gray-700 mx-1" />
                 {navLinks.slice(5).map((link) => (
                   <a
                     key={link.href}

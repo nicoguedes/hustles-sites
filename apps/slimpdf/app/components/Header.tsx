@@ -26,7 +26,18 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2 group">
-            <img src="/logo.svg" alt="SlimPDF" className="h-8" />
+            <svg viewBox="0 0 200 40" className="h-8" aria-label="SlimPDF">
+              <defs>
+                <linearGradient id="sp-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style={{stopColor:'#EA580C'}}/>
+                  <stop offset="100%" style={{stopColor:'#DC2626'}}/>
+                </linearGradient>
+              </defs>
+              <rect width="36" height="36" rx="8" x="2" y="2" fill="url(#sp-grad)"/>
+              <text x="20" y="28" textAnchor="middle" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="800" fontSize="20" fill="white">S</text>
+              <text x="48" y="28" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="700" fontSize="22" fill="currentColor">Slim</text>
+              <text x="97" y="28" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="700" fontSize="22" fill="#EA580C">PDF</text>
+            </svg>
           </Link>
 
           {/* Desktop Nav */}
