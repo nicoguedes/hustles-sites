@@ -45,6 +45,9 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  other: {
+    'google-adsense-account': 'ca-pub-5145090180776915',
+  },
   icons: {
     icon: '/favicon.svg',
   },
@@ -67,10 +70,9 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={inter.className}>
       <head>
-        {/* AdSense placeholder */}
         <Script
           async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5145090180776915"
           strategy="afterInteractive"
           crossOrigin="anonymous"
         />

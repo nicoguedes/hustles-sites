@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Header } from './components/Header';
+import { Footer } from './components/Footer';
 import { AdPlaceholder } from './components/AdPlaceholder';
 
 const calculators = [
@@ -60,6 +62,7 @@ const calculators = [
 export default function HomePage() {
   return (
     <>
+      <Header />
       {/* JSON-LD */}
       <script
         type="application/ld+json"
@@ -126,6 +129,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      <Footer />
     </>
   );
 }
