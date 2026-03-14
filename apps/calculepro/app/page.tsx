@@ -106,6 +106,18 @@ const tools = [
     ),
     badge: 'Novo',
   },
+  {
+    title: 'Vale a Pena essa Corrida?',
+    description:
+      'Descubra se vale a pena aceitar uma corrida. Calcule o lucro real considerando combustível, desgaste e tempo.',
+    href: '/calculadoras/vale-a-pena-corrida',
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    ),
+    badge: 'Novo',
+  },
 ];
 
 export default function HomePage() {

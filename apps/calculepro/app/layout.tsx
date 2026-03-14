@@ -61,6 +61,7 @@ const navLinks = [
   { href: '/calculadoras/porcentagem', label: 'Porcentagem' },
   { href: '/calculadoras/imc', label: 'IMC' },
   { href: '/calculadoras/custo-km-motorista', label: 'Motorista App' },
+  { href: '/calculadoras/vale-a-pena-corrida', label: 'Vale a Pena?' },
 ];
 
 export default function RootLayout({

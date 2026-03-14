@@ -1,0 +1,530 @@
+'use client';
+
+import { useState, useMemo } from 'react';
+import { MoneyInput } from '@hustles/ui';
+
+const fmt = (v: number) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
+
+const fmtKm = (v: number) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 3 }).format(v);
+
+type Combustivel = 'gasolina' | 'etanol' | 'gnv';
+
+export default function ValeAPenaCorridaPage() {
+  // Veículo
+  const [combustivel, setCombustivel] = useState<Combustivel>('gasolina');
+  const [precoCombustivel, setPrecoCombustivel] = useState(5.89);
+  const [consumoKm, setConsumoKm] = useState(12);
+
+  // Custos fixos mensais
+  const [seguro, setSeguro] = useState(250);
+  const [manutencao, setManutencao] = useState(300);
+  const [parcela, setParcela] = useState(0);
+  const [ipva, setIpva] = useState(200);
+  const [depreciacao, setDepreciacao] = useState(400);
+
+  // Operação (para diluir custos fixos)
+  const [kmDia, setKmDia] = useState(200);
+  const [diasMes, setDiasMes] = useState(25);
+
+  // Meta de ganho por hora
+  const [metaHora, setMetaHora] = useState(25);
+
+  // Dados da corrida
+  const [valorCorrida, setValorCorrida] = useState(15);
+  const [distanciaCorrida, setDistanciaCorrida] = useState(8);
+  const [tempoCorrida, setTempoCorrida] = useState(20);
+  const [distanciaAtePassageiro, setDistanciaAtePassageiro] = useState(2);
+
+  const resultado = useMemo(() => {
+    const kmMes = kmDia * diasMes;
+
+    // Custo combustível por km
+    const custoCombustivelKm = consumoKm > 0 ? precoCombustivel / consumoKm : 0;
+
+    // Custos fixos mensais totais
+    const custosFixosMes = seguro + manutencao + parcela + ipva + depreciacao;
+    const custoFixoKm = kmMes > 0 ? custosFixosMes / kmMes : 0;
+
+    // Custo total por km
+    const custoTotalKm = custoCombustivelKm + custoFixoKm;
+
+    // Cálculo da corrida
+    const distanciaTotal = distanciaCorrida + distanciaAtePassageiro;
+    const custoCorrida = custoTotalKm * distanciaTotal;
+    const lucroCorrida = valorCorrida - custoCorrida;
+
+    // Tempo total (incluindo espera/deslocamento até o passageiro — estima 1 min por km)
+    const tempoDeslocamento = distanciaAtePassageiro * 2; // ~2 min/km em cidade
+    const tempoTotal = tempoCorrida + tempoDeslocamento;
+
+    // Ganho por hora
+    const ganhoPorHora = tempoTotal > 0 ? (lucroCorrida / tempoTotal) * 60 : 0;
+
+    // Ganho por km
+    const ganhoPorKm = distanciaTotal > 0 ? lucroCorrida / distanciaTotal : 0;
+
+    // Valor por km que o app paga
+    const valorPorKm = distanciaCorrida > 0 ? valorCorrida / distanciaCorrida : 0;
+
+    // Percentual de custo
+    const pctCusto = valorCorrida > 0 ? (custoCorrida / valorCorrida) * 100 : 0;
+
+    // Veredicto
+    const valeAPena = lucroCorrida > 0 && ganhoPorHora >= metaHora;
+    const lucrativo = lucroCorrida > 0;
+
+    // Valor mínimo que a corrida deveria pagar
+    const valorMinimo = custoCorrida + (metaHora * tempoTotal) / 60;
+
+    return {
+      custoTotalKm,
+      custoCombustivelKm,
+      custoFixoKm,
+      distanciaTotal,
+      custoCorrida,
+      lucroCorrida,
+      tempoTotal,
+      ganhoPorHora,
+      ganhoPorKm,
+      valorPorKm,
+      pctCusto,
+      valeAPena,
+      lucrativo,
+      valorMinimo,
+    };
+  }, [combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora, valorCorrida, distanciaCorrida, tempoCorrida, distanciaAtePassageiro]);
+
+  const inputClass =
+    'w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebApplication',
+            name: 'Vale a Pena essa Corrida? - CalculePro',
+            url: 'https://calculepro.com.br/calculadoras/vale-a-pena-corrida',
+            description: 'Descubra se vale a pena aceitar uma corrida no Uber, 99 ou iFood.',
+            applicationCategory: 'UtilitiesApplication',
+            operatingSystem: 'Web',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+            inLanguage: 'pt-BR',
+          }),
+        }}
+      />
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+            Vale a Pena essa Corrida?
+          </h1>
+          <p className="mt-2 text-gray-500 dark:text-gray-400">
+            Coloque os dados da corrida e descubra se vale a pena aceitar.
+            Considera combustível, desgaste do carro e seu tempo.
+          </p>
+        </div>
+
+        {/* Dados da Corrida — PRIMEIRO, é o que o motorista quer usar rápido */}
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border-2 border-indigo-200 dark:border-indigo-800 p-6 mb-6">
+          <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
+            <svg className="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            Dados da Corrida
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Valor da corrida (R$)
+              </label>
+              <MoneyInput value={valorCorrida} onChange={setValorCorrida} locale="pt-BR" className={inputClass} />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Distância (km)
+              </label>
+              <input
+                type="number"
+                step={0.1}
+                min={0}
+                value={distanciaCorrida}
+                onChange={(e) => setDistanciaCorrida(Number(e.target.value))}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Tempo estimado (min)
+              </label>
+              <input
+                type="number"
+                step={1}
+                min={1}
+                value={tempoCorrida}
+                onChange={(e) => setTempoCorrida(Number(e.target.value))}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Km até o passageiro
+              </label>
+              <input
+                type="number"
+                step={0.1}
+                min={0}
+                value={distanciaAtePassageiro}
+                onChange={(e) => setDistanciaAtePassageiro(Number(e.target.value))}
+                className={inputClass}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Veredicto */}
+        <div className={`rounded-2xl p-6 mb-6 border-2 ${
+          resultado.valeAPena
+            ? 'bg-green-50 dark:bg-green-950 border-green-300 dark:border-green-800'
+            : resultado.lucrativo
+              ? 'bg-amber-50 dark:bg-amber-950 border-amber-300 dark:border-amber-800'
+              : 'bg-red-50 dark:bg-red-950 border-red-300 dark:border-red-800'
+        }`}>
+          <div className="flex items-center gap-4">
+            <div className={`w-16 h-16 rounded-full flex items-center justify-center text-3xl shrink-0 ${
+              resultado.valeAPena
+                ? 'bg-green-200 dark:bg-green-900'
+                : resultado.lucrativo
+                  ? 'bg-amber-200 dark:bg-amber-900'
+                  : 'bg-red-200 dark:bg-red-900'
+            }`}>
+              {resultado.valeAPena ? '✅' : resultado.lucrativo ? '⚠️' : '❌'}
+            </div>
+            <div>
+              <h3 className={`text-xl font-bold ${
+                resultado.valeAPena
+                  ? 'text-green-800 dark:text-green-200'
+                  : resultado.lucrativo
+                    ? 'text-amber-800 dark:text-amber-200'
+                    : 'text-red-800 dark:text-red-200'
+              }`}>
+                {resultado.valeAPena
+                  ? 'Vale a pena! Aceite essa corrida.'
+                  : resultado.lucrativo
+                    ? 'Dá lucro, mas abaixo da sua meta.'
+                    : 'Não vale a pena. Recuse essa corrida.'}
+              </h3>
+              <p className={`text-sm mt-1 ${
+                resultado.valeAPena
+                  ? 'text-green-700 dark:text-green-300'
+                  : resultado.lucrativo
+                    ? 'text-amber-700 dark:text-amber-300'
+                    : 'text-red-700 dark:text-red-300'
+              }`}>
+                {resultado.lucrativo
+                  ? `Lucro de ${fmt(resultado.lucroCorrida)} · ${fmt(resultado.ganhoPorHora)}/hora`
+                  : `Prejuízo de ${fmt(Math.abs(resultado.lucroCorrida))} · Valor mínimo: ${fmt(resultado.valorMinimo)}`}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Detalhamento */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 text-center">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Lucro da corrida</p>
+            <p className={`text-xl font-bold ${resultado.lucroCorrida >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+              {fmt(resultado.lucroCorrida)}
+            </p>
+          </div>
+          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 text-center">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Ganho por hora</p>
+            <p className={`text-xl font-bold ${resultado.ganhoPorHora >= metaHora ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
+              {fmt(resultado.ganhoPorHora)}
+            </p>
+          </div>
+          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 text-center">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Custo da corrida</p>
+            <p className="text-xl font-bold text-red-600 dark:text-red-400">{fmt(resultado.custoCorrida)}</p>
+          </div>
+          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 text-center">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Custo sobre valor</p>
+            <p className="text-xl font-bold text-amber-600 dark:text-amber-400">{resultado.pctCusto.toFixed(0)}%</p>
+          </div>
+        </div>
+
+        {/* Breakdown da corrida */}
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Detalhamento da Corrida</h2>
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+              <span className="text-gray-600 dark:text-gray-400">Distância da corrida</span>
+              <span className="font-medium text-gray-900 dark:text-white">{distanciaCorrida} km</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+              <span className="text-gray-600 dark:text-gray-400">Distância até o passageiro</span>
+              <span className="font-medium text-gray-900 dark:text-white">{distanciaAtePassageiro} km</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-200 dark:border-gray-700 font-medium">
+              <span className="text-gray-900 dark:text-white">Distância total (ida até passageiro + corrida)</span>
+              <span className="text-gray-900 dark:text-white">{resultado.distanciaTotal} km</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+              <span className="text-gray-600 dark:text-gray-400">Tempo da corrida</span>
+              <span className="font-medium text-gray-900 dark:text-white">{tempoCorrida} min</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-200 dark:border-gray-700 font-medium">
+              <span className="text-gray-900 dark:text-white">Tempo total estimado (com deslocamento)</span>
+              <span className="text-gray-900 dark:text-white">{resultado.tempoTotal} min</span>
+            </div>
+
+            <div className="h-2" />
+
+            <div className="flex justify-between py-2 border-b border-gray-200 dark:border-gray-700 font-medium">
+              <span className="text-green-600 dark:text-green-400">Valor pago pelo app</span>
+              <span className="text-green-600 dark:text-green-400">{fmt(valorCorrida)}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+              <span className="text-red-500">(-) Combustível ({fmtKm(resultado.custoCombustivelKm)}/km × {resultado.distanciaTotal} km)</span>
+              <span className="text-red-500">{fmt(resultado.custoCombustivelKm * resultado.distanciaTotal)}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+              <span className="text-red-500">(-) Desgaste/custos fixos ({fmtKm(resultado.custoFixoKm)}/km × {resultado.distanciaTotal} km)</span>
+              <span className="text-red-500">{fmt(resultado.custoFixoKm * resultado.distanciaTotal)}</span>
+            </div>
+            <div className="flex justify-between py-3 bg-indigo-50 dark:bg-indigo-950 rounded-xl px-4 mt-2">
+              <span className="font-bold text-indigo-700 dark:text-indigo-300 text-base">Lucro da corrida</span>
+              <span className={`font-bold text-base ${resultado.lucroCorrida >= 0 ? 'text-indigo-700 dark:text-indigo-300' : 'text-red-600 dark:text-red-400'}`}>
+                {fmt(resultado.lucroCorrida)}
+              </span>
+            </div>
+          </div>
+
+          {!resultado.lucrativo && (
+            <div className="mt-4 p-3 bg-red-50 dark:bg-red-950 rounded-xl">
+              <p className="text-xs text-red-700 dark:text-red-300">
+                <strong>Prejuízo!</strong> Essa corrida custa mais do que paga. O app deveria pagar pelo menos{' '}
+                <strong>{fmt(resultado.valorMinimo)}</strong> para valer a pena com sua meta de {fmt(metaHora)}/hora.
+              </p>
+            </div>
+          )}
+          {resultado.lucrativo && !resultado.valeAPena && (
+            <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-950 rounded-xl">
+              <p className="text-xs text-amber-700 dark:text-amber-300">
+                <strong>Abaixo da meta.</strong> Você ganha {fmt(resultado.ganhoPorHora)}/hora, mas sua meta é {fmt(metaHora)}/hora.
+                Para atingir a meta, o app deveria pagar pelo menos <strong>{fmt(resultado.valorMinimo)}</strong>.
+              </p>
+            </div>
+          )}
+          {resultado.valeAPena && (
+            <div className="mt-4 p-3 bg-green-50 dark:bg-green-950 rounded-xl">
+              <p className="text-xs text-green-700 dark:text-green-300">
+                <strong>Boa corrida!</strong> Você ganha {fmt(resultado.ganhoPorHora)}/hora, acima da sua meta de {fmt(metaHora)}/hora.
+                Lucro de {fmt(resultado.lucroCorrida)} em {resultado.tempoTotal} minutos.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Referência rápida */}
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Referência Rápida</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-center">
+            <div>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Seu custo por km</p>
+              <p className="text-lg font-bold text-red-600 dark:text-red-400">{fmtKm(resultado.custoTotalKm)}</p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">App paga por km</p>
+              <p className={`text-lg font-bold ${resultado.valorPorKm > resultado.custoTotalKm ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                {fmtKm(resultado.valorPorKm)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Valor mínimo da corrida</p>
+              <p className="text-lg font-bold text-indigo-600 dark:text-indigo-400">{fmt(resultado.valorMinimo)}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Configurações do veículo — colapsável */}
+        <details className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 mb-6 group">
+          <summary className="p-6 cursor-pointer list-none flex items-center justify-between">
+            <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300 flex items-center gap-2">
+              <svg className="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Configurar Veículo e Custos
+            </h2>
+            <svg className="w-5 h-5 text-gray-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+
+          <div className="px-6 pb-6 space-y-6">
+            {/* Combustível */}
+            <div>
+              <h3 className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider">Combustível</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tipo</label>
+                  <div className="flex gap-2">
+                    {(['gasolina', 'etanol', 'gnv'] as Combustivel[]).map((c) => (
+                      <button
+                        key={c}
+                        onClick={() => {
+                          setCombustivel(c);
+                          if (c === 'gasolina') { setPrecoCombustivel(5.89); setConsumoKm(12); }
+                          if (c === 'etanol') { setPrecoCombustivel(3.99); setConsumoKm(8); }
+                          if (c === 'gnv') { setPrecoCombustivel(4.39); setConsumoKm(14); }
+                        }}
+                        className={`flex-1 py-2 rounded-xl text-xs font-medium transition-all capitalize ${
+                          combustivel === c
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'
+                        }`}
+                      >
+                        {c === 'gnv' ? 'GNV' : c.charAt(0).toUpperCase() + c.slice(1)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Preço do {combustivel === 'gnv' ? 'm³' : 'litro'} (R$)
+                  </label>
+                  <input
+                    type="number"
+                    step={0.01}
+                    min={0}
+                    value={precoCombustivel}
+                    onChange={(e) => setPrecoCombustivel(Number(e.target.value))}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Consumo (km/{combustivel === 'gnv' ? 'm³' : 'litro'})
+                  </label>
+                  <input
+                    type="number"
+                    step={0.1}
+                    min={1}
+                    value={consumoKm}
+                    onChange={(e) => setConsumoKm(Number(e.target.value))}
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Custos fixos */}
+            <div>
+              <h3 className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider">Custos Fixos Mensais</h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Seguro</label>
+                  <MoneyInput value={seguro} onChange={setSeguro} locale="pt-BR" className={inputClass} />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Manutenção</label>
+                  <MoneyInput value={manutencao} onChange={setManutencao} locale="pt-BR" className={inputClass} />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Parcela carro</label>
+                  <MoneyInput value={parcela} onChange={setParcela} locale="pt-BR" className={inputClass} />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">IPVA (mensal)</label>
+                  <MoneyInput value={ipva} onChange={setIpva} locale="pt-BR" className={inputClass} />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Depreciação</label>
+                  <MoneyInput value={depreciacao} onChange={setDepreciacao} locale="pt-BR" className={inputClass} />
+                </div>
+              </div>
+            </div>
+
+            {/* Operação */}
+            <div>
+              <h3 className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider">Operação (para diluir custos fixos)</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Km rodados por dia</label>
+                  <input type="number" min={0} max={600} value={kmDia} onChange={(e) => setKmDia(Number(e.target.value))} className={inputClass} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Dias trabalhados no mês</label>
+                  <input type="number" min={1} max={31} value={diasMes} onChange={(e) => setDiasMes(Number(e.target.value))} className={inputClass} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Meta de ganho por hora</label>
+                  <MoneyInput value={metaHora} onChange={setMetaHora} locale="pt-BR" className={inputClass} />
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        {/* Link para calculadora completa */}
+        <div className="text-center mb-10">
+          <a
+            href="/calculadoras/custo-km-motorista"
+            className="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+            Quer uma análise completa? Use a Calculadora de Custo por Km
+          </a>
+        </div>
+
+        {/* SEO Content */}
+        <div className="prose prose-gray dark:prose-invert max-w-none mt-10">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            Como saber se uma corrida vale a pena?
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            Para saber se uma corrida compensa, você precisa comparar o valor que o aplicativo está pagando
+            com o custo real de fazer aquela corrida. O custo não é só a gasolina — inclui desgaste do carro,
+            manutenção, seguro, IPVA e depreciação.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">O que considerar antes de aceitar</h3>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
+            <li><strong>Distância até o passageiro:</strong> Km rodados sem ganhar nada. Quanto mais longe, pior a corrida</li>
+            <li><strong>Custo por km:</strong> Inclui combustível + desgaste. Em média R$ 0,70 a R$ 1,20/km dependendo do carro</li>
+            <li><strong>Tempo total:</strong> Não é só o tempo da corrida — conta o deslocamento até o passageiro</li>
+            <li><strong>Ganho por hora:</strong> O indicador mais importante. Se está abaixo de R$ 20-25/hora, a corrida pode não compensar</li>
+          </ul>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Quando recusar uma corrida</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Recuse corridas que pagam menos que seu custo total por km, que exigem grande deslocamento até o passageiro,
+            ou que resultam em ganho por hora abaixo da sua meta. Corridas curtas com deslocamento longo quase nunca
+            compensam. Foque em corridas próximas com boa relação valor/distância.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Dicas para maximizar o lucro</h3>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
+            <li>Configure suas regiões no app para ficar em áreas com alta demanda</li>
+            <li>Trabalhe em horários de pico (manhã 7-9h, noite 17-20h, madrugada de sexta/sábado)</li>
+            <li>Evite aceitar corridas com passageiro muito distante (mais de 5 km)</li>
+            <li>Conheça seu custo por km — essa é a informação mais importante</li>
+          </ul>
+
+          <p className="text-xs text-gray-400 dark:text-gray-600 mt-8">
+            <strong>Aviso:</strong> Os valores são estimativas baseadas nos dados informados.
+            Custos reais podem variar conforme o veículo, região, trânsito e condições de uso.
+          </p>
+        </div>
+      </div>
+    </>
+  );
+}
