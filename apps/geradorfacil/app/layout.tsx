@@ -83,18 +83,22 @@ export default function RootLayout({
                 href="/"
                 className="text-xl font-bold bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent"
               >
-                <svg viewBox="0 0 260 40" className="h-8" aria-label="GeradorFácil">
-                  <defs>
-                    <linearGradient id="gf-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" style={{stopColor:'#059669'}}/>
-                      <stop offset="100%" style={{stopColor:'#0D9488'}}/>
-                    </linearGradient>
-                  </defs>
-                  <rect width="36" height="36" rx="8" x="2" y="2" fill="url(#gf-grad)"/>
-                  <text x="20" y="28" textAnchor="middle" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="800" fontSize="20" fill="white">G</text>
-                  <text x="48" y="28" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="700" fontSize="22" fill="currentColor">Gerador</text>
-                  <text x="141" y="28" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="700" fontSize="22" fill="#059669">Fácil</text>
-                </svg>
+                <span className="flex items-center gap-2">
+                  <svg viewBox="0 0 36 36" className="h-8 w-8 shrink-0" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="gf-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style={{stopColor:'#059669'}}/>
+                        <stop offset="100%" style={{stopColor:'#0D9488'}}/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="36" height="36" rx="8" fill="url(#gf-grad)"/>
+                    <text x="18" y="26" textAnchor="middle" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="800" fontSize="20" fill="white">G</text>
+                  </svg>
+                  <span className="text-xl font-bold">
+                    <span className="text-gray-900 dark:text-white">Gerador</span>
+                    <span className="text-emerald-600 dark:text-emerald-400">Fácil</span>
+                  </span>
+                </span>
               </a>
               <nav className="hidden md:flex items-center gap-1">
                 {navLinks.slice(0, 5).map((link) => (
