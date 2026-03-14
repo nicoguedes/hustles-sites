@@ -9,17 +9,18 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@hustles/ui": "workspace:*",
+    "autoprefixer": "^10.4.0",
     "next": "^14",
+    "postcss": "^8.4.0",
     "react": "^18",
     "react-dom": "^18",
     "tailwindcss": "^3.4.0",
-    "postcss": "^8.4.0",
-    "autoprefixer": "^10.4.0",
-    "@hustles/ui": "workspace:*"
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
-    "typescript": "^5",
     "@types/react": "^18",
-    "@types/react-dom": "^18"
+    "@types/react-dom": "^18",
+    "typescript": "^5"
   }
 }

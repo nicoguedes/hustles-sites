@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { createWorker, type Worker } from 'tesseract.js';
 import { MoneyInput } from '@hustles/ui';
 
 const fmt = (v: number) =>
@@ -39,6 +40,68 @@ function saveConfig(config: MotoristaConfig) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
   } catch {}
+}
+
+interface OcrResult {
+  valor: number | null;
+  distancia: number | null;
+  tempo: number | null;
+  distanciaAtePassageiro: number | null;
+}
+
+function parseScreenshot(text: string): OcrResult {
+  const result: OcrResult = { valor: null, distancia: null, tempo: null, distanciaAtePassageiro: null };
+
+  // Extrair valor: R$ XX,XX — pega o maior valor (preço da corrida, não distância)
+  const valorMatches = text.match(/R\$\s*([\d]+[.,][\d]{2})/g);
+  if (valorMatches) {
+    const valores = valorMatches.map(m => {
+      const num = m.replace(/R\$\s*/, '').replace(',', '.');
+      return parseFloat(num);
+    });
+    // O preço da corrida costuma ser o maior valor em R$
+    result.valor = Math.max(...valores);
+  }
+
+  // Extrair blocos "A X minutos (Y km)" ou "A X minutos (Y m)"
+  // Padrão Uber: "A 2 minutos (450 m)" e "A 9 minutos (2,6 km)"
+  const blocoRegex = /[Aa]\s*(\d+)\s*min(?:utos?)?\s*\((\d+[.,]?\d*)\s*(km|m)\)/g;
+  const blocos: { tempo: number; distancia: number }[] = [];
+  let match;
+  while ((match = blocoRegex.exec(text)) !== null) {
+    const tempo = parseInt(match[1]);
+    let dist = parseFloat(match[2].replace(',', '.'));
+    if (match[3] === 'm') dist = dist / 1000; // converter metros para km
+    blocos.push({ tempo, distancia: dist });
+  }
+
+  if (blocos.length >= 2) {
+    // Primeiro bloco = até o passageiro, segundo = corrida
+    result.distanciaAtePassageiro = blocos[0].distancia;
+    result.distancia = blocos[1].distancia;
+    result.tempo = blocos[1].tempo;
+  } else if (blocos.length === 1) {
+    result.distancia = blocos[0].distancia;
+    result.tempo = blocos[0].tempo;
+  }
+
+  // Fallback: procurar distância isolada tipo "2,6 km" ou "8 km"
+  if (result.distancia === null) {
+    const distMatch = text.match(/(\d+[.,]?\d*)\s*km/i);
+    if (distMatch) {
+      result.distancia = parseFloat(distMatch[1].replace(',', '.'));
+    }
+  }
+
+  // Fallback: procurar tempo isolado tipo "9 min" ou "15 minutos"
+  if (result.tempo === null) {
+    const tempoMatch = text.match(/(\d+)\s*min(?:utos?)?/i);
+    if (tempoMatch) {
+      result.tempo = parseInt(tempoMatch[1]);
+    }
+  }
+
+  return result;
 }
 
 export default function ValeAPenaCorridaPage() {
@@ -90,6 +153,59 @@ export default function ValeAPenaCorridaPage() {
     if (!loaded) return;
     saveConfig({ combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora });
   }, [loaded, combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora]);
+
+  // OCR
+  const [ocrStatus, setOcrStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
+  const [ocrProgress, setOcrProgress] = useState(0);
+  const [ocrPreview, setOcrPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const workerRef = useRef<Worker | null>(null);
+
+  const processImage = useCallback(async (file: File) => {
+    setOcrStatus('loading');
+    setOcrProgress(0);
+    setOcrPreview(URL.createObjectURL(file));
+
+    try {
+      if (!workerRef.current) {
+        workerRef.current = await createWorker('por', undefined, {
+          logger: (m: { status: string; progress: number }) => {
+            if (m.status === 'recognizing text') {
+              setOcrProgress(Math.round(m.progress * 100));
+            }
+          },
+        });
+      }
+      const { data: { text } } = await workerRef.current.recognize(file);
+
+      const parsed = parseScreenshot(text);
+
+      if (parsed.valor !== null) setValorCorrida(parsed.valor);
+      if (parsed.distancia !== null) setDistanciaCorrida(parsed.distancia);
+      if (parsed.tempo !== null) setTempoCorrida(parsed.tempo);
+      if (parsed.distanciaAtePassageiro !== null) setDistanciaAtePassageiro(parsed.distanciaAtePassageiro);
+
+      setOcrStatus('done');
+    } catch {
+      setOcrStatus('error');
+    }
+  }, []);
+
+  // Cleanup worker on unmount
+  useEffect(() => {
+    return () => { workerRef.current?.terminate(); };
+  }, []);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) processImage(file);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) processImage(file);
+  };
 
   const resultado = useMemo(() => {
     const kmMes = kmDia * diasMes;
@@ -181,6 +297,91 @@ export default function ValeAPenaCorridaPage() {
             Coloque os dados da corrida e descubra se vale a pena aceitar.
             Considera combustível, desgaste do carro e seu tempo.
           </p>
+        </div>
+
+        {/* Upload de Print */}
+        <div
+          className={`rounded-2xl border-2 border-dashed p-6 mb-6 text-center transition-colors ${
+            ocrStatus === 'loading'
+              ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950'
+              : ocrStatus === 'done'
+                ? 'border-green-400 bg-green-50 dark:bg-green-950'
+                : ocrStatus === 'error'
+                  ? 'border-red-400 bg-red-50 dark:bg-red-950'
+                  : 'border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 hover:border-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950'
+          }`}
+          onDrop={handleDrop}
+          onDragOver={(e) => e.preventDefault()}
+          onClick={() => fileInputRef.current?.click()}
+          role="button"
+          tabIndex={0}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={handleFileChange}
+          />
+
+          {ocrStatus === 'idle' && (
+            <>
+              <svg className="w-10 h-10 mx-auto text-gray-400 dark:text-gray-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+              </svg>
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                Tire um print da corrida ou arraste aqui
+              </p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Funciona com Uber, 99 e outros apps. Tudo processado no seu celular, sem enviar dados.
+              </p>
+            </>
+          )}
+
+          {ocrStatus === 'loading' && (
+            <div>
+              <div className="w-12 h-12 mx-auto mb-3 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin" />
+              <p className="text-sm font-medium text-indigo-700 dark:text-indigo-300">
+                Lendo imagem... {ocrProgress}%
+              </p>
+              <div className="w-48 mx-auto mt-2 h-2 bg-indigo-200 dark:bg-indigo-800 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-indigo-600 rounded-full transition-all duration-300"
+                  style={{ width: `${ocrProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {ocrStatus === 'done' && (
+            <div className="flex items-center justify-center gap-3">
+              {ocrPreview && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={ocrPreview} alt="Print da corrida" className="w-16 h-28 object-cover rounded-lg border border-green-300" />
+              )}
+              <div className="text-left">
+                <p className="text-sm font-medium text-green-700 dark:text-green-300">
+                  Dados preenchidos automaticamente!
+                </p>
+                <p className="text-xs text-green-600 dark:text-green-400 mt-1">
+                  Confira os valores abaixo e ajuste se necessário. Toque para enviar outro print.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {ocrStatus === 'error' && (
+            <>
+              <p className="text-sm font-medium text-red-700 dark:text-red-300">
+                Não consegui ler a imagem. Tente outro print.
+              </p>
+              <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                Dica: use um print com boa resolução e texto legível.
+              </p>
+            </>
+          )}
         </div>
 
         {/* Dados da Corrida — PRIMEIRO, é o que o motorista quer usar rápido */}
