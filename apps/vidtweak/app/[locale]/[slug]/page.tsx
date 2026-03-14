@@ -68,6 +68,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+const toolComponentMap: Record<string, React.ComponentType<{ locale: string; t: any }>> = {
+  compress: CompressVideo,
+  convert: ConvertVideo,
+  merge: MergeVideo,
+  trim: TrimVideo,
+  resize: ResizeVideo,
+  crop: CropVideo,
+  speed: SpeedVideo,
+  rotate: RotateVideo,
+  'video-to-gif': VideoToGif,
+  'extract-audio': ExtractAudio,
+  'remove-audio': RemoveAudio,
+  'add-music': AddMusic,
+  filters: VideoFilters,
+  'video-to-mp3': VideoToMp3,
+};
+
 export default function ToolPage({ params }: PageProps) {
   const locale = params.locale as Locale;
   if (!locales.includes(locale)) notFound();
@@ -79,36 +96,38 @@ export default function ToolPage({ params }: PageProps) {
   const t = dict.tools[tool.id];
   if (!t) notFound();
 
-  switch (tool.id) {
-    case 'compress':
-      return <CompressVideo locale={locale} t={t} />;
-    case 'convert':
-      return <ConvertVideo locale={locale} t={t} />;
-    case 'merge':
-      return <MergeVideo locale={locale} t={t} />;
-    case 'trim':
-      return <TrimVideo locale={locale} t={t} />;
-    case 'resize':
-      return <ResizeVideo locale={locale} t={t} />;
-    case 'crop':
-      return <CropVideo locale={locale} t={t} />;
-    case 'speed':
-      return <SpeedVideo locale={locale} t={t} />;
-    case 'rotate':
-      return <RotateVideo locale={locale} t={t} />;
-    case 'video-to-gif':
-      return <VideoToGif locale={locale} t={t} />;
-    case 'extract-audio':
-      return <ExtractAudio locale={locale} t={t} />;
-    case 'remove-audio':
-      return <RemoveAudio locale={locale} t={t} />;
-    case 'add-music':
-      return <AddMusic locale={locale} t={t} />;
-    case 'filters':
-      return <VideoFilters locale={locale} t={t} />;
-    case 'video-to-mp3':
-      return <VideoToMp3 locale={locale} t={t} />;
-    default:
-      notFound();
-  }
+  const ToolComponent = toolComponentMap[tool.id];
+  if (!ToolComponent) notFound();
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: t.title,
+    description: t.description,
+    url: `https://vidtweak.com/${locale}/${tool.slugs[locale]}`,
+    applicationCategory: 'MultimediaApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      {/* Server-rendered SEO content — visible to crawlers */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <div className="max-w-3xl mx-auto text-center mb-10">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white">
+          {t.title}
+        </h1>
+        <p className="mt-3 text-lg text-gray-600 dark:text-gray-400">{t.description}</p>
+      </div>
+
+      {/* Client-rendered interactive tool */}
+      <div className="max-w-3xl mx-auto">
+        <ToolComponent locale={locale} t={t} />
+      </div>
+    </div>
+  );
 }

@@ -7,26 +7,8 @@ import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize } from '../../utils/format';
-
-interface ToolTranslations {
-  title: string;
-  description: string;
-  dropLabel: string;
-  dropSublabel: string;
-  privacyNote: string;
-  processBtn: string;
-  processing: string;
-  downloadBtn: string;
-  errorInvalid: string;
-  errorFailed: string;
-  complete: string;
-  startOver: string;
-}
-
-function getExtension(filename: string): string {
-  const ext = filename.split('.').pop()?.toLowerCase();
-  return ext ? `.${ext}` : '.mp4';
-}
+import { captureError } from '@hustles/ui/sentry';
+import { type ToolTranslations, getExtension } from '../VideoToolLayout';
 
 function getAudioExtension(filename: string): string {
   const ext = filename.split('.').pop()?.toLowerCase();
@@ -91,7 +73,7 @@ export default function AddMusic({ locale, t }: { locale: string; t: ToolTransla
       await ffmpeg.deleteFile(outputName);
       setResult(data as Uint8Array);
     } catch (err) {
-      console.error(err);
+      captureError(err, { tool: 'AddMusic' });
       setError(t.errorFailed);
     } finally {
       setProcessing(false);

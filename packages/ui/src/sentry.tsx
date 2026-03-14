@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import * as Sentry from '@sentry/browser';
 
 // Map site names to their Sentry DSNs.
-// Create one Sentry project per site at https://sentry.io and paste the DSN here.
 const SENTRY_DSNS: Record<string, string> = {
   calcfree: 'https://762dced5b70ef6d6d965b12b6764238b@o4511045071470592.ingest.us.sentry.io/4511045103321088',
   slimpdf: 'https://3f4306c6c8f9b4864d353700e7f56abe@o4511045071470592.ingest.us.sentry.io/4511045103452160',
@@ -32,8 +31,24 @@ export function SentryInit({ site }: { site: string }) {
       },
     });
 
+    Sentry.setTag('site', site);
     initialized = true;
   }, [site]);
 
   return null;
+}
+
+/** Call this in catch blocks to send errors to Sentry */
+export function captureError(err: unknown, context?: Record<string, string>) {
+  console.error(err);
+  if (context) {
+    Sentry.withScope((scope) => {
+      for (const [key, value] of Object.entries(context)) {
+        scope.setTag(key, value);
+      }
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+    });
+  } else {
+    Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+  }
 }

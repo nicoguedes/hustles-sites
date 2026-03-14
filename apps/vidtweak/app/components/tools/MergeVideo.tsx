@@ -7,26 +7,8 @@ import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize } from '../../utils/format';
-
-interface ToolTranslations {
-  title: string;
-  description: string;
-  dropLabel: string;
-  dropSublabel: string;
-  privacyNote: string;
-  processBtn: string;
-  processing: string;
-  downloadBtn: string;
-  errorInvalid: string;
-  errorFailed: string;
-  complete: string;
-  startOver: string;
-}
-
-function getExtension(filename: string): string {
-  const ext = filename.split('.').pop()?.toLowerCase();
-  return ext ? `.${ext}` : '.mp4';
-}
+import { captureError } from '@hustles/ui/sentry';
+import { type ToolTranslations, getExtension } from '../VideoToolLayout';
 
 export default function MergeVideo({ locale, t }: { locale: string; t: ToolTranslations }) {
   const [files, setFiles] = useState<File[]>([]);
@@ -91,7 +73,7 @@ export default function MergeVideo({ locale, t }: { locale: string; t: ToolTrans
 
       setResult(data as Uint8Array);
     } catch (err) {
-      console.error(err);
+      captureError(err, { tool: 'MergeVideo' });
       setError(t.errorFailed);
     } finally {
       setProcessing(false);

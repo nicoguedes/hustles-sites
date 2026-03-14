@@ -5,51 +5,54 @@ import { toBlobURL } from '@ffmpeg/util';
 
 let ffmpeg: FFmpeg | null = null;
 let loaded = false;
-
-function hasSharedArrayBuffer(): boolean {
-  try {
-    return typeof SharedArrayBuffer !== 'undefined';
-  } catch {
-    return false;
-  }
-}
+let loading: Promise<FFmpeg> | null = null;
 
 export async function getFFmpeg(onProgress?: (p: number) => void): Promise<FFmpeg> {
-  if (ffmpeg && loaded) return ffmpeg;
+  if (ffmpeg && loaded) {
+    // Re-attach progress listener for each new operation
+    if (onProgress) {
+      ffmpeg.on('progress', ({ progress }) => {
+        onProgress(Math.min(99, Math.round(progress * 100)));
+      });
+    }
+    return ffmpeg;
+  }
 
-  ffmpeg = new FFmpeg();
+  // Prevent multiple concurrent loads
+  if (loading) return loading;
 
-  if (onProgress) {
-    ffmpeg.on('progress', ({ progress }) => {
-      onProgress(Math.round(progress * 100));
+  loading = (async () => {
+    ffmpeg = new FFmpeg();
+
+    if (onProgress) {
+      ffmpeg.on('progress', ({ progress }) => {
+        onProgress(Math.min(99, Math.round(progress * 100)));
+      });
+    }
+
+    ffmpeg.on('log', ({ message }) => {
+      console.log('[ffmpeg]', message);
     });
-  }
 
-  ffmpeg.on('log', ({ message }) => {
-    console.log('[ffmpeg]', message);
-  });
+    // Always use single-threaded core — most compatible across browsers,
+    // doesn't require SharedArrayBuffer/COOP/COEP headers
+    const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
 
-  const useMT = hasSharedArrayBuffer();
-  const baseURL = useMT
-    ? 'https://unpkg.com/@ffmpeg/core-mt@0.12.6/dist/esm'
-    : 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm';
+    await ffmpeg.load({
+      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
+      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+    });
 
-  const loadConfig: Parameters<FFmpeg['load']>[0] = {
-    coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
-    wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
-  };
+    loaded = true;
+    loading = null;
+    return ffmpeg;
+  })();
 
-  if (useMT) {
-    loadConfig.workerURL = await toBlobURL(`${baseURL}/ffmpeg-core.worker.js`, 'text/javascript');
-  }
-
-  await ffmpeg.load(loadConfig);
-
-  loaded = true;
-  return ffmpeg;
+  return loading;
 }
 
 export function resetFFmpeg() {
   loaded = false;
+  loading = null;
   ffmpeg = null;
 }
