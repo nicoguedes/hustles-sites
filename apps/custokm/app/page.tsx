@@ -82,22 +82,22 @@ export default function HomePage() {
 
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-medium mb-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-medium mb-6 animate-fade-in-up">
               <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
               Gratuito para sempre
             </div>
 
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight font-display animate-fade-in-up delay-100">
               Essa corrida{' '}
               <span className="text-green-400">vale a pena?</span>
             </h1>
 
-            <p className="mt-5 text-lg text-gray-400 leading-relaxed">
+            <p className="mt-5 text-lg text-gray-400 leading-relaxed animate-fade-in-up delay-200">
               Tire um print da tela do Uber ou 99 e descubra na hora se a corrida
               dá lucro ou prejuízo. Considera combustível, desgaste do carro e seu tempo.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3 animate-fade-in-up delay-300">
               <a
                 href="/calculadoras/vale-a-pena-corrida"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-green-500 text-gray-950 font-bold text-sm hover:bg-green-400 transition-colors shadow-lg shadow-green-500/20"
@@ -157,7 +157,7 @@ export default function HomePage() {
               ),
             },
           ].map((item) => (
-            <div key={item.step} className="relative bg-gray-900 rounded-2xl border border-gray-800 p-6">
+            <div key={item.step} className={`relative bg-gray-900 rounded-2xl border border-gray-800 p-6 animate-fade-in-scale ${item.step === '1' ? 'delay-100' : item.step === '2' ? 'delay-200' : 'delay-300'}`}>
               <div className="w-10 h-10 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-400 mb-4">
                 {item.icon}
               </div>
@@ -183,10 +183,12 @@ export default function HomePage() {
             <a
               key={tool.href}
               href={tool.href}
-              className={`group relative flex flex-col p-6 rounded-2xl border transition-all duration-200 ${
+              className={`group relative flex flex-col p-6 rounded-2xl border transition-all duration-300 hover:scale-[1.03] hover:shadow-xl hover:shadow-green-500/10 hover:border-green-500/30 animate-fade-in-scale ${
+                tools.indexOf(tool) === 0 ? 'delay-100' : 'delay-200'
+              } ${
                 tool.accent
-                  ? 'bg-green-500/5 border-green-500/30 hover:border-green-400 hover:shadow-lg hover:shadow-green-500/10'
-                  : 'bg-gray-900 border-gray-800 hover:border-gray-600 hover:shadow-lg hover:shadow-gray-900/50'
+                  ? 'bg-green-500/5 border-green-500/30 hover:border-green-400'
+                  : 'bg-gray-900 border-gray-800'
               }`}
             >
               {tool.badge && (
@@ -194,14 +196,14 @@ export default function HomePage() {
                   {tool.badge}
                 </span>
               )}
-              <div className={`w-12 h-12 flex items-center justify-center rounded-xl mb-4 group-hover:scale-110 transition-transform ${
+              <div className={`w-12 h-12 flex items-center justify-center rounded-xl mb-4 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 ${
                 tool.accent
                   ? 'bg-green-500/10 text-green-400'
                   : 'bg-gray-800 text-gray-400'
               }`}>
                 {tool.icon}
               </div>
-              <h3 className="text-lg font-bold text-white mb-1">{tool.title}</h3>
+              <h3 className="text-lg font-bold text-white mb-1 font-display">{tool.title}</h3>
               <p className="text-sm text-gray-500 leading-relaxed">{tool.description}</p>
             </a>
           ))}

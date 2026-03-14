@@ -103,18 +103,18 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-br from-brand-500/10 via-violet-500/5 to-transparent dark:from-brand-500/5 dark:via-violet-500/3" />
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
             <div className="text-center max-w-3xl mx-auto">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight animate-fade-in-up">
                 <span className="bg-gradient-to-r from-brand-500 to-violet-500 bg-clip-text text-transparent">
                   {dict.site.heroTitle1}
                 </span>
                 <br />
                 <span className="text-gray-900 dark:text-white">{dict.site.heroTitle2}</span>
               </h1>
-              <p className="mt-6 text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+              <p className="mt-6 text-lg sm:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto animate-fade-in-up delay-200">
                 {dict.site.heroSubtitle}
               </p>
 
-              <div className="mt-8 inline-flex items-center gap-3 px-6 py-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-full">
+              <div className="mt-8 inline-flex items-center gap-3 px-6 py-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-full animate-fade-in-up delay-300">
                 <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clipRule="evenodd" />
                 </svg>
@@ -128,21 +128,22 @@ export default function HomePage() {
 
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {toolDefs.map((tool) => {
+            {toolDefs.map((tool, index) => {
               const toolT = dict.tools[tool.id];
               if (!toolT) return null;
+              const delayClass = index < 5 ? `delay-${(index + 1) * 100}` : 'delay-500';
               return (
                 <Link
                   key={tool.id}
                   href={`/en/${tool.slugs.en}`}
-                  className="card group hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
+                  className={`card group hover:scale-[1.03] hover:shadow-xl hover:shadow-brand-500/10 hover:border-brand-300 dark:hover:border-brand-700 transition-all duration-300 animate-fade-in-scale ${delayClass}`}
                 >
                   <div className={`w-14 h-14 rounded-2xl ${tool.bgLight} ${tool.bgDark} flex items-center justify-center mb-4`}>
-                    <div className="text-brand-500">
+                    <div className="text-brand-500 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
                       {toolIcons[tool.id]}
                     </div>
                   </div>
-                  <h2 className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                  <h2 className="font-display text-lg font-bold text-gray-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
                     {toolT.title}
                   </h2>
                   <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">

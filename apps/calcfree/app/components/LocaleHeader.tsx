@@ -21,7 +21,7 @@ export function LocaleHeader({ locale, dict, tools }: { locale: Locale; dict: Di
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-md dark:border-gray-800 dark:bg-gray-950/80">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <Link href={`/${locale}`} className={`text-xl font-bold text-${cfg.accentColor}-600 dark:text-${cfg.accentColor}-400`}>
+        <Link href={`/${locale}`} className={`font-display text-xl font-bold text-${cfg.accentColor}-600 dark:text-${cfg.accentColor}-400`}>
           <svg viewBox="0 0 200 40" className="h-8" aria-label="CalcFree">
             <defs>
               <linearGradient id="cf-grad" x1="0%" y1="0%" x2="100%" y2="100%">

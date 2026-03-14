@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Archivo, Figtree } from 'next/font/google';
 import './globals.css';
 import { SentryInit } from '@hustles/ui/sentry';
 
-const inter = Inter({ subsets: ['latin'] });
+const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', display: 'swap' });
+const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://custokm.com.br'),
@@ -67,7 +68,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" className={inter.className}>
+    <html lang="pt-BR" className={`${archivo.variable} ${figtree.variable}`}>
       <head>
         <script
           async
@@ -85,7 +86,7 @@ export default function RootLayout({
                   <rect width="32" height="32" rx="8" fill="#22c55e" />
                   <path d="M16 6c-1 0-2 .5-2.5 1.5L8 18h4l-1 8 9-11h-4.5l3-9H16z" fill="#052e16" />
                 </svg>
-                <span className="text-lg font-bold">
+                <span className="text-lg font-bold font-display">
                   <span className="text-white">Custo</span>
                   <span className="text-green-400">Km</span>
                 </span>

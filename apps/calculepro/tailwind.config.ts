@@ -8,6 +8,10 @@ const config: Config = {
   darkMode: 'class',
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-karla)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-lexend)', 'system-ui', 'sans-serif'],
+      },
       colors: {
         primary: {
           50: '#eef2ff',

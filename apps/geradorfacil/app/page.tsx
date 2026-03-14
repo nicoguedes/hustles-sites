@@ -135,14 +135,14 @@ export default function HomePage() {
       <section className="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-600 to-green-700 text-white">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDM0djZoLTJ2LTZoMnptMC0zMHY2aC0yVjRoMnptLTMwIDI4aDZ2Mmgtc3YtMnptMjgtMGg2djJoLTZ2LTJ6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-50" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 text-center">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight font-display animate-fade-in-up">
             Ferramentas Online{' '}
             <span className="text-emerald-200">Gratuitas</span>
           </h1>
-          <p className="mt-6 text-lg sm:text-xl text-emerald-100 max-w-2xl mx-auto">
+          <p className="mt-6 text-lg sm:text-xl text-emerald-100 max-w-2xl mx-auto animate-fade-in-up delay-200">
             Rápido, Fácil e Seguro. Geradores e ferramentas online para o seu dia a dia, 100% grátis.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
+          <div className="mt-8 flex flex-wrap justify-center gap-4 animate-fade-in-up delay-300">
             <a
               href="/geradores/cpf"
               className="inline-flex items-center px-6 py-3 rounded-full bg-white text-emerald-700 font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all"
@@ -171,21 +171,22 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {tools.map((tool) => (
+          {tools.map((tool, i) => (
             <a
               key={tool.href}
               href={tool.href}
-              className="group relative flex flex-col p-6 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-200"
+              className={`group relative flex flex-col p-6 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 hover:scale-[1.03] hover:shadow-xl hover:shadow-emerald-500/10 hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-300 animate-fade-in-scale delay-${(i + 1) * 100}`}
+              style={{ animationDelay: `${(i + 1) * 100}ms` }}
             >
               {tool.badge && (
                 <span className="absolute top-4 right-4 px-2 py-0.5 text-xs font-medium bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 rounded-full">
                   {tool.badge}
                 </span>
               )}
-              <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/10 to-teal-500/10 text-emerald-600 dark:text-emerald-400 mb-4 group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/10 to-teal-500/10 text-emerald-600 dark:text-emerald-400 mb-4 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
                 {tool.icon}
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
+              <h3 className="text-lg font-semibold font-display text-gray-900 dark:text-white mb-1">
                 {tool.title}
               </h3>
               <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">

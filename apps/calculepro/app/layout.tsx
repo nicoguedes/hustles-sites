@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Lexend, Karla } from 'next/font/google';
 import './globals.css';
 import { SentryInit } from '@hustles/ui/sentry';
 
-const inter = Inter({ subsets: ['latin'] });
+const lexend = Lexend({ subsets: ['latin'], variable: '--font-lexend', display: 'swap' });
+const karla = Karla({ subsets: ['latin'], variable: '--font-karla', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://calculepro.com.br'),
@@ -71,7 +72,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" className={inter.className}>
+    <html lang="pt-BR" className={`${lexend.variable} ${karla.variable}`}>
       <head>
         <script
           async
@@ -98,7 +99,7 @@ export default function RootLayout({
                   <rect width="36" height="36" rx="8" fill="url(#cp-grad)"/>
                   <text x="18" y="26" textAnchor="middle" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="800" fontSize="20" fill="white">C</text>
                 </svg>
-                <span className="text-xl font-bold">
+                <span className="text-xl font-bold font-display">
                   <span className="text-gray-900 dark:text-white">Calcule</span>
                   <span className="text-indigo-600 dark:text-indigo-400">Pro</span>
                 </span>

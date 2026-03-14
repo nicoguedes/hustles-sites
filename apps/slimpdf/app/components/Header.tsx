@@ -25,7 +25,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 bg-white/80 dark:bg-gray-950/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2 group">
+          <Link href="/" className="flex items-center gap-2 group font-display">
             <svg viewBox="0 0 200 40" className="h-8" aria-label="SlimPDF">
               <defs>
                 <linearGradient id="sp-grad" x1="0%" y1="0%" x2="100%" y2="100%">

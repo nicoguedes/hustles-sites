@@ -25,7 +25,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 bg-white/80 dark:bg-gray-950/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2 group">
+          <Link href="/" className="flex items-center gap-2 group font-display">
             <svg viewBox="0 0 200 40" className="h-8" aria-label="VidTweak">
               <defs>
                 <linearGradient id="vt-grad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -34,9 +34,9 @@ export default function Header() {
                 </linearGradient>
               </defs>
               <rect width="36" height="36" rx="8" x="2" y="2" fill="url(#vt-grad)" />
-              <text x="20" y="28" textAnchor="middle" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="800" fontSize="20" fill="white">V</text>
-              <text x="48" y="28" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="700" fontSize="22" fill="currentColor">Vid</text>
-              <text x="84" y="28" fontFamily="system-ui,-apple-system,sans-serif" fontWeight="700" fontSize="22" fill="#06b6d4">Tweak</text>
+              <text x="20" y="28" textAnchor="middle" fontFamily="var(--font-sora),system-ui,-apple-system,sans-serif" fontWeight="800" fontSize="20" fill="white">V</text>
+              <text x="48" y="28" fontFamily="var(--font-sora),system-ui,-apple-system,sans-serif" fontWeight="700" fontSize="22" fill="currentColor">Vid</text>
+              <text x="84" y="28" fontFamily="var(--font-sora),system-ui,-apple-system,sans-serif" fontWeight="700" fontSize="22" fill="#06b6d4">Tweak</text>
             </svg>
           </Link>
 
