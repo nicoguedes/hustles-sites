@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { MoneyInput } from '@hustles/ui';
 import { type Locale, localeConfig } from '../../i18n/config';
 import { type Dictionary } from '../../i18n/dictionaries';
 
@@ -82,19 +83,19 @@ export function Mortgage({ locale, t }: { locale: Locale; t: Dictionary['mortgag
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-lg bg-primary-50 p-4 dark:bg-primary-900/20">
                 <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{t.monthlyPayment}</p>
-                <p className="text-2xl font-bold text-primary-600 dark:text-primary-400">{fmt(resultado.cuota, locale)}</p>
+                <p className="text-lg sm:text-xl font-bold text-primary-600 dark:text-primary-400">{fmt(resultado.cuota, locale)}</p>
               </div>
               <div className="rounded-lg bg-indigo-50 p-4 dark:bg-indigo-900/20">
                 <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{t.mortgageAmount}</p>
-                <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{fmt(resultado.monto, locale)}</p>
+                <p className="text-lg sm:text-xl font-bold text-indigo-600 dark:text-indigo-400">{fmt(resultado.monto, locale)}</p>
               </div>
               <div className="rounded-lg bg-violet-50 p-4 dark:bg-violet-900/20">
                 <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{t.totalInterest}</p>
-                <p className="text-2xl font-bold text-violet-600 dark:text-violet-400">{fmt(resultado.totalIntereses, locale)}</p>
+                <p className="text-lg sm:text-xl font-bold text-violet-600 dark:text-violet-400">{fmt(resultado.totalIntereses, locale)}</p>
               </div>
               <div className="rounded-lg bg-purple-50 p-4 dark:bg-purple-900/20">
                 <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{t.totalPayment}</p>
-                <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{fmt(resultado.totalPagar, locale)}</p>
+                <p className="text-lg sm:text-xl font-bold text-purple-600 dark:text-purple-400">{fmt(resultado.totalPagar, locale)}</p>
               </div>
             </div>
 

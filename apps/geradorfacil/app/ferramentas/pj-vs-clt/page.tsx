@@ -1,88 +1,12 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { calcINSS, calcIRRF, calcSimplesNacional, SIMPLES_ANEXO_III, SIMPLES_ANEXO_V, SALARIO_MINIMO, IR_DEDUCAO_DEPENDENTE, MoneyInput } from '@hustles/ui';
 
 const fmt = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
-
-// INSS Progressivo 2025
-function calcINSS(bruto: number) {
-  const faixas = [
-    { teto: 1518.0, aliq: 0.075 },
-    { teto: 2793.88, aliq: 0.09 },
-    { teto: 5585.89, aliq: 0.12 },
-    { teto: 7786.02, aliq: 0.14 },
-  ];
-  let total = 0;
-  let anterior = 0;
-  for (const f of faixas) {
-    if (bruto <= anterior) break;
-    const base = Math.min(bruto, f.teto) - anterior;
-    total += base * f.aliq;
-    anterior = f.teto;
-  }
-  return total;
-}
-
-// IRRF Progressivo 2025
-function calcIRRF(baseCalculo: number) {
-  const faixas = [
-    { teto: 2259.2, aliq: 0, deduc: 0 },
-    { teto: 2826.65, aliq: 0.075, deduc: 169.44 },
-    { teto: 3751.05, aliq: 0.15, deduc: 381.44 },
-    { teto: 4664.68, aliq: 0.225, deduc: 662.77 },
-    { teto: Infinity, aliq: 0.275, deduc: 896.0 },
-  ];
-  if (baseCalculo <= 0) return 0;
-  for (const f of faixas) {
-    if (baseCalculo <= f.teto) {
-      return Math.max(0, baseCalculo * f.aliq - f.deduc);
-    }
-  }
-  return 0;
-}
-
-// Simples Nacional Anexo III
-function calcSimplesAnexoIII(faturamentoMensal: number) {
-  const rbt12 = faturamentoMensal * 12;
-  const faixas = [
-    { teto: 180000, aliq: 0.06, deduc: 0 },
-    { teto: 360000, aliq: 0.112, deduc: 9360 },
-    { teto: 720000, aliq: 0.135, deduc: 17640 },
-    { teto: 1800000, aliq: 0.16, deduc: 35640 },
-    { teto: 3600000, aliq: 0.21, deduc: 125640 },
-    { teto: 4800000, aliq: 0.33, deduc: 648000 },
-  ];
-  for (const f of faixas) {
-    if (rbt12 <= f.teto) {
-      const efetiva = (rbt12 * f.aliq - f.deduc) / rbt12;
-      return { aliquotaEfetiva: efetiva, imposto: faturamentoMensal * efetiva };
-    }
-  }
-  return { aliquotaEfetiva: 0.33, imposto: faturamentoMensal * 0.33 };
-}
-
-// Simples Nacional Anexo V
-function calcSimplesAnexoV(faturamentoMensal: number) {
-  const rbt12 = faturamentoMensal * 12;
-  const faixas = [
-    { teto: 180000, aliq: 0.155, deduc: 0 },
-    { teto: 360000, aliq: 0.18, deduc: 4500 },
-    { teto: 720000, aliq: 0.195, deduc: 9900 },
-    { teto: 1800000, aliq: 0.205, deduc: 17100 },
-    { teto: 3600000, aliq: 0.23, deduc: 62100 },
-    { teto: 4800000, aliq: 0.305, deduc: 540000 },
-  ];
-  for (const f of faixas) {
-    if (rbt12 <= f.teto) {
-      const efetiva = (rbt12 * f.aliq - f.deduc) / rbt12;
-      return { aliquotaEfetiva: efetiva, imposto: faturamentoMensal * efetiva };
-    }
-  }
-  return { aliquotaEfetiva: 0.305, imposto: faturamentoMensal * 0.305 };
-}
 
 export default function PJvsCLTPage() {
   const [salarioCLT, setSalarioCLT] = useState(8000);
@@ -92,11 +16,11 @@ export default function PJvsCLTPage() {
   const [valeRefeicao, setValeRefeicao] = useState(0);
   const [planoSaude, setPlanoSaude] = useState(0);
   const [contador, setContador] = useState(200);
-  const [proLabore, setProLabore] = useState(1518);
+  const [proLabore, setProLabore] = useState(SALARIO_MINIMO);
 
   const clt = useMemo(() => {
     const inss = calcINSS(salarioCLT);
-    const baseIR = salarioCLT - inss - 189.59 * dependentes;
+    const baseIR = salarioCLT - inss - IR_DEDUCAO_DEPENDENTE * dependentes;
     const irrf = calcIRRF(baseIR);
     const liquido = salarioCLT - inss - irrf;
     const fgts = salarioCLT * 0.08;
@@ -108,10 +32,10 @@ export default function PJvsCLTPage() {
   }, [salarioCLT, dependentes, valeRefeicao, planoSaude]);
 
   const pj = useMemo(() => {
-    const simples =
-      anexo === 'III'
-        ? calcSimplesAnexoIII(faturamentoPJ)
-        : calcSimplesAnexoV(faturamentoPJ);
+    const simples = calcSimplesNacional(
+      faturamentoPJ,
+      anexo === 'III' ? SIMPLES_ANEXO_III : SIMPLES_ANEXO_V
+    );
     const inssProLabore = proLabore * 0.11;
     const liquido = faturamentoPJ - simples.imposto - inssProLabore - contador;
     const totalMensal = liquido;
@@ -129,6 +53,8 @@ export default function PJvsCLTPage() {
   const diferenca = pj.totalMensal - clt.totalMensal;
   const melhor = diferenca > 0 ? 'PJ' : 'CLT';
   const maxTotal = Math.max(clt.totalMensal, pj.totalMensal);
+
+  const inputClass = 'w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500';
 
   return (
     <>
@@ -175,11 +101,11 @@ export default function PJvsCLTPage() {
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Salário bruto mensal
                 </label>
-                <input
-                  type="number"
+                <MoneyInput
                   value={salarioCLT}
-                  onChange={(e) => setSalarioCLT(Number(e.target.value))}
-                  className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500"
+                  onChange={setSalarioCLT}
+                  locale="pt-BR"
+                  className={inputClass}
                 />
               </div>
               <div>
@@ -192,7 +118,7 @@ export default function PJvsCLTPage() {
                   max={10}
                   value={dependentes}
                   onChange={(e) => setDependentes(Number(e.target.value))}
-                  className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500"
+                  className={inputClass}
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -200,22 +126,22 @@ export default function PJvsCLTPage() {
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Vale Refeição
                   </label>
-                  <input
-                    type="number"
+                  <MoneyInput
                     value={valeRefeicao}
-                    onChange={(e) => setValeRefeicao(Number(e.target.value))}
-                    className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500"
+                    onChange={setValeRefeicao}
+                    locale="pt-BR"
+                    className={inputClass}
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Plano de Saúde
                   </label>
-                  <input
-                    type="number"
+                  <MoneyInput
                     value={planoSaude}
-                    onChange={(e) => setPlanoSaude(Number(e.target.value))}
-                    className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500"
+                    onChange={setPlanoSaude}
+                    locale="pt-BR"
+                    className={inputClass}
                   />
                 </div>
               </div>
@@ -235,11 +161,11 @@ export default function PJvsCLTPage() {
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Faturamento mensal PJ
                 </label>
-                <input
-                  type="number"
+                <MoneyInput
                   value={faturamentoPJ}
-                  onChange={(e) => setFaturamentoPJ(Number(e.target.value))}
-                  className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500"
+                  onChange={setFaturamentoPJ}
+                  locale="pt-BR"
+                  className={inputClass}
                 />
               </div>
               <div>
@@ -279,22 +205,22 @@ export default function PJvsCLTPage() {
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Pró-labore
                   </label>
-                  <input
-                    type="number"
+                  <MoneyInput
                     value={proLabore}
-                    onChange={(e) => setProLabore(Number(e.target.value))}
-                    className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500"
+                    onChange={setProLabore}
+                    locale="pt-BR"
+                    className={inputClass}
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Contador (mensal)
                   </label>
-                  <input
-                    type="number"
+                  <MoneyInput
                     value={contador}
-                    onChange={(e) => setContador(Number(e.target.value))}
-                    className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500"
+                    onChange={setContador}
+                    locale="pt-BR"
+                    className={inputClass}
                   />
                 </div>
               </div>

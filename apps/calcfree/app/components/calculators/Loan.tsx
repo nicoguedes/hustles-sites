@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { MoneyInput } from '@hustles/ui';
 import { type Locale, localeConfig } from '../../i18n/config';
 import { type Dictionary } from '../../i18n/dictionaries';
 
@@ -12,13 +13,13 @@ function fmt(value: number, locale: Locale): string {
 interface AmortizationRow { month: number; payment: number; principal: number; interest: number; balance: number; }
 
 export function Loan({ locale, t }: { locale: Locale; t: Dictionary['loan'] }) {
-  const [amount, setAmount] = useState<string>('250000');
+  const [amount, setAmount] = useState(250000);
   const [rate, setRate] = useState<string>('6.5');
   const [termValue, setTermValue] = useState<string>('30');
   const [termUnit, setTermUnit] = useState<'years' | 'months'>('years');
   const [showFullTable, setShowFullTable] = useState(false);
 
-  const loanAmount = parseFloat(amount) || 0;
+  const loanAmount = amount;
   const annualRate = parseFloat(rate) || 0;
   const monthlyRate = annualRate / 100 / 12;
   const totalMonths = termUnit === 'years' ? (parseFloat(termValue) || 0) * 12 : parseFloat(termValue) || 0;
@@ -62,7 +63,7 @@ export function Loan({ locale, t }: { locale: Locale; t: Dictionary['loan'] }) {
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label htmlFor="amount" className="calc-label">{t.loanAmount}</label>
-                <input id="amount" type="number" className="calc-input" value={amount} onChange={(e) => setAmount(e.target.value)} min="0" step="1000" />
+                <MoneyInput id="amount" className="calc-input" value={amount} onChange={setAmount} locale={localeConfig[locale].currencyLocale} />
               </div>
               <div>
                 <label htmlFor="rate" className="calc-label">{t.annualRate}</label>
@@ -90,11 +91,11 @@ export function Loan({ locale, t }: { locale: Locale; t: Dictionary['loan'] }) {
               </div>
               <div className="rounded-lg bg-green-50 p-4 dark:bg-green-900/20">
                 <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{t.totalPayment}</p>
-                <p className="text-2xl font-bold text-green-600 dark:text-green-400">{fmt(totalPayment, locale)}</p>
+                <p className="text-lg sm:text-xl font-bold text-green-600 dark:text-green-400">{fmt(totalPayment, locale)}</p>
               </div>
               <div className="rounded-lg bg-red-50 p-4 dark:bg-red-900/20">
                 <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{t.totalInterest}</p>
-                <p className="text-2xl font-bold text-red-600 dark:text-red-400">{fmt(totalInterest, locale)}</p>
+                <p className="text-lg sm:text-xl font-bold text-red-600 dark:text-red-400">{fmt(totalInterest, locale)}</p>
               </div>
             </div>
           </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { calcINSS, INSS_BRACKETS, INSS_TETO, MoneyInput } from '@hustles/ui';
 
 function formatBRL(value: number): string {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
@@ -10,23 +11,16 @@ function formatPct(value: number): string {
   return value.toFixed(2).replace('.', ',') + '%';
 }
 
-const INSS_TIERS = [
-  { min: 0, max: 1518.0, rate: 0.075 },
-  { min: 1518.01, max: 2793.88, rate: 0.09 },
-  { min: 2793.89, max: 5585.89, rate: 0.12 },
-  { min: 5585.9, max: 7786.02, rate: 0.14 },
-];
-
 interface TierResult { faixa: number; baseCalculo: number; aliquota: number; valor: number; }
 
-function calcularINSS(salario: number): { tiers: TierResult[]; totalDesconto: number } {
+function calcularINSSDetalhado(salario: number): { tiers: TierResult[]; totalDesconto: number } {
   const tiers: TierResult[] = [];
   let totalDesconto = 0;
-  const salarioLimitado = Math.min(salario, 7786.02);
-  for (let i = 0; i < INSS_TIERS.length; i++) {
-    const tier = INSS_TIERS[i];
+  const salarioLimitado = Math.min(salario, INSS_TETO);
+  for (let i = 0; i < INSS_BRACKETS.length; i++) {
+    const tier = INSS_BRACKETS[i];
     if (salarioLimitado <= 0 || salarioLimitado < tier.min) { tiers.push({ faixa: i + 1, baseCalculo: 0, aliquota: tier.rate, valor: 0 }); continue; }
-    const limiteInferior = i === 0 ? 0 : INSS_TIERS[i - 1].max;
+    const limiteInferior = i === 0 ? 0 : INSS_BRACKETS[i - 1].max;
     const baseCalculo = Math.min(salarioLimitado, tier.max) - limiteInferior;
     const valor = baseCalculo > 0 ? baseCalculo * tier.rate : 0;
     tiers.push({ faixa: i + 1, baseCalculo: Math.max(baseCalculo, 0), aliquota: tier.rate, valor: Math.max(valor, 0) });
@@ -36,11 +30,10 @@ function calcularINSS(salario: number): { tiers: TierResult[]; totalDesconto: nu
 }
 
 export function INSS() {
-  const [salario, setSalario] = useState<string>('5000');
-  const salarioNum = parseFloat(salario) || 0;
-  const { tiers, totalDesconto } = calcularINSS(salarioNum);
-  const salarioAposINSS = salarioNum - totalDesconto;
-  const aliquotaEfetiva = salarioNum > 0 ? (totalDesconto / salarioNum) * 100 : 0;
+  const [salario, setSalario] = useState<number>(5000);
+  const { tiers, totalDesconto } = calcularINSSDetalhado(salario);
+  const salarioAposINSS = salario - totalDesconto;
+  const aliquotaEfetiva = salario > 0 ? (totalDesconto / salario) * 100 : 0;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -55,7 +48,7 @@ export function INSS() {
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
                 <label htmlFor="salario" className="calc-label">Salário bruto (R$)</label>
-                <input id="salario" type="number" className="calc-input" value={salario} onChange={(e) => setSalario(e.target.value)} min="0" step="100" placeholder="5000" />
+                <MoneyInput id="salario" value={salario} onChange={setSalario} locale="pt-BR" className="calc-input" />
               </div>
             </div>
           </div>
@@ -64,15 +57,15 @@ export function INSS() {
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="rounded-lg bg-emerald-50 p-4 dark:bg-emerald-900/20">
                 <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Desconto INSS</p>
-                <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{formatBRL(totalDesconto)}</p>
+                <p className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">{formatBRL(totalDesconto)}</p>
               </div>
               <div className="rounded-lg bg-teal-50 p-4 dark:bg-teal-900/20">
                 <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Salário após INSS</p>
-                <p className="text-2xl font-bold text-teal-600 dark:text-teal-400">{formatBRL(salarioAposINSS)}</p>
+                <p className="text-lg sm:text-xl font-bold text-teal-600 dark:text-teal-400">{formatBRL(salarioAposINSS)}</p>
               </div>
               <div className="rounded-lg bg-cyan-50 p-4 dark:bg-cyan-900/20">
                 <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Alíquota efetiva</p>
-                <p className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">{formatPct(aliquotaEfetiva)}</p>
+                <p className="text-lg sm:text-xl font-bold text-cyan-600 dark:text-cyan-400">{formatPct(aliquotaEfetiva)}</p>
               </div>
             </div>
             <div className="mt-6 overflow-x-auto">

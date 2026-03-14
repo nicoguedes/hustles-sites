@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { useBrazilRates } from '@hustles/ui';
 
 function formatBRL(v: number) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v); }
 function formatPct(v: number) { return v.toFixed(2).replace('.', ',') + '%'; }
@@ -8,14 +9,27 @@ function formatPct(v: number) { return v.toFixed(2).replace('.', ',') + '%'; }
 type RatePreset = 'poupanca' | 'cdi' | 'ipca' | 'custom';
 
 export function JurosCompostos() {
+  const liveRates = useBrazilRates();
   const [principal, setPrincipal] = useState('1000');
   const [monthly, setMonthly] = useState('500');
-  const [rate, setRate] = useState('13.25');
+  const [rate, setRate] = useState(liveRates.cdi.toString());
   const [periodValue, setPeriodValue] = useState('5');
   const [periodUnit, setPeriodUnit] = useState<'anos' | 'meses'>('anos');
   const [ratePreset, setRatePreset] = useState<RatePreset>('cdi');
+  const [initialized, setInitialized] = useState(false);
 
-  const handlePreset = (preset: RatePreset) => { setRatePreset(preset); if (preset === 'poupanca') setRate('7.5'); else if (preset === 'cdi') setRate('13.25'); else if (preset === 'ipca') setRate('4.5'); };
+  // Update rate when live rates load for the first time
+  if (!initialized && !liveRates.loading) {
+    setRate(liveRates.cdi.toFixed(2));
+    setInitialized(true);
+  }
+
+  const handlePreset = (preset: RatePreset) => {
+    setRatePreset(preset);
+    if (preset === 'poupanca') setRate(liveRates.poupanca.toFixed(2));
+    else if (preset === 'cdi') setRate(liveRates.cdi.toFixed(2));
+    else if (preset === 'ipca') setRate(liveRates.ipca.toFixed(2));
+  };
 
   const p = parseFloat(principal) || 0;
   const m = parseFloat(monthly) || 0;
@@ -30,12 +44,24 @@ export function JurosCompostos() {
   const investidoPct = valorFinal > 0 ? (totalInvestido / valorFinal) * 100 : 0;
   const jurosPct = valorFinal > 0 ? (jurosAcumulados / valorFinal) * 100 : 0;
 
+  const rateLabel = (preset: RatePreset) => {
+    if (liveRates.loading) {
+      return preset === 'poupanca' ? 'Poupança (carregando...)' : preset === 'cdi' ? 'CDI/Selic (carregando...)' : preset === 'ipca' ? 'IPCA (carregando...)' : 'Personalizado';
+    }
+    return preset === 'poupanca' ? `Poupança (${formatPct(liveRates.poupanca)} a.a.)` : preset === 'cdi' ? `CDI/Selic (${formatPct(liveRates.cdi)} a.a.)` : preset === 'ipca' ? `IPCA (${formatPct(liveRates.ipca)} a.a.)` : 'Personalizado';
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Calculadora de Juros Compostos', url: 'https://calcfree.org/pt-br/juros-compostos', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: 'pt-BR', offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' } }) }} />
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Calculadora de Juros Compostos</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">Simule seus investimentos e veja o poder dos juros compostos ao longo do tempo. Compare com CDI, Selic e poupança.</p>
+        {!liveRates.loading && !liveRates.error && (
+          <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">
+            Taxas atualizadas em tempo real via Banco Central do Brasil (Selic: {formatPct(liveRates.selic)})
+          </p>
+        )}
       </div>
       <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
         <div className="space-y-8">
@@ -47,16 +73,16 @@ export function JurosCompostos() {
               <div><label htmlFor="period" className="calc-label">Período</label><div className="flex gap-2"><input id="period" type="number" className="calc-input flex-1" value={periodValue} onChange={(e) => setPeriodValue(e.target.value)} min="1" step="1" /><select value={periodUnit} onChange={(e) => setPeriodUnit(e.target.value as 'anos' | 'meses')} className="calc-input w-28"><option value="anos">Anos</option><option value="meses">Meses</option></select></div></div>
             </div>
             <div className="mt-5"><p className="calc-label">Taxas de referência</p><div className="flex flex-wrap gap-2">
-              {(['poupanca', 'cdi', 'ipca', 'custom'] as RatePreset[]).map((preset) => (<button key={preset} type="button" onClick={() => handlePreset(preset)} className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${ratePreset === preset ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300'}`}>{preset === 'poupanca' ? 'Poupança (~7,5% a.a.)' : preset === 'cdi' ? 'CDI/Selic (~13,25% a.a.)' : preset === 'ipca' ? 'Inflação IPCA (~4,5% a.a.)' : 'Personalizado'}</button>))}
+              {(['poupanca', 'cdi', 'ipca', 'custom'] as RatePreset[]).map((preset) => (<button key={preset} type="button" onClick={() => handlePreset(preset)} className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${ratePreset === preset ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300'}`}>{rateLabel(preset)}</button>))}
             </div></div>
           </div>
           <div className="calc-card">
             <h2 className="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Resultado</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-lg bg-emerald-50 p-4 dark:bg-emerald-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Valor final</p><p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{formatBRL(valorFinal)}</p></div>
-              <div className="rounded-lg bg-teal-50 p-4 dark:bg-teal-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total investido</p><p className="text-2xl font-bold text-teal-600 dark:text-teal-400">{formatBRL(totalInvestido)}</p></div>
-              <div className="rounded-lg bg-cyan-50 p-4 dark:bg-cyan-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Juros acumulados</p><p className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">{formatBRL(jurosAcumulados)}</p></div>
-              <div className="rounded-lg bg-sky-50 p-4 dark:bg-sky-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Rentabilidade</p><p className="text-2xl font-bold text-sky-600 dark:text-sky-400">{formatPct(rentabilidade)}</p></div>
+              <div className="rounded-lg bg-emerald-50 p-4 dark:bg-emerald-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Valor final</p><p className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">{formatBRL(valorFinal)}</p></div>
+              <div className="rounded-lg bg-teal-50 p-4 dark:bg-teal-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total investido</p><p className="text-lg sm:text-xl font-bold text-teal-600 dark:text-teal-400">{formatBRL(totalInvestido)}</p></div>
+              <div className="rounded-lg bg-cyan-50 p-4 dark:bg-cyan-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Juros acumulados</p><p className="text-lg sm:text-xl font-bold text-cyan-600 dark:text-cyan-400">{formatBRL(jurosAcumulados)}</p></div>
+              <div className="rounded-lg bg-sky-50 p-4 dark:bg-sky-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Rentabilidade</p><p className="text-lg sm:text-xl font-bold text-sky-600 dark:text-sky-400">{formatPct(rentabilidade)}</p></div>
             </div>
             {valorFinal > 0 && (<div className="mt-6"><p className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Composição do montante</p><div className="flex h-8 overflow-hidden rounded-full"><div className="flex items-center justify-center bg-teal-500 text-xs font-medium text-white transition-all duration-500" style={{ width: `${investidoPct}%` }}>{investidoPct > 15 && `${investidoPct.toFixed(0)}%`}</div><div className="flex items-center justify-center bg-cyan-500 text-xs font-medium text-white transition-all duration-500" style={{ width: `${jurosPct}%` }}>{jurosPct > 15 && `${jurosPct.toFixed(0)}%`}</div></div><div className="mt-2 flex gap-4 text-xs text-gray-500 dark:text-gray-400"><span className="flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full bg-teal-500"></span>Investido</span><span className="flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full bg-cyan-500"></span>Juros</span></div></div>)}
           </div>

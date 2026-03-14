@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { MoneyInput } from '@hustles/ui';
 import { type Locale, localeConfig } from '../../i18n/config';
 import { type Dictionary } from '../../i18n/dictionaries';
 
@@ -15,13 +16,14 @@ function formatCurrency(value: number, locale: Locale): string {
 }
 
 export function CompoundInterest({ locale, t }: { locale: Locale; t: Dictionary['compoundInterest'] }) {
-  const [principal, setPrincipal] = useState<string>('10000');
-  const [monthly, setMonthly] = useState<string>('500');
+  const [principal, setPrincipal] = useState(10000);
+  const [monthly, setMonthly] = useState(500);
   const [rate, setRate] = useState<string>('7');
   const [years, setYears] = useState<string>('10');
+  const cfg = localeConfig[locale];
 
-  const p = parseFloat(principal) || 0;
-  const m = parseFloat(monthly) || 0;
+  const p = principal;
+  const m = monthly;
   const r = (parseFloat(rate) || 0) / 100 / 12;
   const n = (parseFloat(years) || 0) * 12;
 
@@ -37,7 +39,6 @@ export function CompoundInterest({ locale, t }: { locale: Locale; t: Dictionary[
   const totalInterest = futureValue - totalContributions;
   const contributionPct = futureValue > 0 ? (totalContributions / futureValue) * 100 : 0;
   const interestPct = futureValue > 0 ? (totalInterest / futureValue) * 100 : 0;
-  const cfg = localeConfig[locale];
   const url = `https://calcfree.org/${locale}/${locale === 'en' ? 'compound-interest' : locale === 'es' ? 'interes-compuesto' : locale === 'de' ? 'zinseszins' : 'interet-compose'}`;
 
   return (
@@ -69,11 +70,11 @@ export function CompoundInterest({ locale, t }: { locale: Locale; t: Dictionary[
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
                 <label htmlFor="principal" className="calc-label">{t.initialInvestment}</label>
-                <input id="principal" type="number" className="calc-input" value={principal} onChange={(e) => setPrincipal(e.target.value)} min="0" step="100" />
+                <MoneyInput id="principal" className="calc-input" value={principal} onChange={setPrincipal} locale={cfg.currencyLocale} />
               </div>
               <div>
                 <label htmlFor="monthly" className="calc-label">{t.monthlyContribution}</label>
-                <input id="monthly" type="number" className="calc-input" value={monthly} onChange={(e) => setMonthly(e.target.value)} min="0" step="50" />
+                <MoneyInput id="monthly" className="calc-input" value={monthly} onChange={setMonthly} locale={cfg.currencyLocale} />
               </div>
               <div>
                 <label htmlFor="rate" className="calc-label">{t.annualRate}</label>
@@ -95,11 +96,11 @@ export function CompoundInterest({ locale, t }: { locale: Locale; t: Dictionary[
               </div>
               <div className="rounded-lg bg-green-50 p-4 dark:bg-green-900/20">
                 <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{t.totalContributions}</p>
-                <p className="text-2xl font-bold text-green-600 dark:text-green-400">{formatCurrency(totalContributions, locale)}</p>
+                <p className="text-lg sm:text-xl font-bold text-green-600 dark:text-green-400">{formatCurrency(totalContributions, locale)}</p>
               </div>
               <div className="rounded-lg bg-amber-50 p-4 dark:bg-amber-900/20">
                 <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{t.totalInterest}</p>
-                <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{formatCurrency(totalInterest, locale)}</p>
+                <p className="text-lg sm:text-xl font-bold text-amber-600 dark:text-amber-400">{formatCurrency(totalInterest, locale)}</p>
               </div>
             </div>
 

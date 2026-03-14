@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { MoneyInput } from '@hustles/ui';
 
 function formatBRL(v: number) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v); }
 
@@ -22,18 +23,16 @@ function calcularSAC(vf: number, tm: number, p: number): AmortizationRow[] {
 }
 
 export function Financiamento() {
-  const [valorImovel, setValorImovel] = useState('500000');
-  const [entrada, setEntrada] = useState('100000');
+  const [valorImovel, setValorImovel] = useState(500000);
+  const [entrada, setEntrada] = useState(100000);
   const [taxa, setTaxa] = useState('10');
   const [prazo, setPrazo] = useState('360');
   const [sistema, setSistema] = useState<Sistema>('sac');
   const [showFullTable, setShowFullTable] = useState(false);
 
-  const valorImovelNum = parseFloat(valorImovel) || 0;
   const taxaMensal = (parseFloat(taxa) || 0) / 100 / 12;
   const prazoNum = parseInt(prazo, 10) || 0;
-  const entradaNum = parseFloat(entrada) || 0;
-  const valorFinanciado = Math.max(0, valorImovelNum - entradaNum);
+  const valorFinanciado = Math.max(0, valorImovel - entrada);
 
   const tabelaSAC = useMemo(() => calcularSAC(valorFinanciado, taxaMensal, prazoNum), [valorFinanciado, taxaMensal, prazoNum]);
   const tabelaPrice = useMemo(() => calcularPrice(valorFinanciado, taxaMensal, prazoNum), [valorFinanciado, taxaMensal, prazoNum]);
@@ -59,8 +58,8 @@ export function Financiamento() {
         <div className="space-y-8">
           <div className="calc-card">
             <div className="grid gap-5 sm:grid-cols-2">
-              <div><label htmlFor="valorImovel" className="calc-label">Valor do imóvel (R$)</label><input id="valorImovel" type="number" className="calc-input" value={valorImovel} onChange={(e) => setValorImovel(e.target.value)} min="0" step="10000" /></div>
-              <div><label htmlFor="entrada" className="calc-label">Entrada (R$)</label><input id="entrada" type="number" className="calc-input" value={entrada} onChange={(e) => setEntrada(e.target.value)} min="0" step="1000" /></div>
+              <div><label htmlFor="valorImovel" className="calc-label">Valor do imóvel (R$)</label><MoneyInput id="valorImovel" value={valorImovel} onChange={setValorImovel} locale="pt-BR" className="calc-input" /></div>
+              <div><label htmlFor="entrada" className="calc-label">Entrada (R$)</label><MoneyInput id="entrada" value={entrada} onChange={setEntrada} locale="pt-BR" className="calc-input" /></div>
               <div><label htmlFor="taxa" className="calc-label">Taxa de juros anual (%)</label><input id="taxa" type="number" className="calc-input" value={taxa} onChange={(e) => setTaxa(e.target.value)} min="0" max="100" step="0.1" /></div>
               <div><label htmlFor="prazo" className="calc-label">Prazo (meses)</label><input id="prazo" type="number" className="calc-input" value={prazo} onChange={(e) => setPrazo(e.target.value)} min="1" max="420" step="1" /></div>
             </div>
@@ -72,11 +71,11 @@ export function Financiamento() {
           <div className="calc-card">
             <h2 className="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Resultado — {sistema === 'sac' ? 'Tabela SAC' : 'Tabela Price'}</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="rounded-lg bg-emerald-50 p-4 dark:bg-emerald-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Valor financiado</p><p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{formatBRL(valorFinanciado)}</p></div>
-              <div className="rounded-lg bg-teal-50 p-4 dark:bg-teal-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Primeira parcela</p><p className="text-2xl font-bold text-teal-600 dark:text-teal-400">{formatBRL(primeiraParcela)}</p></div>
-              <div className="rounded-lg bg-teal-50 p-4 dark:bg-teal-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Última parcela</p><p className="text-2xl font-bold text-teal-600 dark:text-teal-400">{formatBRL(ultimaParcela)}</p></div>
-              <div className="rounded-lg bg-red-50 p-4 dark:bg-red-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total de juros</p><p className="text-2xl font-bold text-red-600 dark:text-red-400">{formatBRL(totalJuros)}</p></div>
-              <div className="rounded-lg bg-cyan-50 p-4 dark:bg-cyan-900/20 sm:col-span-2 lg:col-span-2"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total pago</p><p className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">{formatBRL(totalPago)}</p></div>
+              <div className="rounded-lg bg-emerald-50 p-4 dark:bg-emerald-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Valor financiado</p><p className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">{formatBRL(valorFinanciado)}</p></div>
+              <div className="rounded-lg bg-teal-50 p-4 dark:bg-teal-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Primeira parcela</p><p className="text-lg sm:text-xl font-bold text-teal-600 dark:text-teal-400">{formatBRL(primeiraParcela)}</p></div>
+              <div className="rounded-lg bg-teal-50 p-4 dark:bg-teal-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Última parcela</p><p className="text-lg sm:text-xl font-bold text-teal-600 dark:text-teal-400">{formatBRL(ultimaParcela)}</p></div>
+              <div className="rounded-lg bg-red-50 p-4 dark:bg-red-900/20"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total de juros</p><p className="text-lg sm:text-xl font-bold text-red-600 dark:text-red-400">{formatBRL(totalJuros)}</p></div>
+              <div className="rounded-lg bg-cyan-50 p-4 dark:bg-cyan-900/20 sm:col-span-2 lg:col-span-2"><p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total pago</p><p className="text-lg sm:text-xl font-bold text-cyan-600 dark:text-cyan-400">{formatBRL(totalPago)}</p></div>
             </div>
             {tabela.length > 0 && (<div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-800 dark:bg-emerald-900/10"><h3 className="mb-2 text-sm font-semibold text-gray-800 dark:text-gray-200">Comparação: SAC vs Price</h3><div className="grid gap-3 text-sm sm:grid-cols-3"><div><p className="text-gray-500 dark:text-gray-400">Juros totais (SAC)</p><p className="font-semibold text-gray-900 dark:text-white">{formatBRL(sistema === 'sac' ? totalJuros : outroTotalJuros)}</p></div><div><p className="text-gray-500 dark:text-gray-400">Juros totais (Price)</p><p className="font-semibold text-gray-900 dark:text-white">{formatBRL(sistema === 'price' ? totalJuros : outroTotalJuros)}</p></div><div><p className="text-gray-500 dark:text-gray-400">Economia com SAC</p><p className="font-semibold text-emerald-600 dark:text-emerald-400">{formatBRL(economiaJuros)}</p></div></div></div>)}
           </div>
