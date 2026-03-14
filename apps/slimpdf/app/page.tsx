@@ -1,6 +1,8 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
 import AdSlot from './components/AdSlot';
+import Header from './components/Header';
+import Footer from './components/Footer';
 
 const tools = [
   {
@@ -84,6 +86,8 @@ export default function HomePage() {
 
   return (
     <>
+      <Header />
+      <main className="flex-1">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -160,6 +164,8 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      </main>
+      <Footer />
     </>
   );
 }
