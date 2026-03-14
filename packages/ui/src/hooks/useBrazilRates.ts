@@ -5,10 +5,10 @@ import { useState, useEffect } from 'react';
 // ===== Banco Central do Brasil API (live rates) =====
 const BCB_API = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs';
 const SERIES = {
-  selic: 432,
-  cdi: 4391,
-  ipca: 433,
-  tr: 226,
+  selic: 432,    // Taxa Selic meta (% a.a.)
+  cdi: 4189,     // CDI anualizado (% a.a.)
+  ipca: 13522,   // IPCA acumulado 12 meses (% a.a.)
+  tr: 226,       // Taxa Referencial (% a.m.)
 } as const;
 
 // ===== Tax brackets (updated annually, hardcoded with version) =====
@@ -105,9 +105,9 @@ export interface LiveRates {
 }
 
 const FALLBACK: Omit<LiveRates, 'loading' | 'error'> = {
-  selic: 14.25,
-  cdi: 14.15,
-  ipca: 5.06,
+  selic: 15.0,
+  cdi: 14.9,
+  ipca: 3.81,
   tr: 0.09,
   poupanca: 7.03,
   fgtsYield: 4.08,
