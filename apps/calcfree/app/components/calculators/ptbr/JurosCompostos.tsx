@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { useBrazilRates } from '@hustles/ui';
+import { useBrazilRates, MoneyInput } from '@hustles/ui';
 
 function formatBRL(v: number) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v); }
 function formatPct(v: number) { return v.toFixed(2).replace('.', ',') + '%'; }
@@ -10,8 +10,8 @@ type RatePreset = 'poupanca' | 'cdi' | 'ipca' | 'custom';
 
 export function JurosCompostos() {
   const liveRates = useBrazilRates();
-  const [principal, setPrincipal] = useState('1000');
-  const [monthly, setMonthly] = useState('500');
+  const [principal, setPrincipal] = useState(1000);
+  const [monthly, setMonthly] = useState(500);
   const [rate, setRate] = useState(liveRates.cdi.toString());
   const [periodValue, setPeriodValue] = useState('5');
   const [periodUnit, setPeriodUnit] = useState<'anos' | 'meses'>('anos');
@@ -31,8 +31,8 @@ export function JurosCompostos() {
     else if (preset === 'ipca') setRate(liveRates.ipca.toFixed(2));
   };
 
-  const p = parseFloat(principal) || 0;
-  const m = parseFloat(monthly) || 0;
+  const p = principal;
+  const m = monthly;
   const annualRate = parseFloat(rate) || 0;
   const r = annualRate / 100 / 12;
   const n = periodUnit === 'anos' ? (parseFloat(periodValue) || 0) * 12 : parseFloat(periodValue) || 0;
@@ -67,8 +67,8 @@ export function JurosCompostos() {
         <div className="space-y-8">
           <div className="calc-card">
             <div className="grid gap-5 sm:grid-cols-2">
-              <div><label htmlFor="principal" className="calc-label">Valor inicial (R$)</label><input id="principal" type="number" className="calc-input" value={principal} onChange={(e) => setPrincipal(e.target.value)} min="0" step="100" /></div>
-              <div><label htmlFor="monthly" className="calc-label">Aporte mensal (R$)</label><input id="monthly" type="number" className="calc-input" value={monthly} onChange={(e) => setMonthly(e.target.value)} min="0" step="50" /></div>
+              <div><label htmlFor="principal" className="calc-label">Valor inicial (R$)</label><MoneyInput id="principal" className="calc-input" value={principal} onChange={setPrincipal} locale="pt-BR" /></div>
+              <div><label htmlFor="monthly" className="calc-label">Aporte mensal (R$)</label><MoneyInput id="monthly" className="calc-input" value={monthly} onChange={setMonthly} locale="pt-BR" /></div>
               <div><label htmlFor="rate" className="calc-label">Taxa de juros anual (%)</label><input id="rate" type="number" className="calc-input" value={rate} onChange={(e) => { setRate(e.target.value); setRatePreset('custom'); }} min="0" max="100" step="0.1" /></div>
               <div><label htmlFor="period" className="calc-label">Período</label><div className="flex gap-2"><input id="period" type="number" className="calc-input flex-1" value={periodValue} onChange={(e) => setPeriodValue(e.target.value)} min="1" step="1" /><select value={periodUnit} onChange={(e) => setPeriodUnit(e.target.value as 'anos' | 'meses')} className="calc-input w-28"><option value="anos">Anos</option><option value="meses">Meses</option></select></div></div>
             </div>
