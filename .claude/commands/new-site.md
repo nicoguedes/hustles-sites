@@ -102,6 +102,57 @@ apps/<site-name>/
 - No ad placeholders — Google Auto Ads handles placement
 - AdSense script as raw `<script>` (not Next.js Script component)
 
+### SEO improvements (apply to every tool page):
+
+#### FAQPage JSON-LD schema
+Every tool page MUST include a `FAQPage` JSON-LD block in addition to the `WebApplication` one. This enables Google rich snippets (accordion-style FAQ results). Add 3-4 natural questions per tool that real users would search for. Place it right after the WebApplication script:
+```jsx
+<script
+  type="application/ld+json"
+  dangerouslySetInnerHTML={{
+    __html: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Natural question people would Google?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Informative answer, 2-3 sentences.',
+          },
+        },
+        // 2-3 more questions...
+      ],
+    }),
+  }}
+/>
+```
+- Questions should match actual search queries (long-tail keywords)
+- Answers should be concise but informative (2-3 sentences)
+- Use the page's language (PT-BR for Brazilian sites, English for multi-language)
+
+#### SEO content sections
+Every tool page MUST have an educational content section below the tool UI. This is critical for ranking — pages with only a tool and no text rarely rank well. Each section should have:
+- 2-3 `<h2>` headings with keyword-rich titles
+- 150-300 words of genuinely useful explanatory content
+- Use `prose prose-gray dark:prose-invert max-w-none` styling
+- Content should answer: what is this tool, how does it work, when to use it
+- Include relevant keywords naturally (don't keyword-stuff)
+
+#### Cross-site footer links
+Every new site's footer MUST include a "Nossos Sites" / "Our Sites" section linking to all other sites in the network:
+- CalcFree — calcfree.org
+- SlimPDF — slimpdf.org
+- GeradorFacil — geradorfacil.com
+- CalculePro — calculepro.com.br
+- CustoKm — custokm.com.br
+- (plus any newer sites)
+
+Use `target="_blank" rel="noopener"` on these external links. This strengthens internal link building across the network.
+
+**Also update all existing site footers** to include the new site when adding a new one.
+
 ## Step 5: Update Root Config
 
 Add scripts to root package.json:
