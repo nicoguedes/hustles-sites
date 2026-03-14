@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useBrazilRates, MoneyInput } from '@hustles/ui';
 
 function formatBRL(v: number) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v); }
@@ -12,17 +12,19 @@ export function JurosCompostos() {
   const liveRates = useBrazilRates();
   const [principal, setPrincipal] = useState(1000);
   const [monthly, setMonthly] = useState(500);
-  const [rate, setRate] = useState(liveRates.cdi.toString());
+  const [rate, setRate] = useState('');
   const [periodValue, setPeriodValue] = useState('5');
   const [periodUnit, setPeriodUnit] = useState<'anos' | 'meses'>('anos');
   const [ratePreset, setRatePreset] = useState<RatePreset>('cdi');
-  const [initialized, setInitialized] = useState(false);
 
-  // Update rate when live rates load for the first time
-  if (!initialized && !liveRates.loading) {
-    setRate(liveRates.cdi.toFixed(2));
-    setInitialized(true);
-  }
+  // Set rate from live API when it loads
+  useEffect(() => {
+    if (!liveRates.loading && ratePreset !== 'custom') {
+      if (ratePreset === 'cdi') setRate(liveRates.cdi.toFixed(2));
+      else if (ratePreset === 'poupanca') setRate(liveRates.poupanca.toFixed(2));
+      else if (ratePreset === 'ipca') setRate(liveRates.ipca.toFixed(2));
+    }
+  }, [liveRates.loading, liveRates.cdi, liveRates.poupanca, liveRates.ipca, ratePreset]);
 
   const handlePreset = (preset: RatePreset) => {
     setRatePreset(preset);

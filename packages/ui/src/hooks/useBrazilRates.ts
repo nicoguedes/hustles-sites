@@ -113,7 +113,7 @@ const FALLBACK: Omit<LiveRates, 'loading' | 'error'> = {
   fgtsYield: 4.08,
 };
 
-const CACHE_KEY = 'brazil-rates-v2';
+const CACHE_KEY = 'brazil-rates-v3';
 const CACHE_TTL = 6 * 60 * 60 * 1000;
 
 async function fetchSeries(id: number): Promise<number | null> {
