@@ -45,6 +45,9 @@ export const metadata: Metadata = {
     images: ['/og-image.png'],
   },
   metadataBase: new URL('https://calcfree.org'),
+  icons: {
+    icon: '/favicon.svg',
+  },
 };
 
 export default function RootLayout({

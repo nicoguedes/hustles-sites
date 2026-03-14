@@ -23,7 +23,7 @@ export function Header() {
           href="/"
           className="text-xl font-bold text-primary-600 dark:text-primary-400"
         >
-          CalcFree
+          <img src="/logo.svg" alt="CalcFree" className="h-8" />
         </Link>
 
         {/* Desktop nav */}

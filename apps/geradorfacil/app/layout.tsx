@@ -45,6 +45,9 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  icons: {
+    icon: '/favicon.svg',
+  },
 };
 
 const navLinks = [
@@ -80,7 +83,7 @@ export default function RootLayout({
                 href="/"
                 className="text-xl font-bold bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent"
               >
-                GeradorFacil
+                <img src="/logo.svg" alt="GeradorFacil" className="h-8" />
               </a>
               <nav className="hidden md:flex items-center gap-1">
                 <span className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mr-2">
