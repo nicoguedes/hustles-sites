@@ -78,6 +78,15 @@ app/
 - Currency formatting: use `Intl.NumberFormat` with correct locale/currency per language
 - Root `/` renders English homepage for backward compatibility
 
+### Accents & Diacritics
+- All text content MUST use proper accents and diacritics for the target language
+- Portuguese requires: á, à, â, ã, é, ê, í, ó, ô, õ, ú, ç (e.g., "vídeo", "grátis", "não", "começar", "você", "código", "áudio", "câmera")
+- Spanish requires: á, é, í, ó, ú, ñ, ü (e.g., "cálculo", "interés", "compresión")
+- French requires: é, è, ê, ë, à, â, ù, û, ü, ô, î, ï, ç, œ, æ (e.g., "intérêt", "résumé")
+- German requires: ä, ö, ü, ß (e.g., "Größe", "Qualität")
+- This applies to ALL text: titles, descriptions, meta tags, keywords, labels, error messages, FAQ content, and JSON-LD structured data
+- Never omit accents — missing diacritics hurt SEO and look unprofessional
+
 ### SEO (Critical)
 - Every page needs: title, description, keywords, og:title, og:description, og:url, og:locale
 - Use Next.js Metadata API in layout.tsx files
