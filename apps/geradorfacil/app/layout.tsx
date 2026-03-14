@@ -59,6 +59,7 @@ const navLinks = [
   { href: '/geradores/qr-code', label: 'QR Code' },
   { href: '/geradores/lorem-ipsum', label: 'Lorem Ipsum' },
   { href: '/ferramentas/contador-caracteres', label: 'Contador' },
+  { href: '/ferramentas/pj-vs-clt', label: 'PJ vs CLT' },
 ];
 
 export default function RootLayout({
