@@ -81,6 +81,49 @@ export default function GeradorCPFPage() {
           }),
         }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'O que é CPF e para que serve?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'CPF (Cadastro de Pessoas Físicas) é um documento emitido pela Receita Federal que identifica contribuintes brasileiros. Ele é composto por 11 dígitos e é exigido em diversas operações como abertura de contas bancárias, compras a prazo e declaração de imposto de renda.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Como funciona o algoritmo de geração de CPF?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O gerador cria 9 dígitos aleatórios e calcula os 2 dígitos verificadores usando o algoritmo módulo 11 da Receita Federal. Isso garante que o número gerado seja matematicamente válido, embora não corresponda a nenhuma pessoa real.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'É legal usar um gerador de CPF?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Os CPFs gerados são números fictícios matematicamente válidos. Usar CPF falso para se passar por outra pessoa ou cometer fraudes é crime previsto no Código Penal brasileiro.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'O CPF gerado pertence a alguma pessoa real?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Os números são gerados de forma totalmente aleatória. Embora sejam matematicamente válidos, não há garantia de que correspondam a um CPF cadastrado na Receita Federal. Por isso, devem ser usados exclusivamente para testes em ambientes de desenvolvimento.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">

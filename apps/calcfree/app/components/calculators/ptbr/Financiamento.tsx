@@ -50,6 +50,37 @@ export function Financiamento() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Simulador de Financiamento — Tabela SAC e Price', url: 'https://calcfree.org/pt-br/financiamento', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: 'pt-BR', offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' } }) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Qual a diferença entre Tabela SAC e Tabela Price?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Na Tabela SAC (Sistema de Amortização Constante), as parcelas são decrescentes — começam maiores e diminuem ao longo do tempo. Na Tabela Price, as parcelas são fixas durante todo o financiamento. A SAC costuma gerar menos juros totais.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual sistema de amortização é mais vantajoso?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Geralmente a Tabela SAC é mais vantajosa em termos de juros totais pagos, pois a amortização constante reduz o saldo devedor mais rapidamente. Porém, a Tabela Price pode ser melhor para quem precisa de parcelas iniciais menores e previsíveis.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'Quanto de entrada preciso dar no financiamento imobiliário?',
+                acceptedAnswer: { '@type': 'Answer', text: 'A maioria dos bancos brasileiros exige uma entrada mínima de 20% do valor do imóvel. Alguns programas como o Minha Casa Minha Vida podem aceitar entradas menores. Quanto maior a entrada, menores serão as parcelas e os juros totais.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual o prazo máximo de financiamento imobiliário no Brasil?',
+                acceptedAnswer: { '@type': 'Answer', text: 'O prazo máximo de financiamento imobiliário no Brasil é de 420 meses (35 anos). O prazo mais comum é de 360 meses (30 anos). Prazos mais longos reduzem a parcela mensal, mas aumentam significativamente o total de juros pagos.' },
+              },
+            ],
+          }),
+        }}
+      />
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Simulador de Financiamento</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">Simule seu financiamento imobiliário com as tabelas SAC e Price. Compare parcelas, juros totais e encontre a melhor opção.</p>

@@ -48,6 +48,50 @@ export default function IMCPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'O que é IMC e como calcular?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'IMC significa Índice de Massa Corporal. É calculado dividindo o peso em quilogramas pelo quadrado da altura em metros (IMC = peso / altura²). Por exemplo, uma pessoa com 70 kg e 1,75 m tem IMC de 70 / (1,75 x 1,75) = 22,9, classificado como peso normal.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual o IMC ideal para adultos?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Segundo a Organização Mundial da Saúde (OMS), o IMC ideal para adultos está entre 18,5 e 24,9, classificado como peso normal. Abaixo de 18,5 indica magreza e acima de 25 indica sobrepeso. A partir de 30, considera-se obesidade em diferentes graus.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'O IMC é confiável para todos?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O IMC tem limitações. Ele não diferencia massa muscular de gordura corporal, então atletas podem ter IMC alto sem excesso de gordura. Também não considera a distribuição de gordura no corpo. Para uma avaliação completa, consulte um médico ou nutricionista.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'IMC serve para crianças e adolescentes?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Não da mesma forma que para adultos. Para crianças e adolescentes, o IMC deve ser comparado com curvas de crescimento específicas por idade e sexo, chamadas de percentis. O pediatra é o profissional indicado para avaliar o peso de crianças e adolescentes.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">

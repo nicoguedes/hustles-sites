@@ -76,6 +76,50 @@ export default function HorasExtrasPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Como calcular o valor da hora extra?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Divida o salário mensal pelas horas da jornada (geralmente 220h) para obter o valor da hora normal. A hora extra em dia útil tem acréscimo mínimo de 50%, e em domingos e feriados o acréscimo é de 100%. Exemplo: salário de R$ 2.200 / 220h = R$ 10/hora normal, hora extra 50% = R$ 15.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'O que é o reflexo de horas extras no DSR?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O DSR (Descanso Semanal Remunerado) é um valor adicional que o empregador deve pagar sobre as horas extras. É calculado dividindo o total de horas extras do mês pelos dias úteis e multiplicando pelos domingos e feriados. Esse valor incide sobre todas as verbas trabalhistas.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'O que é o adicional noturno?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O adicional noturno é um acréscimo de pelo menos 20% sobre a hora normal para trabalho realizado entre 22h e 5h. Além disso, a hora noturna é reduzida para 52 minutos e 30 segundos, o que significa que o trabalhador noturno recebe mais por menos tempo trabalhado.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual o limite de horas extras por dia?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'A CLT permite no máximo 2 horas extras por dia, salvo em casos de necessidade imperiosa ou acordo/convenção coletiva. A jornada total (normal + extras) não pode ultrapassar 10 horas diárias. Convenções coletivas podem estabelecer regras diferentes para cada categoria.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">

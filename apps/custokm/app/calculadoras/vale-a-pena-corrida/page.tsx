@@ -593,6 +593,51 @@ export default function ValeAPenaCorridaPage() {
           </a>
         </div>
 
+        {/* FAQ JSON-LD */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: [
+                {
+                  '@type': 'Question',
+                  name: 'Como saber se uma corrida do Uber vale a pena?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'Para saber se uma corrida vale a pena, compare o valor oferecido pelo app com o custo total da corrida (combustível + desgaste do carro + tempo). Considere também a distância até o passageiro, que são km rodados sem ganhar nada. Se o ganho por hora ficar abaixo de R$ 20-25, a corrida provavelmente não compensa.',
+                  },
+                },
+                {
+                  '@type': 'Question',
+                  name: 'Qual o valor mínimo para aceitar uma corrida?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'O valor mínimo depende do seu custo por km e da sua meta de ganho por hora. Em geral, corridas que pagam menos de R$ 1,00/km tendem a dar prejuízo. Use o CustoKm para calcular seu valor mínimo personalizado com base nos custos reais do seu veículo.',
+                  },
+                },
+                {
+                  '@type': 'Question',
+                  name: 'Corrida curta vale a pena no Uber?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'Corridas curtas podem valer a pena se o passageiro estiver perto e o valor por km for alto. O problema é quando a distância até o passageiro é maior que a corrida em si — nesse caso, você roda mais do que ganha. Avalie sempre a distância total (até o passageiro + corrida).',
+                  },
+                },
+                {
+                  '@type': 'Question',
+                  name: 'Funciona com print da 99 e do Uber?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'Sim! O CustoKm lê automaticamente o valor, distância e tempo da corrida a partir de um print (screenshot) da tela do Uber, 99 ou qualquer outro app. Basta enviar a imagem e os campos são preenchidos sozinhos. Tudo é processado no seu celular, sem enviar dados para servidores.',
+                  },
+                },
+              ],
+            }),
+          }}
+        />
+
         {/* SEO Content */}
         <div className="prose prose-invert prose-sm max-w-none mt-10 prose-headings:text-white prose-p:text-gray-400 prose-li:text-gray-400 prose-strong:text-gray-200">
           <h2>Como saber se uma corrida vale a pena?</h2>

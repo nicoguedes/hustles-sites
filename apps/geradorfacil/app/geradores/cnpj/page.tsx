@@ -86,6 +86,49 @@ export default function GeradorCNPJPage() {
           }),
         }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'O que é CNPJ e qual sua estrutura?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'CNPJ (Cadastro Nacional da Pessoa Jurídica) é o registro que identifica empresas na Receita Federal. Ele possui 14 dígitos: os 8 primeiros identificam a empresa, os 4 seguintes indicam a filial (0001 para matriz) e os 2 últimos são dígitos verificadores.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Para que serve um gerador de CNPJ?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O gerador de CNPJ é utilizado por desenvolvedores de software para testar formulários, sistemas de emissão de notas fiscais e aplicações que exigem validação de CNPJ. Os números gerados são matematicamente válidos mas não correspondem a empresas reais.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'O CNPJ gerado pode ser usado para abrir empresa?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Não. O CNPJ gerado é apenas um número fictício válido matematicamente. Para abrir uma empresa, é necessário fazer o registro nos órgãos competentes como Junta Comercial e Receita Federal, que atribuirão um CNPJ real à sua empresa.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual a diferença entre CNPJ de matriz e filial?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'A diferença está nos dígitos 9 a 12 do CNPJ. A matriz sempre possui o código 0001, enquanto as filiais recebem numeração sequencial como 0002, 0003 e assim por diante. Nosso gerador sempre cria CNPJs com código de matriz (0001).',
+                },
+              },
+            ],
+          }),
+        }}
+      />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">

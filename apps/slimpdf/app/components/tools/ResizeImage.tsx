@@ -304,6 +304,68 @@ export default function ResizeImage({ locale, t }: Props) {
           </div>
         )}
       </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'How do I resize an image online?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Upload your image to SlimPDF, enter your desired width and height in pixels (or use a social media preset), choose your output format, and click Resize. The resized image is generated instantly in your browser and ready to download.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Can I maintain the aspect ratio while resizing?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Yes. The aspect ratio lock is enabled by default. When you change the width, the height adjusts automatically to keep the proportions. You can unlock it to set custom dimensions freely.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Is my image uploaded to a server?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'No. SlimPDF resizes images entirely in your browser using the Canvas API. Your files never leave your device, ensuring 100% privacy. The tool even works offline once loaded.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'What output formats are supported?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'You can export your resized image as JPEG, PNG, or WebP. For JPEG and WebP, you can also adjust the output quality. The tool is completely free with no sign-up required.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
+
+      <div className="mt-10 max-w-3xl mx-auto prose prose-gray dark:prose-invert max-w-none">
+        <h2>Resize Images Online for Free</h2>
+        <p>
+          Whether you need to resize a photo for social media, create a thumbnail, or prepare images for a website,
+          SlimPDF makes it simple. Enter exact pixel dimensions or use built-in presets for popular social media
+          platforms. The aspect ratio lock ensures your images stay proportional, or unlock it for custom crops.
+        </p>
+        <p>
+          Choose your output format — JPEG, PNG, or WebP — and adjust the quality slider for lossy formats to control
+          the file size. A live preview shows you exactly how the resized image will look before you download it.
+        </p>
+        <p>
+          All processing happens locally in your browser, so your images are never uploaded to any server. This means
+          complete privacy for your photos and documents. No account needed, no watermarks, no file limits — just a
+          fast, free image resizer that works offline once the page has loaded.
+        </p>
+      </div>
     </div>
   );
 }

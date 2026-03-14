@@ -106,6 +106,49 @@ export default function GeradorSenhaPage() {
           }),
         }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Quantos caracteres deve ter uma senha segura?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Especialistas em segurança recomendam senhas com pelo menos 12 caracteres, combinando letras maiúsculas, minúsculas, números e caracteres especiais. Senhas com 16 caracteres ou mais são consideradas muito fortes e extremamente difíceis de quebrar por força bruta.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'É seguro usar um gerador de senhas online?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Sim, desde que o gerador funcione localmente no seu navegador, como o nosso. A senha é gerada no seu dispositivo usando JavaScript e nunca é enviada para nenhum servidor. Nenhum dado sai do seu navegador.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Por que não devo reutilizar senhas em sites diferentes?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Se um site sofrer um vazamento de dados e sua senha for exposta, hackers tentarão usar essa mesma senha em outros serviços. Usar senhas únicas para cada conta garante que um vazamento não comprometa todas as suas contas.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Como guardar tantas senhas diferentes?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'A melhor solução é usar um gerenciador de senhas como Bitwarden, 1Password ou KeePass. Esses aplicativos armazenam todas as suas senhas de forma criptografada e você precisa lembrar apenas de uma senha mestra.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">

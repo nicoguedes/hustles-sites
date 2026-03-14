@@ -73,6 +73,50 @@ export default function FeriasPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Como calcular o valor das férias CLT?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O valor das férias é o salário proporcional aos dias de gozo, acrescido de 1/3 constitucional. Sobre esse total incidem descontos de INSS e IRRF. Por exemplo, para 30 dias de férias com salário de R$ 3.000, o bruto é R$ 3.000 + R$ 1.000 (1/3) = R$ 4.000, menos os descontos.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'O que é o abono pecuniário de férias?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O abono pecuniário é o direito de vender até 1/3 das férias (10 dias) ao empregador. O valor do abono e seu respectivo 1/3 são isentos de INSS e IRRF, o que pode tornar essa opção financeiramente vantajosa para o trabalhador.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Quando tenho direito a férias?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Todo trabalhador com carteira assinada (CLT) adquire o direito a 30 dias de férias remuneradas após completar 12 meses de trabalho (período aquisitivo). O empregador tem mais 12 meses (período concessivo) para conceder as férias, sob pena de pagá-las em dobro.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Posso dividir as férias em períodos?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Sim. Desde a reforma trabalhista de 2017, as férias podem ser fracionadas em até 3 períodos, desde que um deles tenha no mínimo 14 dias corridos e os demais tenham no mínimo 5 dias corridos cada. O fracionamento precisa ser acordado entre empregado e empregador.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">

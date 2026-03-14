@@ -133,6 +133,50 @@ export default function RescisaoPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'O que eu recebo na rescisão sem justa causa?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Na demissão sem justa causa, o trabalhador recebe saldo de salário, 13º proporcional, férias proporcionais + 1/3, aviso prévio indenizado (se não cumprido), multa de 40% sobre o FGTS e pode sacar o saldo total do FGTS. É o tipo de rescisão com mais direitos.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Como funciona a rescisão por acordo trabalhista?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Desde a reforma trabalhista de 2017, empregado e empregador podem encerrar o contrato por acordo mútuo. Nesse caso, a multa do FGTS é de 20% (em vez de 40%), o saque do FGTS é limitado a 80% do saldo e o aviso prévio indenizado é pago pela metade.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'O que é aviso prévio proporcional?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O aviso prévio proporcional é de no mínimo 30 dias, acrescido de 3 dias por ano completo trabalhado na mesma empresa, até o máximo de 90 dias. Se o empregador não exigir o cumprimento, deve pagar o valor correspondente como aviso prévio indenizado.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Quem pede demissão recebe FGTS e multa?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Não. Quando o trabalhador pede demissão, ele não tem direito à multa de 40% do FGTS nem ao saque do fundo de garantia. O FGTS fica na conta vinculada e só poderá ser sacado em situações previstas em lei, como compra de imóvel ou aposentadoria.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">

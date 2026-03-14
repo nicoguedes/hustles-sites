@@ -49,6 +49,37 @@ export function Mortgage({ locale, t }: { locale: Locale; t: Dictionary['mortgag
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: t.title, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: cfg.lang, offers: { '@type': 'Offer', price: '0', priceCurrency: cfg.currency } }) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'How much down payment do I need for a mortgage?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Down payment requirements vary by lender and loan type. Conventional loans typically require 5-20% down, while FHA loans may accept as low as 3.5%. A larger down payment reduces your monthly payment and may help you avoid private mortgage insurance (PMI).' },
+              },
+              {
+                '@type': 'Question',
+                name: 'What is included in a monthly mortgage payment?',
+                acceptedAnswer: { '@type': 'Answer', text: 'A monthly mortgage payment typically includes principal (the loan amount), interest, property taxes, and homeowners insurance — often called PITI. This calculator focuses on principal and interest. Your actual payment may be higher when taxes and insurance are included.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'How does the interest rate affect my mortgage?',
+                acceptedAnswer: { '@type': 'Answer', text: 'The interest rate significantly impacts both your monthly payment and total cost. For example, on a $200,000 mortgage over 25 years, a 1% increase in the rate can add hundreds to your monthly payment and tens of thousands to the total interest paid.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'Should I choose a 15-year or 30-year mortgage?',
+                acceptedAnswer: { '@type': 'Answer', text: 'A 15-year mortgage has higher monthly payments but lower total interest and a faster payoff. A 30-year mortgage offers lower monthly payments but costs more in total interest. Choose based on your budget, financial goals, and how long you plan to stay in the home.' },
+              },
+            ],
+          }),
+        }}
+      />
 
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{t.title}</h1>

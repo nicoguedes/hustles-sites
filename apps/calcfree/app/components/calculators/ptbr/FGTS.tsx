@@ -42,6 +42,37 @@ export function FGTS() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Calculadora de FGTS', url: 'https://calcfree.org/pt-br/fgts', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: 'pt-BR', offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' } }) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Como funciona o depósito do FGTS?',
+                acceptedAnswer: { '@type': 'Answer', text: 'O empregador deposita mensalmente 8% do salário bruto do trabalhador em uma conta vinculada ao FGTS. Esse depósito é obrigatório e não é descontado do salário — é um custo adicional para a empresa.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual é o rendimento do FGTS?',
+                acceptedAnswer: { '@type': 'Answer', text: 'O FGTS rende Taxa Referencial (TR) + 3% ao ano. Esse rendimento é inferior à poupança e à inflação na maioria dos anos, o que significa que o poder de compra do saldo do FGTS tende a diminuir ao longo do tempo.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'Quando posso sacar o FGTS?',
+                acceptedAnswer: { '@type': 'Answer', text: 'O FGTS pode ser sacado em situações como: demissão sem justa causa, aposentadoria, compra da casa própria, doenças graves, calamidade pública e pelo saque-aniversário (parcela anual no mês de aniversário).' },
+              },
+              {
+                '@type': 'Question',
+                name: 'Como calcular o saldo acumulado do FGTS?',
+                acceptedAnswer: { '@type': 'Answer', text: 'O saldo acumulado é a soma de todos os depósitos mensais (8% do salário) mais o rendimento composto (TR + 3% ao ano). Use esta calculadora para simular o saldo com base no seu salário e tempo de trabalho.' },
+              },
+            ],
+          }),
+        }}
+      />
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Calculadora de FGTS</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">Simule o saldo acumulado do seu FGTS com depósitos mensais e rendimento composto.</p>

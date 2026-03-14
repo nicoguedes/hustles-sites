@@ -177,6 +177,50 @@ export default function CustoKmMotoristaPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Como calcular o custo por km como motorista de app?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O custo por km é a soma do custo variável (combustível por km) com o custo fixo diluído (custos fixos mensais divididos pelos km rodados no mês). Por exemplo, se você gasta R$ 0,49/km de gasolina e tem R$ 1.150/mês de custos fixos rodando 5.000 km/mês, seu custo total é R$ 0,49 + R$ 0,23 = R$ 0,72/km.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Quais custos fixos o motorista de app precisa considerar?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Os principais custos fixos são: seguro do veículo (com cobertura para app), manutenção preventiva (óleo, pneus, freios, revisões), parcela de financiamento (se houver), IPVA e licenciamento (divididos por 12 meses) e depreciação do veículo pela quilometragem.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Motorista de Uber precisa ser MEI?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Sim, é recomendado formalizar-se como MEI (Microempreendedor Individual) se o faturamento anual for até R$ 81.000. O MEI paga um imposto fixo mensal de aproximadamente R$ 75,90 (DAS). Acima desse limite, é necessário migrar para ME com tributação pelo Simples Nacional.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual o lucro real de um motorista de aplicativo?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O lucro real varia muito conforme a cidade, o veículo e as horas trabalhadas. Em média, o custo total representa 40% a 60% do faturamento bruto. Descontando combustível, manutenção, depreciação e impostos, o ganho líquido por hora costuma ficar entre R$ 15 e R$ 30.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">

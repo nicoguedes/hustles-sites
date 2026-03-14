@@ -17,7 +17,7 @@ export function LocaleFooter({ locale, dict, tools }: { locale: Locale; dict: Di
   return (
     <footer className="border-t border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
       <div className="mx-auto max-w-6xl px-4 py-8">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
               {dict.footer.financial}
@@ -44,6 +44,17 @@ export function LocaleFooter({ locale, dict, tools }: { locale: Locale; dict: Di
                   </Link>
                 </li>
               ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              {{ en: 'Our Sites', 'pt-br': 'Nossos Sites', es: 'Nuestros Sitios', de: 'Unsere Seiten', fr: 'Nos Sites' }[locale]}
+            </h3>
+            <ul className="space-y-2">
+              <li><a href="https://slimpdf.org" target="_blank" rel="noopener" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">SlimPDF — {locale === 'pt-br' ? 'Ferramentas de PDF e imagens grátis' : locale === 'es' ? 'Herramientas PDF e imagen gratis' : locale === 'de' ? 'Kostenlose PDF- & Bild-Tools' : locale === 'fr' ? 'Outils PDF et image gratuits' : 'Free PDF & Image Tools'}</a></li>
+              <li><a href="https://geradorfacil.com" target="_blank" rel="noopener" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">GeradorFacil — Geradores online gratuitos</a></li>
+              <li><a href="https://calculepro.com.br" target="_blank" rel="noopener" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">CalculePro — Calculadoras trabalhistas</a></li>
+              <li><a href="https://custokm.com.br" target="_blank" rel="noopener" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">CustoKm — Calculadora para motoristas de app</a></li>
             </ul>
           </div>
           <div>

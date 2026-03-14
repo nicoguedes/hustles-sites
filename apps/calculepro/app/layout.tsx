@@ -135,6 +135,25 @@ export default function RootLayout({
                   </a>
                 ))}
               </div>
+              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-800">
+                <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-3">
+                  Nossos Sites
+                </p>
+                <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+                  <a href="https://calcfree.org" target="_blank" rel="noopener" className="text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" title="Calculadoras online em vários idiomas">
+                    CalcFree
+                  </a>
+                  <a href="https://slimpdf.org" target="_blank" rel="noopener" className="text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" title="Comprima e edite PDFs e imagens">
+                    SlimPDF
+                  </a>
+                  <a href="https://geradorfacil.com" target="_blank" rel="noopener" className="text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" title="Geradores online gratuitos">
+                    GeradorFacil
+                  </a>
+                  <a href="https://custokm.com.br" target="_blank" rel="noopener" className="text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" title="Calculadora para motoristas de app">
+                    CustoKm
+                  </a>
+                </div>
+              </div>
               <p className="mt-6 text-xs text-gray-400 dark:text-gray-600">
                 &copy; {new Date().getFullYear()} CalculePro. Todos os direitos reservados. Uso gratuito.
               </p>

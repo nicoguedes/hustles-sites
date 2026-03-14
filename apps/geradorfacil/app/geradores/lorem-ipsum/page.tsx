@@ -128,6 +128,49 @@ export default function GeradorLoremIpsumPage() {
           }),
         }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'O que é Lorem Ipsum e de onde vem?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Lorem Ipsum é um texto placeholder usado desde o século XVI na indústria gráfica. Ele tem origem em um trecho da obra "De Finibus Bonorum et Malorum" de Cícero, escrita em 45 a.C. O texto foi adaptado e embaralhado ao longo dos séculos para uso em diagramação.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Por que usar Lorem Ipsum em vez de texto real?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Lorem Ipsum permite que designers e desenvolvedores foquem no layout e na tipografia sem que o conteúdo do texto distraia a atenção. Usar texto real em protótipos pode levar clientes e revisores a se concentrarem no conteúdo em vez do design.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Lorem Ipsum prejudica o SEO do meu site?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Sim, se publicado em produção. Lorem Ipsum deve ser usado apenas em fases de desenvolvimento e prototipação. Antes de publicar seu site, substitua todo o texto placeholder por conteúdo real e relevante para garantir um bom posicionamento nos mecanismos de busca.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Quantos parágrafos de Lorem Ipsum devo usar?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Depende do layout. Para cards e previews, 1 a 2 parágrafos são suficientes. Para páginas de artigo ou blog, use 3 a 5 parágrafos para simular o conteúdo real. Nosso gerador permite escolher a quantidade exata de parágrafos, frases ou palavras.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">

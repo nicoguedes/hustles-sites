@@ -56,6 +56,37 @@ export function JurosCompostos() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Calculadora de Juros Compostos', url: 'https://calcfree.org/pt-br/juros-compostos', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: 'pt-BR', offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' } }) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'O que são juros compostos?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Juros compostos são os juros calculados sobre o valor principal mais os juros acumulados de períodos anteriores. Diferente dos juros simples, os juros compostos fazem seu dinheiro crescer de forma exponencial ao longo do tempo.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual a diferença entre juros simples e juros compostos?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Nos juros simples, o rendimento é calculado apenas sobre o valor inicial. Nos juros compostos, o rendimento é calculado sobre o valor inicial mais os juros já acumulados. Por isso, os juros compostos geram retornos significativamente maiores a longo prazo.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'O CDI e a Selic são juros compostos?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Sim. Investimentos atrelados ao CDI e à Selic rendem juros compostos. O CDI acompanha de perto a taxa Selic e serve como referência para a maioria dos investimentos de renda fixa no Brasil, como CDBs, LCIs e fundos DI.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'A poupança rende juros compostos?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Sim, a poupança rende juros compostos mensais. Quando a Selic está acima de 8,5% ao ano, o rendimento é de 0,5% ao mês + TR. Quando a Selic está igual ou abaixo de 8,5%, o rendimento é de 70% da Selic + TR.' },
+              },
+            ],
+          }),
+        }}
+      />
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Calculadora de Juros Compostos</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">Simule seus investimentos e veja o poder dos juros compostos ao longo do tempo. Compare com CDI, Selic e poupança.</p>

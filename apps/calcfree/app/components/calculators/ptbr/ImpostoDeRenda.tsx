@@ -33,6 +33,37 @@ export function ImpostoDeRenda() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Calculadora de Imposto de Renda 2025', url: 'https://calcfree.org/pt-br/imposto-de-renda', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: 'pt-BR', offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' } }) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Como é calculado o Imposto de Renda sobre o salário?',
+                acceptedAnswer: { '@type': 'Answer', text: 'O IR é calculado sobre a base de cálculo, que é o salário bruto menos o desconto do INSS, dedução por dependentes e outras deduções legais. Sobre essa base, aplica-se a tabela progressiva do IR com alíquotas de 0% a 27,5%.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'Quem é isento de Imposto de Renda em 2025?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Em 2025, estão isentos de IR os contribuintes cuja base de cálculo mensal não ultrapasse R$ 2.259,20. Isso inclui o desconto simplificado de R$ 564,80, beneficiando quem recebe até dois salários mínimos.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'O INSS é descontado antes do Imposto de Renda?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Sim. O desconto do INSS é feito primeiro sobre o salário bruto. O valor do INSS é deduzido para chegar à base de cálculo do Imposto de Renda. Por isso, o INSS reduz o valor sobre o qual o IR é cobrado.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'Quanto posso deduzir por dependente no IR?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Em 2025, a dedução por dependente no Imposto de Renda é de R$ 189,59 por dependente por mês. Podem ser considerados dependentes: filhos até 21 anos (ou 24 se universitários), cônjuge e pais sob determinadas condições.' },
+              },
+            ],
+          }),
+        }}
+      />
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Calculadora de Imposto de Renda 2025</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">Simule o Imposto de Renda sobre seu salário com desconto automático do INSS, dedução por dependentes e alíquotas progressivas.</p>

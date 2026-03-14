@@ -74,6 +74,49 @@ export default function PJvsCLTPage() {
           }),
         }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Quanto um PJ precisa ganhar para compensar em relação ao CLT?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Como regra geral, o faturamento PJ precisa ser pelo menos 40% maior que o salário CLT para compensar a perda de benefícios como FGTS, 13º salário, férias remuneradas e seguro desemprego. Use nossa calculadora para simular com seus valores reais.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'O que é o fator R no Simples Nacional?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O fator R é a razão entre a folha de pagamento (incluindo pró-labore) e o faturamento bruto dos últimos 12 meses. Se o fator R for igual ou superior a 28%, a empresa de serviços pode ser tributada pelo Anexo III (alíquotas menores) em vez do Anexo V.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Quais benefícios o PJ perde em relação ao CLT?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Como PJ, você não tem direito a FGTS, 13º salário, férias remuneradas com adicional de 1/3, seguro desemprego, licença maternidade/paternidade e estabilidade empregatícia. É importante reservar parte do faturamento para cobrir esses benefícios por conta própria.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual o valor mínimo do pró-labore para PJ?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O pró-labore mínimo obrigatório é de um salário mínimo vigente. Sobre ele incide 11% de INSS do sócio. Um pró-labore maior aumenta o fator R, o que pode permitir a tributação pelo Anexo III com alíquotas mais vantajosas.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">

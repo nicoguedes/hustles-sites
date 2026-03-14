@@ -47,6 +47,42 @@ export default function PorcentagemPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Como calcular porcentagem de um valor?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Para calcular X% de um valor, multiplique o valor por X e divida por 100. Por exemplo, 15% de R$ 200 = 200 x 15 / 100 = R$ 30. Uma dica prática: mova a vírgula duas casas para a esquerda para encontrar 1% e depois multiplique.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Como calcular desconto de porcentagem?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Para calcular um desconto, multiplique o valor original por (1 - porcentagem/100). Por exemplo, um produto de R$ 150 com 20% de desconto: R$ 150 x 0,80 = R$ 120. Ou calcule o valor do desconto (R$ 150 x 0,20 = R$ 30) e subtraia do original.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Como calcular a diferença percentual entre dois valores?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'A diferença percentual é calculada pela fórmula: ((valor novo - valor antigo) / valor antigo) x 100. Por exemplo, se um produto subiu de R$ 80 para R$ 100: ((100 - 80) / 80) x 100 = 25% de aumento. Se o resultado for negativo, houve redução.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">

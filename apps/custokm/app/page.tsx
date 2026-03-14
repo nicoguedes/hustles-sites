@@ -249,6 +249,51 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* FAQ JSON-LD */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Qual o custo real de ser motorista de app?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O custo real de ser motorista de app inclui combustível, manutenção, seguro, IPVA, depreciação e impostos. Em média, um motorista gasta entre R$ 0,70 e R$ 1,20 por km rodado. Sem considerar todos esses custos, é impossível saber se você está tendo lucro ou prejuízo.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Como saber se uma corrida vale a pena no Uber ou 99?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Para saber se uma corrida vale a pena, compare o valor pago pelo app com o custo total de rodar aquela distância (combustível + desgaste + tempo). O CustoKm faz esse cálculo automaticamente — basta enviar um print da tela do app.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Quanto um motorista de Uber ganha por mês em 2026?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O ganho líquido de um motorista de Uber varia de R$ 3.000 a R$ 6.000 por mês, dependendo da cidade, horários e quantidade de horas trabalhadas. O fator mais importante é conhecer seu custo por km e recusar corridas que não compensam.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'O CustoKm é gratuito?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Sim, o CustoKm é 100% gratuito, sem cadastro e sem limites de uso. Todos os cálculos são feitos no seu próprio celular — nenhum dado pessoal ou print é enviado para servidores.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
+
       {/* SEO Content */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="prose prose-invert prose-sm max-w-none prose-headings:text-white prose-p:text-gray-400 prose-li:text-gray-400 prose-strong:text-gray-200">

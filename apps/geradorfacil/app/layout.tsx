@@ -146,6 +146,25 @@ export default function RootLayout({
                   </a>
                 ))}
               </div>
+              <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-800">
+                <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                  Nossos Sites
+                </p>
+                <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-500 dark:text-gray-400">
+                  <a href="https://calcfree.org" rel="noopener" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                    CalcFree <span className="text-xs text-gray-400 dark:text-gray-500">— Calculadoras online gratuitas</span>
+                  </a>
+                  <a href="https://slimpdf.org" rel="noopener" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                    SlimPDF <span className="text-xs text-gray-400 dark:text-gray-500">— Comprima e edite PDFs e imagens</span>
+                  </a>
+                  <a href="https://calculepro.com.br" rel="noopener" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                    CalculePro <span className="text-xs text-gray-400 dark:text-gray-500">— Calculadoras trabalhistas e financeiras</span>
+                  </a>
+                  <a href="https://custokm.com.br" rel="noopener" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                    CustoKm <span className="text-xs text-gray-400 dark:text-gray-500">— Calculadora para motoristas de app</span>
+                  </a>
+                </div>
+              </div>
               <p className="mt-6 text-xs text-gray-400 dark:text-gray-600">
                 &copy; {new Date().getFullYear()} GeradorFacil. Todos os direitos reservados. Uso gratuito.
               </p>

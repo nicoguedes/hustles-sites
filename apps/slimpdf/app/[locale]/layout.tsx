@@ -79,7 +79,7 @@ export default function LocaleLayout({ children, params }: Props) {
       {/* Footer */}
       <footer className="border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-red-500 flex items-center justify-center">
@@ -119,6 +119,32 @@ export default function LocaleLayout({ children, params }: Props) {
                     </Link>
                   </li>
                 ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">Our Sites</h3>
+              <ul className="space-y-2">
+                <li>
+                  <a href="https://calcfree.org" target="_blank" rel="noopener" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                    CalcFree — Free Online Calculators
+                  </a>
+                </li>
+                <li>
+                  <a href="https://geradorfacil.com" target="_blank" rel="noopener" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                    GeradorFacil — Free Online Generators
+                  </a>
+                </li>
+                <li>
+                  <a href="https://calculepro.com.br" target="_blank" rel="noopener" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                    CalculePro — Brazilian Work Calculators
+                  </a>
+                </li>
+                <li>
+                  <a href="https://custokm.com.br" target="_blank" rel="noopener" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                    CustoKm — Ride-Share Driver Calculator
+                  </a>
+                </li>
               </ul>
             </div>
           </div>

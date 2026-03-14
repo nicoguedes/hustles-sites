@@ -260,6 +260,69 @@ export default function CompressImage({ locale, t }: Props) {
           </div>
         )}
       </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'How does image compression work?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'SlimPDF uses your browser\'s built-in Canvas API to re-encode images at your chosen quality level. Lowering the quality percentage removes more visual data, resulting in smaller files. Everything is processed locally — your images never leave your device.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'What image formats can I compress?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'You can compress JPEG, PNG, and WebP images. PNG images at high quality settings are kept as PNG; otherwise they are converted to JPEG for maximum compression.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Are my images uploaded to a server?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'No. All image compression happens entirely in your browser. Your files are never sent to any server, making SlimPDF 100% private and secure. It even works offline after the page loads.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Can I compress multiple images at once?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Yes. You can add multiple images and compress them all in one batch. After compression, download each image individually or all at once. The tool is completely free with no sign-up required.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
+
+      <div className="mt-10 max-w-3xl mx-auto prose prose-gray dark:prose-invert max-w-none">
+        <h2>Compress Images Online for Free</h2>
+        <p>
+          Oversized images slow down websites, clog email attachments, and waste storage space. SlimPDF&apos;s free
+          image compressor lets you reduce file sizes quickly by adjusting the quality slider to find the perfect
+          balance between visual quality and file size. Supports JPEG, PNG, and WebP formats.
+        </p>
+        <p>
+          Privacy is built in: all compression is performed entirely in your browser using the Canvas API. Your images
+          are never uploaded to any server, so sensitive photos and graphics stay on your device. The tool also works
+          offline once the page has loaded — no internet connection needed.
+        </p>
+        <p>
+          Batch processing makes it easy to compress multiple images at once. Simply drag and drop your files, set your
+          desired quality, and download the optimized versions. No sign-up, no watermarks, no limits — just fast,
+          free image compression.
+        </p>
+      </div>
     </div>
   );
 }

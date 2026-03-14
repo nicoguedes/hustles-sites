@@ -299,6 +299,50 @@ export default function ValeAPenaCorridaPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Como saber se uma corrida de Uber vale a pena?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Compare o valor oferecido pelo app com o custo real da corrida, que inclui combustível, desgaste do veículo e o tempo gasto (inclusive o deslocamento até o passageiro). Se o lucro por hora ficar abaixo de R$ 20-25, geralmente a corrida não compensa.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Devo considerar a distância até o passageiro no cálculo?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Sim, obrigatoriamente. Os quilômetros rodados até o passageiro têm custo de combustível e desgaste, mas você não recebe nada por eles. Quanto maior a distância até o passageiro, pior a corrida. Evite aceitar corridas com mais de 5 km de deslocamento até o embarque.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual o valor mínimo por km para aceitar uma corrida?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O valor mínimo por km depende do seu custo total por km (combustível + custos fixos diluídos). Em média, o custo fica entre R$ 0,70 e R$ 1,20/km. Para ter lucro, o app precisa pagar acima desse valor, considerando também a distância até o passageiro.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Como aumentar o lucro como motorista de aplicativo?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Trabalhe em horários de pico (manhã, fim de tarde e madrugadas de fim de semana), fique em regiões com alta demanda, recuse corridas com grande deslocamento até o passageiro e conheça seu custo por km para tomar decisões rápidas. Use ferramentas de cálculo para avaliar cada corrida.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">

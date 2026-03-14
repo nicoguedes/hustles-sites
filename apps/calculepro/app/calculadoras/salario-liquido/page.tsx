@@ -46,6 +46,50 @@ export default function SalarioLiquidoPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Como calcular o salário líquido?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O salário líquido é calculado subtraindo os descontos obrigatórios do salário bruto. Primeiro aplica-se a tabela progressiva do INSS, depois calcula-se o IRRF sobre a base (bruto menos INSS e deduções por dependentes). Salário líquido = bruto - INSS - IRRF - outros descontos.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'O que é desconto de INSS no salário?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O INSS (Instituto Nacional do Seguro Social) é um desconto obrigatório que financia a previdência social. A alíquota varia de 7,5% a 14% e é aplicada de forma progressiva sobre faixas salariais, semelhante ao imposto de renda.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual a diferença entre salário bruto e líquido?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'O salário bruto é o valor total acordado no contrato de trabalho, sem nenhum desconto. O salário líquido é o valor que efetivamente cai na conta do trabalhador, após os descontos de INSS, IRRF e outros descontos como vale-transporte ou plano de saúde.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Quem tem direito à isenção do Imposto de Renda?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Ficam isentos do IRRF os trabalhadores cuja base de cálculo (salário bruto menos INSS e deduções por dependentes) fique dentro da faixa de isenção da tabela do Imposto de Renda. O governo atualiza essa faixa periodicamente, sendo importante consultar a tabela vigente.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">

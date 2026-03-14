@@ -54,6 +54,37 @@ export function Rescisao() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Calculadora de Rescisão Trabalhista', url: 'https://calcfree.org/pt-br/rescisao', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: 'pt-BR', offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' } }) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'Quais verbas são devidas na rescisão sem justa causa?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Na demissão sem justa causa, o trabalhador tem direito a: saldo de salário, férias proporcionais + 1/3, férias vencidas + 1/3 (se houver), 13º salário proporcional, aviso prévio (trabalhado ou indenizado), multa de 40% sobre o saldo do FGTS e saque do FGTS.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'Como é calculado o aviso prévio?',
+                acceptedAnswer: { '@type': 'Answer', text: 'O aviso prévio mínimo é de 30 dias, acrescido de 3 dias para cada ano completo de trabalho na empresa, até o máximo de 90 dias. Se o aviso for indenizado, o valor é calculado com base no salário proporcionalmente aos dias de aviso.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual a diferença entre pedir demissão e ser demitido?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Ao pedir demissão, o trabalhador perde o direito à multa de 40% do FGTS, ao saque do FGTS e ao seguro-desemprego. Mantém o direito ao saldo de salário, férias proporcionais + 1/3, férias vencidas e 13º proporcional.' },
+              },
+              {
+                '@type': 'Question',
+                name: 'O que acontece com o FGTS na rescisão?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Na demissão sem justa causa, o empregador deve pagar multa de 40% sobre o saldo total do FGTS, e o trabalhador pode sacar o saldo acumulado. No pedido de demissão, o FGTS fica retido na conta e não há multa.' },
+              },
+            ],
+          }),
+        }}
+      />
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Calculadora de Rescisão Trabalhista</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">Calcule o valor da sua rescisão trabalhista com saldo de salário, férias, 13º, aviso prévio e multa do FGTS.</p>

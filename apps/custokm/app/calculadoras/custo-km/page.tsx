@@ -333,6 +333,51 @@ export default function CustoKmPage() {
           </a>
         </div>
 
+        {/* FAQ JSON-LD */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: [
+                {
+                  '@type': 'Question',
+                  name: 'Quanto custa rodar por km no Uber?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'O custo por km de um motorista de Uber varia entre R$ 0,70 e R$ 1,20, dependendo do veículo, combustível e região. Esse valor inclui combustível (R$ 0,30 a R$ 0,60/km), manutenção (R$ 0,10 a R$ 0,20/km), depreciação (R$ 0,05 a R$ 0,15/km), além de seguro e IPVA diluídos mensalmente.',
+                  },
+                },
+                {
+                  '@type': 'Question',
+                  name: 'Quais custos um motorista de app precisa considerar?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'Além do combustível, o motorista precisa considerar: manutenção (óleo, pneus, freios, revisões), depreciação do veículo, seguro com cobertura para app, IPVA e licenciamento, parcela do carro (se financiado) e impostos (MEI ou Simples Nacional). Ignorar esses custos pode fazer parecer que você tem lucro quando na verdade tem prejuízo.',
+                  },
+                },
+                {
+                  '@type': 'Question',
+                  name: 'Motorista de app precisa pagar imposto?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'Sim. Motoristas com faturamento até R$ 81.000/ano podem ser MEI e pagam cerca de R$ 75,90/mês (DAS fixo). Acima desse limite, é necessário migrar para ME com Simples Nacional, pagando aproximadamente 6% sobre o faturamento.',
+                  },
+                },
+                {
+                  '@type': 'Question',
+                  name: 'Como calcular o lucro líquido como motorista de app?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'Para calcular o lucro líquido, subtraia do faturamento bruto todos os custos: combustível, manutenção, seguro, IPVA, depreciação, parcela do carro e impostos. Use o CustoKm para fazer esse cálculo automaticamente e descobrir quanto você realmente ganha por km, por hora e por mês.',
+                  },
+                },
+              ],
+            }),
+          }}
+        />
+
         {/* SEO Content */}
         <div className="prose prose-invert prose-sm max-w-none mt-10 prose-headings:text-white prose-p:text-gray-400 prose-li:text-gray-400 prose-strong:text-gray-200">
           <h2>Como calcular o custo real por km como motorista de app?</h2>

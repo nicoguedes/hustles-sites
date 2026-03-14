@@ -61,6 +61,49 @@ export default function GeradorUUIDPage() {
           }),
         }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'O que é UUID e para que serve?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'UUID (Universally Unique Identifier) é um identificador de 128 bits usado para identificar recursos de forma única em sistemas distribuídos. É amplamente utilizado como chave primária em bancos de dados, IDs de sessão e identificadores de recursos em APIs.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual a chance de dois UUIDs serem iguais?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'A probabilidade de colisão é praticamente zero. Para ter 50% de chance de gerar dois UUIDs v4 iguais, seria necessário gerar cerca de 2,71 quintilhões de UUIDs. Na prática, isso significa que você pode usá-los com segurança como identificadores únicos.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Qual a diferença entre UUID v1 e UUID v4?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'UUID v1 é baseado no timestamp e no endereço MAC do computador, o que pode expor informações sobre o dispositivo. UUID v4 é totalmente aleatório, sendo a versão mais utilizada por ser mais segura e simples de gerar.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Posso usar UUID como chave primária no banco de dados?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Sim, UUIDs são excelentes como chaves primárias, especialmente em sistemas distribuídos onde múltiplos servidores precisam gerar IDs sem coordenação. A desvantagem é que ocupam mais espaço que inteiros auto-incrementais e podem ser menos eficientes em índices.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">

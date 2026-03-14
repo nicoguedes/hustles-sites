@@ -127,6 +127,15 @@ export default function RootLayout({
                   </a>
                 ))}
               </div>
+              <div className="mt-6 border-t border-gray-800 pt-6">
+                <p className="text-xs font-medium text-gray-500 mb-3">Nossos Sites</p>
+                <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+                  <a href="https://calcfree.org" target="_blank" rel="noopener" className="text-gray-500 hover:text-green-400 transition-colors" title="Calculadoras online gratuitas">CalcFree</a>
+                  <a href="https://slimpdf.org" target="_blank" rel="noopener" className="text-gray-500 hover:text-green-400 transition-colors" title="Comprima e edite PDFs e imagens">SlimPDF</a>
+                  <a href="https://geradorfacil.com" target="_blank" rel="noopener" className="text-gray-500 hover:text-green-400 transition-colors" title="Geradores online gratuitos">GeradorFacil</a>
+                  <a href="https://calculepro.com.br" target="_blank" rel="noopener" className="text-gray-500 hover:text-green-400 transition-colors" title="Calculadoras trabalhistas e financeiras">CalculePro</a>
+                </div>
+              </div>
               <p className="mt-6 text-xs text-gray-700">
                 &copy; {new Date().getFullYear()} CustoKm. Uso gratuito. Seus dados nunca saem do seu celular.
               </p>

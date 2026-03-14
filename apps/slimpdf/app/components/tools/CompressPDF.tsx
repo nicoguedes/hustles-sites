@@ -237,6 +237,70 @@ export default function CompressPDF({ locale, t }: Props) {
           </div>
         )}
       </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'How does PDF compression work?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'SlimPDF compresses your PDF by rebuilding its internal structure, removing redundant data, and using object streams to reduce file size. Everything happens directly in your browser — your file is never uploaded to any server.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Is my file secure when compressing?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Yes, 100%. Your PDF never leaves your browser. All compression is performed locally using client-side JavaScript. No data is sent to any server, making it completely private and secure.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'How much can I reduce my PDF file size?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Results vary depending on the PDF content. PDFs with lots of metadata or redundant internal structures can see significant reductions. The high compression level strips metadata for maximum savings. Typical reductions range from 5% to 40%.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Is this PDF compressor free?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Yes, SlimPDF is completely free to use with no sign-up required. There are no file limits, no watermarks, and no hidden fees. It even works offline once the page has loaded.',
+                },
+              },
+            ],
+          }),
+        }}
+      />
+
+      <div className="mt-10 max-w-3xl mx-auto prose prose-gray dark:prose-invert max-w-none">
+        <h2>Compress PDF Files Online for Free</h2>
+        <p>
+          Large PDF files can be a hassle to share via email, upload to websites, or store on your device. SlimPDF&apos;s
+          free PDF compressor reduces your file size by optimizing the internal document structure, removing redundant data,
+          and applying object stream compression. Choose from three compression levels to balance quality and file size
+          according to your needs.
+        </p>
+        <p>
+          Unlike other online PDF tools, SlimPDF processes everything directly in your browser. Your files are never
+          uploaded to a remote server, which means your sensitive documents remain completely private. This also means
+          the tool works offline once the page has loaded — perfect for working on the go without an internet connection.
+        </p>
+        <p>
+          Whether you need to shrink a PDF for email, optimize documents for web publishing, or simply save storage space,
+          SlimPDF makes it fast and easy. No sign-up, no watermarks, no file size limits — just drag and drop your PDF
+          and download the compressed version in seconds.
+        </p>
+      </div>
     </div>
   );
 }
