@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { AdPlaceholder } from '@hustles/ui/ads';
 
 const SOCIAL_LIMITS = [
   { name: 'Twitter/X', limit: 280, color: 'bg-sky-500' },
@@ -63,8 +62,6 @@ export default function ContadorCaracteresPage() {
           </p>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
-
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mt-6">
           <textarea
             value={text}
@@ -98,8 +95,6 @@ export default function ContadorCaracteresPage() {
             ))}
           </div>
         </div>
-
-        <AdPlaceholder type="in-content" label="Espaço para Anúncio (in-content)" />
 
         {/* Social media limits */}
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mt-6">
@@ -153,7 +148,6 @@ export default function ContadorCaracteresPage() {
           </p>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
       </div>
     </>
   );

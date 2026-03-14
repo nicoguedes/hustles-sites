@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { AdPlaceholder } from '@hustles/ui/ads';
 
 function generateCPF(formatted: boolean): string {
   const digits: number[] = [];
@@ -92,8 +91,6 @@ export default function GeradorCPFPage() {
             Gere números de CPF válidos para testes e desenvolvimento de software.
           </p>
         </div>
-
-        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
 
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mt-6">
           {/* Options */}
@@ -191,8 +188,6 @@ export default function GeradorCPFPage() {
           )}
         </div>
 
-        <AdPlaceholder type="in-content" label="Espaço para Anúncio (in-content)" />
-
         {/* Disclaimer */}
         <div className="mt-6 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
           <div className="flex gap-3">
@@ -226,7 +221,6 @@ export default function GeradorCPFPage() {
           </p>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
       </div>
     </>
   );

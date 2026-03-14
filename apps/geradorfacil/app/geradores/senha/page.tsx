@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { AdPlaceholder } from '@hustles/ui/ads';
 
 const CHARS = {
   lowercase: 'abcdefghijklmnopqrstuvwxyz',
@@ -117,8 +116,6 @@ export default function GeradorSenhaPage() {
             Crie senhas fortes e seguras com opções de personalização completas.
           </p>
         </div>
-
-        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
 
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mt-6">
           {/* Length slider */}
@@ -242,8 +239,6 @@ export default function GeradorSenhaPage() {
           )}
         </div>
 
-        <AdPlaceholder type="in-content" label="Espaço para Anúncio (in-content)" />
-
         <div className="mt-10 prose prose-gray dark:prose-invert max-w-none">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">
             Por que usar senhas fortes?
@@ -262,7 +257,6 @@ export default function GeradorSenhaPage() {
           </ul>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
       </div>
     </>
   );

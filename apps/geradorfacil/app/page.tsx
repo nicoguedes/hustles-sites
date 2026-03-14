@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { AdPlaceholder } from '@hustles/ui/ads';
 
 export const metadata: Metadata = {
   title: 'GeradorFacil - Ferramentas Online Gratuitas',
@@ -68,6 +67,17 @@ const tools = [
       <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6.75 6.75h.75v.75h-.75v-.75zM6.75 16.5h.75v.75h-.75v-.75zM16.5 6.75h.75v.75h-.75v-.75zM13.5 13.5h.75v.75h-.75v-.75zM13.5 19.5h.75v.75h-.75v-.75zM19.5 13.5h.75v.75h-.75v-.75zM19.5 19.5h.75v.75h-.75v-.75zM16.5 16.5h.75v.75h-.75v-.75z" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Gerador de UUID',
+    description:
+      'Gere UUIDs v4 aleatórios para desenvolvimento. Com ou sem hífens, maiúsculas ou minúsculas.',
+    href: '/geradores/uuid',
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 004.5 10.5a7.464 7.464 0 01-1.15 3.993m1.989 3.559A11.209 11.209 0 008.25 10.5a3.75 3.75 0 117.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 01-3.6 9.75m6.633-4.596a18.666 18.666 0 01-2.485 5.33" />
       </svg>
     ),
   },
@@ -149,8 +159,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
-
       {/* Tools Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center mb-12">
@@ -187,8 +195,6 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-
-      <AdPlaceholder type="in-content" label="Espaço para Anúncio (in-content)" />
 
       {/* Features */}
       <section className="bg-gray-50 dark:bg-gray-900/50 py-16">
@@ -237,7 +243,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
     </>
   );
 }

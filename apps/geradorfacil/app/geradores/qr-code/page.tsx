@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { AdPlaceholder } from '@hustles/ui/ads';
 import QRCode from 'qrcode';
 
 export default function GeradorQRCodePage() {
@@ -74,8 +73,6 @@ export default function GeradorQRCodePage() {
             Crie QR Codes personalizados gratuitamente. Insira texto ou URL e baixe em PNG.
           </p>
         </div>
-
-        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
           {/* Input panel */}
@@ -184,8 +181,6 @@ export default function GeradorQRCodePage() {
           </div>
         </div>
 
-        <AdPlaceholder type="in-content" label="Espaço para Anúncio (in-content)" />
-
         <div className="mt-10 prose prose-gray dark:prose-invert max-w-none">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">
             O que é um QR Code?
@@ -205,7 +200,6 @@ export default function GeradorQRCodePage() {
           </ul>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
       </div>
     </>
   );

@@ -57,6 +57,7 @@ const navLinks = [
   { href: '/geradores/cnpj', label: 'CNPJ' },
   { href: '/geradores/senha', label: 'Senha' },
   { href: '/geradores/qr-code', label: 'QR Code' },
+  { href: '/geradores/uuid', label: 'UUID' },
   { href: '/geradores/lorem-ipsum', label: 'Lorem Ipsum' },
   { href: '/ferramentas/contador-caracteres', label: 'Contador' },
   { href: '/ferramentas/pj-vs-clt', label: 'PJ vs CLT' },
@@ -102,7 +103,7 @@ export default function RootLayout({
                 </span>
               </a>
               <nav className="hidden md:flex items-center gap-1">
-                {navLinks.slice(0, 5).map((link) => (
+                {navLinks.slice(0, 6).map((link) => (
                   <a
                     key={link.href}
                     href={link.href}
@@ -112,7 +113,7 @@ export default function RootLayout({
                   </a>
                 ))}
                 <div className="w-px h-5 bg-gray-300 dark:bg-gray-700 mx-1" />
-                {navLinks.slice(5).map((link) => (
+                {navLinks.slice(6).map((link) => (
                   <a
                     key={link.href}
                     href={link.href}
