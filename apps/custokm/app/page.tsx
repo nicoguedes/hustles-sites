@@ -298,7 +298,7 @@ export default function HomePage() {
 
       {/* SEO Content */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
-        <div className="prose prose-invert prose-sm max-w-none prose-headings:text-white prose-p:text-gray-400 prose-li:text-gray-400 prose-strong:text-gray-200">
+        <div className="prose prose-invert max-w-none prose-headings:font-display prose-headings:text-white prose-p:text-gray-400 prose-li:text-gray-400 prose-strong:text-gray-200">
           <h2>Calculadora para Motorista de App — Vale a Pena a Corrida?</h2>
           <p>
             Se você é motorista de Uber, 99, iFood ou qualquer outro aplicativo de corrida,
