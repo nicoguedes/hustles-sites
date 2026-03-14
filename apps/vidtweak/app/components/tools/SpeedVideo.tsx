@@ -84,12 +84,29 @@ export default function SpeedVideo({ locale, t }: { locale: string; t: ToolTrans
       const ptsFactor = (1 / speed).toFixed(4);
       const atempoChain = buildAtempoFilters(speed).join(',');
 
-      await ffmpeg.exec([
+      // Try with audio first
+      let ret = await ffmpeg.exec([
         '-i', inputName,
-        '-filter:v', `setpts=${ptsFactor}*PTS`,
-        '-filter:a', atempoChain,
+        '-filter_complex',
+        `[0:v]setpts=${ptsFactor}*PTS[v];[0:a]${atempoChain}[a]`,
+        '-map', '[v]',
+        '-map', '[a]',
+        '-preset', 'ultrafast',
         outputName,
       ]);
+
+      // Fall back to video-only if failed (e.g., no audio stream)
+      if (ret !== 0) {
+        ret = await ffmpeg.exec([
+          '-i', inputName,
+          '-vf', `setpts=${ptsFactor}*PTS`,
+          '-an',
+          '-preset', 'ultrafast',
+          outputName,
+        ]);
+      }
+
+      if (ret !== 0) throw new Error('FFmpeg failed');
       const data = await ffmpeg.readFile(outputName);
       await ffmpeg.deleteFile(inputName);
       await ffmpeg.deleteFile(outputName);
