@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { MoneyInput } from '@hustles/ui';
 
 const fmt = (v: number) =>
@@ -10,6 +10,36 @@ const fmtKm = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 3 }).format(v);
 
 type Combustivel = 'gasolina' | 'etanol' | 'gnv';
+
+const STORAGE_KEY = 'calculepro-motorista-config';
+
+interface MotoristaConfig {
+  combustivel: Combustivel;
+  precoCombustivel: number;
+  consumoKm: number;
+  seguro: number;
+  manutencao: number;
+  parcela: number;
+  ipva: number;
+  depreciacao: number;
+  kmDia: number;
+  diasMes: number;
+  metaHora?: number;
+}
+
+function loadConfig(): Partial<MotoristaConfig> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return {};
+}
+
+function saveConfig(config: MotoristaConfig) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  } catch {}
+}
 
 export default function CustoKmMotoristaPage() {
   // Veículo
@@ -31,6 +61,29 @@ export default function CustoKmMotoristaPage() {
 
   // Meta
   const [metaLiquida, setMetaLiquida] = useState(5000);
+
+  // Carregar config salva
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const saved = loadConfig();
+    if (saved.combustivel) setCombustivel(saved.combustivel);
+    if (saved.precoCombustivel != null) setPrecoCombustivel(saved.precoCombustivel);
+    if (saved.consumoKm != null) setConsumoKm(saved.consumoKm);
+    if (saved.seguro != null) setSeguro(saved.seguro);
+    if (saved.manutencao != null) setManutencao(saved.manutencao);
+    if (saved.parcela != null) setParcela(saved.parcela);
+    if (saved.ipva != null) setIpva(saved.ipva);
+    if (saved.depreciacao != null) setDepreciacao(saved.depreciacao);
+    if (saved.kmDia != null) setKmDia(saved.kmDia);
+    if (saved.diasMes != null) setDiasMes(saved.diasMes);
+    setLoaded(true);
+  }, []);
+
+  // Salvar config quando mudar
+  useEffect(() => {
+    if (!loaded) return;
+    saveConfig({ combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes });
+  }, [loaded, combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes]);
 
   const resultado = useMemo(() => {
     const kmMes = kmDia * diasMes;
