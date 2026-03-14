@@ -1,0 +1,168 @@
+import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import './globals.css';
+import Script from 'next/script';
+
+const inter = Inter({ subsets: ['latin'] });
+
+export const metadata: Metadata = {
+  metadataBase: new URL('https://geradorfacil.com'),
+  title: {
+    default: 'GeradorFacil - Ferramentas Online Gratuitas',
+    template: '%s | GeradorFacil',
+  },
+  description:
+    'Ferramentas online gratuitas: gerador de CPF, CNPJ, senhas, QR Code, Lorem Ipsum e muito mais. Rapido, facil e seguro.',
+  keywords: [
+    'gerador online',
+    'ferramentas online gratis',
+    'gerador de cpf',
+    'gerador de cnpj',
+    'gerador de senha',
+    'gerador de qr code',
+    'contador de caracteres',
+    'lorem ipsum',
+  ],
+  authors: [{ name: 'GeradorFacil' }],
+  openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    url: 'https://geradorfacil.com',
+    siteName: 'GeradorFacil',
+    title: 'GeradorFacil - Ferramentas Online Gratuitas',
+    description:
+      'Ferramentas online gratuitas para o dia a dia. Gerador de CPF, CNPJ, senhas, QR Code e muito mais.',
+    images: [{ url: '/og-image.png' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'GeradorFacil - Ferramentas Online Gratuitas',
+    description:
+      'Ferramentas online gratuitas para o dia a dia. Gerador de CPF, CNPJ, senhas, QR Code e muito mais.',
+    images: ['/og-image.png'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+const navLinks = [
+  { href: '/geradores/cpf', label: 'CPF' },
+  { href: '/geradores/cnpj', label: 'CNPJ' },
+  { href: '/geradores/senha', label: 'Senha' },
+  { href: '/geradores/qr-code', label: 'QR Code' },
+  { href: '/geradores/lorem-ipsum', label: 'Lorem Ipsum' },
+  { href: '/ferramentas/contador-caracteres', label: 'Contador' },
+];
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="pt-BR" className={inter.className}>
+      <head>
+        {/* AdSense placeholder */}
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
+          strategy="afterInteractive"
+          crossOrigin="anonymous"
+        />
+      </head>
+      <body className="min-h-screen flex flex-col">
+        <header className="sticky top-0 z-50 w-full border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-950/80 backdrop-blur-md">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex h-16 items-center justify-between">
+              <a
+                href="/"
+                className="text-xl font-bold bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent"
+              >
+                GeradorFacil
+              </a>
+              <nav className="hidden md:flex items-center gap-1">
+                <span className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mr-2">
+                  Geradores
+                </span>
+                {navLinks.slice(0, 5).map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="text-sm font-medium text-gray-600 hover:text-emerald-600 dark:text-gray-400 dark:hover:text-emerald-400 transition-colors px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+                <span className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mx-2">
+                  Ferramentas
+                </span>
+                {navLinks.slice(5).map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="text-sm font-medium text-gray-600 hover:text-emerald-600 dark:text-gray-400 dark:hover:text-emerald-400 transition-colors px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
+              <MobileMenu links={navLinks} />
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1">{children}</main>
+
+        <footer className="border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="text-center">
+              <p className="text-lg font-semibold bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">
+                GeradorFacil
+              </p>
+              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                Ferramentas online gratuitas para o dia a dia.
+              </p>
+              <div className="mt-4 flex justify-center gap-6 text-sm text-gray-500 dark:text-gray-400">
+                {navLinks.map((link) => (
+                  <a key={link.href} href={link.href} className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+              <p className="mt-6 text-xs text-gray-400 dark:text-gray-600">
+                &copy; {new Date().getFullYear()} GeradorFacil. Todos os direitos reservados. Uso gratuito.
+              </p>
+            </div>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}
+
+function MobileMenu({ links }: { links: { href: string; label: string }[] }) {
+  return (
+    <div className="md:hidden">
+      <details className="group">
+        <summary className="list-none cursor-pointer p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+          <svg className="w-6 h-6 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </summary>
+        <div className="absolute right-4 top-14 w-56 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 p-2 z-50">
+          {links.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+      </details>
+    </div>
+  );
+}

@@ -1,0 +1,17 @@
+{
+  "name": "hustles-sites",
+  "private": true,
+  "scripts": {
+    "dev:calcfree": "pnpm --filter calcfree dev",
+    "dev:slimpdf": "pnpm --filter slimpdf dev",
+    "dev:geradorfacil": "pnpm --filter geradorfacil dev",
+    "build": "turbo build",
+    "build:calcfree": "pnpm --filter calcfree build",
+    "build:slimpdf": "pnpm --filter slimpdf build",
+    "build:geradorfacil": "pnpm --filter geradorfacil build",
+    "lint": "turbo lint"
+  },
+  "devDependencies": {
+    "turbo": "^2"
+  }
+}
