@@ -5,11 +5,11 @@ import { useState } from 'react';
 import { useTheme } from './ThemeProvider';
 
 const navLinks = [
-  { href: '/calculators/compound-interest', label: 'Compound Interest' },
-  { href: '/calculators/loan', label: 'Loan' },
-  { href: '/calculators/percentage', label: 'Percentage' },
-  { href: '/calculators/salary', label: 'Salary' },
-  { href: '/calculators/bmi', label: 'BMI' },
+  { href: '/en/compound-interest', label: 'Compound Interest' },
+  { href: '/en/loan', label: 'Loan' },
+  { href: '/en/percentage', label: 'Percentage' },
+  { href: '/en/salary', label: 'Salary' },
+  { href: '/en/bmi', label: 'BMI' },
 ];
 
 export function Header() {

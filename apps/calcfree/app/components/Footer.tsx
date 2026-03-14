@@ -11,17 +11,17 @@ export function Footer() {
             </h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/calculators/compound-interest" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+                <Link href="/en/compound-interest" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
                   Compound Interest Calculator
                 </Link>
               </li>
               <li>
-                <Link href="/calculators/loan" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+                <Link href="/en/loan" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
                   Loan Calculator
                 </Link>
               </li>
               <li>
-                <Link href="/calculators/salary" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+                <Link href="/en/salary" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
                   Salary Calculator
                 </Link>
               </li>
@@ -33,12 +33,12 @@ export function Footer() {
             </h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/calculators/percentage" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+                <Link href="/en/percentage" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
                   Percentage Calculator
                 </Link>
               </li>
               <li>
-                <Link href="/calculators/bmi" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+                <Link href="/en/bmi" className="text-sm text-gray-600 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
                   BMI Calculator
                 </Link>
               </li>
