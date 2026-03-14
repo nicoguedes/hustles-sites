@@ -140,7 +140,7 @@ export default function GeradorLoremIpsumPage() {
           </p>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
 
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mt-6">
           <div className="flex flex-wrap gap-4 mb-6">
@@ -151,7 +151,7 @@ export default function GeradorLoremIpsumPage() {
               </label>
               <div className="flex rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
                 {[
-                  { value: 'paragraphs' as const, label: 'Paragrafos' },
+                  { value: 'paragraphs' as const, label: 'Parágrafos' },
                   { value: 'sentences' as const, label: 'Frases' },
                   { value: 'words' as const, label: 'Palavras' },
                 ].map(({ value, label }) => (
@@ -194,7 +194,7 @@ export default function GeradorLoremIpsumPage() {
               className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
             />
             <span className="text-sm text-gray-700 dark:text-gray-300">
-              Comecar com &quot;Lorem ipsum dolor sit amet...&quot;
+              Começar com &quot;Lorem ipsum dolor sit amet...&quot;
             </span>
           </label>
 
@@ -239,24 +239,24 @@ export default function GeradorLoremIpsumPage() {
           )}
         </div>
 
-        <AdPlaceholder type="in-content" label="Espaco para Anuncio (in-content)" />
+        <AdPlaceholder type="in-content" label="Espaço para Anúncio (in-content)" />
 
         <div className="mt-10 prose prose-gray dark:prose-invert max-w-none">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-            O que e Lorem Ipsum?
+            O que é Lorem Ipsum?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Lorem Ipsum e um texto padrao usado pela industria grafica e de design desde o seculo XVI. Ele e utilizado como texto placeholder (provisorio) em layouts e projetos visuais, permitindo que designers e desenvolvedores foquem no design sem se distrair com o conteudo.
+            Lorem Ipsum é um texto padrão usado pela indústria gráfica e de design desde o século XVI. Ele é utilizado como texto placeholder (provisório) em layouts e projetos visuais, permitindo que designers e desenvolvedores foquem no design sem se distrair com o conteúdo.
           </p>
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
             Quando usar?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Use Lorem Ipsum em prototipos, wireframes, mockups e qualquer projeto onde o conteudo final ainda nao esteja disponivel. E uma pratica comum em web design, design grafico e desenvolvimento de software.
+            Use Lorem Ipsum em protótipos, wireframes, mockups e qualquer projeto onde o conteúdo final ainda não esteja disponível. É uma prática comum em web design, design gráfico e desenvolvimento de software.
           </p>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
       </div>
     </>
   );

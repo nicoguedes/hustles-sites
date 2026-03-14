@@ -74,7 +74,7 @@ export default function GeradorCPFPage() {
             '@type': 'WebApplication',
             name: 'Gerador de CPF - GeradorFacil',
             url: 'https://geradorfacil.com/geradores/cpf',
-            description: 'Gere numeros de CPF validos para testes e desenvolvimento.',
+            description: 'Gere números de CPF válidos para testes e desenvolvimento.',
             applicationCategory: 'UtilitiesApplication',
             operatingSystem: 'Web',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
@@ -89,11 +89,11 @@ export default function GeradorCPFPage() {
             Gerador de CPF
           </h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">
-            Gere numeros de CPF validos para testes e desenvolvimento de software.
+            Gere números de CPF válidos para testes e desenvolvimento de software.
           </p>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
 
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mt-6">
           {/* Options */}
@@ -106,7 +106,7 @@ export default function GeradorCPFPage() {
                 className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
               />
               <span className="text-sm text-gray-700 dark:text-gray-300">
-                Com formatacao (xxx.xxx.xxx-xx)
+                Com formatação (xxx.xxx.xxx-xx)
               </span>
             </label>
 
@@ -191,7 +191,7 @@ export default function GeradorCPFPage() {
           )}
         </div>
 
-        <AdPlaceholder type="in-content" label="Espaco para Anuncio (in-content)" />
+        <AdPlaceholder type="in-content" label="Espaço para Anúncio (in-content)" />
 
         {/* Disclaimer */}
         <div className="mt-6 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
@@ -204,7 +204,7 @@ export default function GeradorCPFPage() {
                 Aviso Importante
               </p>
               <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
-                Para fins de teste e desenvolvimento apenas. Os numeros gerados sao matematicamente validos, mas nao correspondem a pessoas reais. O uso indevido de CPF e crime previsto em lei.
+                Para fins de teste e desenvolvimento apenas. Os números gerados são matematicamente válidos, mas não correspondem a pessoas reais. O uso indevido de CPF é crime previsto em lei.
               </p>
             </div>
           </div>
@@ -216,17 +216,17 @@ export default function GeradorCPFPage() {
             Como funciona o Gerador de CPF?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            O CPF (Cadastro de Pessoas Fisicas) e composto por 11 digitos numericos. Os primeiros 9 digitos sao gerados aleatoriamente, e os 2 ultimos sao digitos verificadores calculados pelo algoritmo modulo 11 da Receita Federal. Nosso gerador implementa esse algoritmo corretamente, garantindo que os numeros gerados sejam matematicamente validos.
+            O CPF (Cadastro de Pessoas Físicas) é composto por 11 dígitos numéricos. Os primeiros 9 dígitos são gerados aleatoriamente, e os 2 últimos são dígitos verificadores calculados pelo algoritmo módulo 11 da Receita Federal. Nosso gerador implementa esse algoritmo corretamente, garantindo que os números gerados sejam matematicamente válidos.
           </p>
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
             Para que serve?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Desenvolvedores de software frequentemente precisam de numeros de CPF validos para testar formularios, validacoes e sistemas que exigem esse dado. Nosso gerador de CPF e a ferramenta ideal para essa finalidade.
+            Desenvolvedores de software frequentemente precisam de números de CPF válidos para testar formulários, validações e sistemas que exigem esse dado. Nosso gerador de CPF é a ferramenta ideal para essa finalidade.
           </p>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
       </div>
     </>
   );

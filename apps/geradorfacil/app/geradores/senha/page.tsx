@@ -57,7 +57,7 @@ function getStrength(password: string): { label: string; color: string; width: s
   if (/[^a-zA-Z0-9]/.test(password)) score++;
 
   if (score <= 2) return { label: 'Fraca', color: 'bg-red-500', width: 'w-1/4', score };
-  if (score <= 4) return { label: 'Media', color: 'bg-yellow-500', width: 'w-2/4', score };
+  if (score <= 4) return { label: 'Média', color: 'bg-yellow-500', width: 'w-2/4', score };
   if (score <= 5) return { label: 'Forte', color: 'bg-emerald-500', width: 'w-3/4', score };
   return { label: 'Muito Forte', color: 'bg-emerald-600', width: 'w-full', score };
 }
@@ -99,7 +99,7 @@ export default function GeradorSenhaPage() {
             '@type': 'WebApplication',
             name: 'Gerador de Senha - GeradorFacil',
             url: 'https://geradorfacil.com/geradores/senha',
-            description: 'Gere senhas fortes e seguras com opcoes de personalizacao.',
+            description: 'Gere senhas fortes e seguras com opções de personalização.',
             applicationCategory: 'UtilitiesApplication',
             operatingSystem: 'Web',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
@@ -114,11 +114,11 @@ export default function GeradorSenhaPage() {
             Gerador de Senha
           </h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">
-            Crie senhas fortes e seguras com opcoes de personalizacao completas.
+            Crie senhas fortes e seguras com opções de personalização completas.
           </p>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
 
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mt-6">
           {/* Length slider */}
@@ -148,9 +148,9 @@ export default function GeradorSenhaPage() {
           {/* Options */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
             {[
-              { key: 'lowercase' as const, label: 'Minusculas (a-z)' },
-              { key: 'uppercase' as const, label: 'Maiusculas (A-Z)' },
-              { key: 'numbers' as const, label: 'Numeros (0-9)' },
+              { key: 'lowercase' as const, label: 'Minúsculas (a-z)' },
+              { key: 'uppercase' as const, label: 'Maiúsculas (A-Z)' },
+              { key: 'numbers' as const, label: 'Números (0-9)' },
               { key: 'special' as const, label: 'Especiais (!@#$)' },
             ].map(({ key, label }) => (
               <label
@@ -242,27 +242,27 @@ export default function GeradorSenhaPage() {
           )}
         </div>
 
-        <AdPlaceholder type="in-content" label="Espaco para Anuncio (in-content)" />
+        <AdPlaceholder type="in-content" label="Espaço para Anúncio (in-content)" />
 
         <div className="mt-10 prose prose-gray dark:prose-invert max-w-none">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">
             Por que usar senhas fortes?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Senhas fracas sao a principal causa de invasoes de contas online. Uma senha forte deve ter pelo menos 12 caracteres, incluindo letras maiusculas, minusculas, numeros e caracteres especiais. Nosso gerador cria senhas aleatorias e seguras instantaneamente.
+            Senhas fracas são a principal causa de invasões de contas online. Uma senha forte deve ter pelo menos 12 caracteres, incluindo letras maiúsculas, minúsculas, números e caracteres especiais. Nosso gerador cria senhas aleatórias e seguras instantaneamente.
           </p>
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
-            Dicas de seguranca
+            Dicas de segurança
           </h2>
           <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
-            <li>Nunca reutilize senhas em diferentes servicos</li>
-            <li>Use um gerenciador de senhas para armazena-las</li>
-            <li>Ative a autenticacao em dois fatores sempre que possivel</li>
+            <li>Nunca reutilize senhas em diferentes serviços</li>
+            <li>Use um gerenciador de senhas para armazená-las</li>
+            <li>Ative a autenticação em dois fatores sempre que possível</li>
             <li>Troque suas senhas periodicamente</li>
           </ul>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
       </div>
     </>
   );

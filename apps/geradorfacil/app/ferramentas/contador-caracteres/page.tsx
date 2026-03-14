@@ -8,7 +8,7 @@ const SOCIAL_LIMITS = [
   { name: 'Instagram (legenda)', limit: 2200, color: 'bg-pink-500' },
   { name: 'Facebook (post)', limit: 63206, color: 'bg-blue-600' },
   { name: 'LinkedIn (post)', limit: 3000, color: 'bg-blue-700' },
-  { name: 'YouTube (titulo)', limit: 100, color: 'bg-red-600' },
+  { name: 'YouTube (título)', limit: 100, color: 'bg-red-600' },
   { name: 'TikTok (legenda)', limit: 2200, color: 'bg-gray-900 dark:bg-gray-100' },
   { name: 'WhatsApp (status)', limit: 700, color: 'bg-green-600' },
 ];
@@ -44,7 +44,7 @@ export default function ContadorCaracteresPage() {
             '@type': 'WebApplication',
             name: 'Contador de Caracteres - GeradorFacil',
             url: 'https://geradorfacil.com/ferramentas/contador-caracteres',
-            description: 'Conte caracteres, palavras, frases e paragrafos online.',
+            description: 'Conte caracteres, palavras, frases e parágrafos online.',
             applicationCategory: 'UtilitiesApplication',
             operatingSystem: 'Web',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
@@ -59,11 +59,11 @@ export default function ContadorCaracteresPage() {
             Contador de Caracteres
           </h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">
-            Conte caracteres, palavras, frases e paragrafos em tempo real. Inclui limites para redes sociais.
+            Conte caracteres, palavras, frases e parágrafos em tempo real. Inclui limites para redes sociais.
           </p>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
 
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mt-6">
           <textarea
@@ -78,10 +78,10 @@ export default function ContadorCaracteresPage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6">
             {[
               { label: 'Caracteres', value: stats.characters },
-              { label: 'Sem espacos', value: stats.charactersNoSpaces },
+              { label: 'Sem espaços', value: stats.charactersNoSpaces },
               { label: 'Palavras', value: stats.words },
               { label: 'Frases', value: stats.sentences },
-              { label: 'Paragrafos', value: stats.paragraphs },
+              { label: 'Parágrafos', value: stats.paragraphs },
               { label: 'Tempo de leitura', value: `${stats.readingTimeMinutes} min` },
             ].map(({ label, value }) => (
               <div
@@ -99,7 +99,7 @@ export default function ContadorCaracteresPage() {
           </div>
         </div>
 
-        <AdPlaceholder type="in-content" label="Espaco para Anuncio (in-content)" />
+        <AdPlaceholder type="in-content" label="Espaço para Anúncio (in-content)" />
 
         {/* Social media limits */}
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mt-6">
@@ -143,17 +143,17 @@ export default function ContadorCaracteresPage() {
             Contador de Caracteres Online
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Nosso contador de caracteres e palavras online e perfeito para escritores, estudantes, profissionais de marketing e qualquer pessoa que precise contar caracteres rapidamente. A ferramenta analisa seu texto em tempo real, mostrando estatisticas detalhadas.
+            Nosso contador de caracteres e palavras online é perfeito para escritores, estudantes, profissionais de marketing e qualquer pessoa que precise contar caracteres rapidamente. A ferramenta analisa seu texto em tempo real, mostrando estatísticas detalhadas.
           </p>
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
             Por que contar caracteres?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Redes sociais possuem limites de caracteres para postagens. Saber exatamente quantos caracteres seu texto possui ajuda a otimizar suas publicacoes no Twitter, Instagram, LinkedIn e outras plataformas.
+            Redes sociais possuem limites de caracteres para postagens. Saber exatamente quantos caracteres seu texto possui ajuda a otimizar suas publicações no Twitter, Instagram, LinkedIn e outras plataformas.
           </p>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
       </div>
     </>
   );

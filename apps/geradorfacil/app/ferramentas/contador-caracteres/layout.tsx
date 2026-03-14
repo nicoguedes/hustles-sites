@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Contador de Caracteres e Palavras Online',
   description:
-    'Conte caracteres, palavras, frases e paragrafos online gratuitamente. Inclui limites para Twitter, Instagram e outras redes sociais.',
+    'Conte caracteres, palavras, frases e parágrafos online gratuitamente. Inclui limites para Twitter, Instagram e outras redes sociais.',
   keywords: [
     'contador de caracteres',
     'contar palavras online',
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'Contador de Caracteres e Palavras Online',
-    description: 'Conte caracteres, palavras, frases e paragrafos online.',
+    description: 'Conte caracteres, palavras, frases e parágrafos online.',
     url: 'https://geradorfacil.com/ferramentas/contador-caracteres',
   },
 };

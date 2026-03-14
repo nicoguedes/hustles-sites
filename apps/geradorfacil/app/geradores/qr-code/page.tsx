@@ -75,7 +75,7 @@ export default function GeradorQRCodePage() {
           </p>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
           {/* Input panel */}
@@ -112,23 +112,23 @@ export default function GeradorQRCodePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Cor do QR Code
                 </label>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <input
                     type="color"
                     value={fgColor}
                     onChange={(e) => setFgColor(e.target.value)}
-                    className="w-10 h-10 rounded-lg border border-gray-300 dark:border-gray-600 cursor-pointer"
+                    className="w-10 h-10 shrink-0 rounded-lg border border-gray-300 dark:border-gray-600 cursor-pointer p-0.5"
                   />
                   <input
                     type="text"
                     value={fgColor}
                     onChange={(e) => setFgColor(e.target.value)}
-                    className="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-mono"
+                    className="w-full min-w-0 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-mono"
                   />
                 </div>
               </div>
@@ -136,18 +136,18 @@ export default function GeradorQRCodePage() {
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Cor de fundo
                 </label>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <input
                     type="color"
                     value={bgColor}
                     onChange={(e) => setBgColor(e.target.value)}
-                    className="w-10 h-10 rounded-lg border border-gray-300 dark:border-gray-600 cursor-pointer"
+                    className="w-10 h-10 shrink-0 rounded-lg border border-gray-300 dark:border-gray-600 cursor-pointer p-0.5"
                   />
                   <input
                     type="text"
                     value={bgColor}
                     onChange={(e) => setBgColor(e.target.value)}
-                    className="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-mono"
+                    className="w-full min-w-0 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-mono"
                   />
                 </div>
               </div>
@@ -165,7 +165,7 @@ export default function GeradorQRCodePage() {
           {/* Preview panel */}
           <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 flex flex-col items-center justify-center min-h-[360px]">
             <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">
-              Pre-visualizacao
+              Pré-visualização
             </p>
             {qrDataUrl ? (
               <img
@@ -184,28 +184,28 @@ export default function GeradorQRCodePage() {
           </div>
         </div>
 
-        <AdPlaceholder type="in-content" label="Espaco para Anuncio (in-content)" />
+        <AdPlaceholder type="in-content" label="Espaço para Anúncio (in-content)" />
 
         <div className="mt-10 prose prose-gray dark:prose-invert max-w-none">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-            O que e um QR Code?
+            O que é um QR Code?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            QR Code (Quick Response Code) e um tipo de codigo de barras bidimensional que pode ser lido por cameras de smartphones. Ele pode armazenar URLs, textos, informacoes de contato e muito mais. Nosso gerador permite criar QR Codes personalizados com cores e tamanhos customizaveis.
+            QR Code (Quick Response Code) é um tipo de código de barras bidimensional que pode ser lido por câmeras de smartphones. Ele pode armazenar URLs, textos, informações de contato e muito mais. Nosso gerador permite criar QR Codes personalizados com cores e tamanhos customizáveis.
           </p>
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
             Usos comuns
           </h2>
           <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
             <li>Links para sites e redes sociais</li>
-            <li>Cardapios digitais para restaurantes</li>
-            <li>Informacoes de contato (vCard)</li>
+            <li>Cardápios digitais para restaurantes</li>
+            <li>Informações de contato (vCard)</li>
             <li>Links para download de aplicativos</li>
             <li>Pagamentos via Pix</li>
           </ul>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
       </div>
     </>
   );

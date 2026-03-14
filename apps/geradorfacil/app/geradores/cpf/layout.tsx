@@ -1,21 +1,21 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gerador de CPF Valido Online Gratis',
+  title: 'Gerador de CPF Válido Online Grátis',
   description:
-    'Gere numeros de CPF validos para testes e desenvolvimento. Gerador de CPF online, gratuito e rapido. Com ou sem formatacao.',
+    'Gere números de CPF válidos para testes e desenvolvimento. Gerador de CPF online, gratuito e rápido. Com ou sem formatação.',
   keywords: [
     'gerador de cpf',
-    'gerar cpf valido',
+    'gerar cpf válido',
     'cpf para teste',
     'cpf falso',
     'gerar cpf online',
-    'gerador de cpf gratis',
-    'cpf valido para teste',
+    'gerador de cpf grátis',
+    'cpf válido para teste',
   ],
   openGraph: {
-    title: 'Gerador de CPF Valido Online Gratis',
-    description: 'Gere numeros de CPF validos para testes e desenvolvimento.',
+    title: 'Gerador de CPF Válido Online Grátis',
+    description: 'Gere números de CPF válidos para testes e desenvolvimento.',
     url: 'https://geradorfacil.com/geradores/cpf',
   },
 };

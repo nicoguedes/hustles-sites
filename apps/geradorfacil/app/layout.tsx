@@ -12,10 +12,10 @@ export const metadata: Metadata = {
     template: '%s | GeradorFacil',
   },
   description:
-    'Ferramentas online gratuitas: gerador de CPF, CNPJ, senhas, QR Code, Lorem Ipsum e muito mais. Rapido, facil e seguro.',
+    'Ferramentas online gratuitas: gerador de CPF, CNPJ, senhas, QR Code, Lorem Ipsum e muito mais. Rápido, fácil e seguro.',
   keywords: [
     'gerador online',
-    'ferramentas online gratis',
+    'ferramentas online grátis',
     'gerador de cpf',
     'gerador de cnpj',
     'gerador de senha',

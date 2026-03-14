@@ -79,7 +79,7 @@ export default function GeradorCNPJPage() {
             '@type': 'WebApplication',
             name: 'Gerador de CNPJ - GeradorFacil',
             url: 'https://geradorfacil.com/geradores/cnpj',
-            description: 'Gere numeros de CNPJ validos para testes e desenvolvimento.',
+            description: 'Gere números de CNPJ válidos para testes e desenvolvimento.',
             applicationCategory: 'UtilitiesApplication',
             operatingSystem: 'Web',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
@@ -94,11 +94,11 @@ export default function GeradorCNPJPage() {
             Gerador de CNPJ
           </h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">
-            Gere numeros de CNPJ validos para testes e desenvolvimento de software.
+            Gere números de CNPJ válidos para testes e desenvolvimento de software.
           </p>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
 
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mt-6">
           <div className="flex flex-wrap gap-6 mb-6">
@@ -110,7 +110,7 @@ export default function GeradorCNPJPage() {
                 className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
               />
               <span className="text-sm text-gray-700 dark:text-gray-300">
-                Com formatacao (xx.xxx.xxx/xxxx-xx)
+                Com formatação (xx.xxx.xxx/xxxx-xx)
               </span>
             </label>
 
@@ -193,7 +193,7 @@ export default function GeradorCNPJPage() {
           )}
         </div>
 
-        <AdPlaceholder type="in-content" label="Espaco para Anuncio (in-content)" />
+        <AdPlaceholder type="in-content" label="Espaço para Anúncio (in-content)" />
 
         <div className="mt-6 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
           <div className="flex gap-3">
@@ -205,7 +205,7 @@ export default function GeradorCNPJPage() {
                 Aviso Importante
               </p>
               <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
-                Para fins de teste e desenvolvimento apenas. Os numeros gerados sao matematicamente validos, mas nao correspondem a empresas reais. O uso indevido de CNPJ e crime previsto em lei.
+                Para fins de teste e desenvolvimento apenas. Os números gerados são matematicamente válidos, mas não correspondem a empresas reais. O uso indevido de CNPJ é crime previsto em lei.
               </p>
             </div>
           </div>
@@ -216,17 +216,17 @@ export default function GeradorCNPJPage() {
             Como funciona o Gerador de CNPJ?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            O CNPJ (Cadastro Nacional da Pessoa Juridica) e composto por 14 digitos numericos. Os primeiros 8 digitos identificam a empresa, os 4 seguintes identificam a filial (geralmente 0001 para a matriz), e os 2 ultimos sao digitos verificadores calculados pelo algoritmo modulo 11 da Receita Federal.
+            O CNPJ (Cadastro Nacional da Pessoa Jurídica) é composto por 14 dígitos numéricos. Os primeiros 8 dígitos identificam a empresa, os 4 seguintes identificam a filial (geralmente 0001 para a matriz), e os 2 últimos são dígitos verificadores calculados pelo algoritmo módulo 11 da Receita Federal.
           </p>
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
             Para que serve?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Desenvolvedores de software precisam de numeros de CNPJ validos para testar sistemas de cadastro, notas fiscais eletronicas e outras aplicacoes que exigem validacao de CNPJ.
+            Desenvolvedores de software precisam de números de CNPJ válidos para testar sistemas de cadastro, notas fiscais eletrônicas e outras aplicações que exigem validação de CNPJ.
           </p>
         </div>
 
-        <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+        <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
       </div>
     </>
   );

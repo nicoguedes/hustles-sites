@@ -4,9 +4,9 @@ import { AdPlaceholder } from '@hustles/ui/ads';
 export const metadata: Metadata = {
   title: 'GeradorFacil - Ferramentas Online Gratuitas',
   description:
-    'Ferramentas online gratuitas: gerador de CPF, CNPJ, senhas seguras, QR Code, Lorem Ipsum e contador de caracteres. Rapido, facil e seguro.',
+    'Ferramentas online gratuitas: gerador de CPF, CNPJ, senhas seguras, QR Code, Lorem Ipsum e contador de caracteres. Rápido, fácil e seguro.',
   keywords: [
-    'gerador online gratis',
+    'gerador online grátis',
     'ferramentas online',
     'gerador de cpf',
     'gerador de cnpj',
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'GeradorFacil - Ferramentas Online Gratuitas',
     description:
-      'Ferramentas online gratuitas para o dia a dia. Rapido, facil e seguro.',
+      'Ferramentas online gratuitas para o dia a dia. Rápido, fácil e seguro.',
     url: 'https://geradorfacil.com',
   },
 };
@@ -27,7 +27,7 @@ const tools = [
   {
     title: 'Gerador de CPF',
     description:
-      'Gere numeros de CPF validos para testes e desenvolvimento de software.',
+      'Gere números de CPF válidos para testes e desenvolvimento de software.',
     href: '/geradores/cpf',
     icon: (
       <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -39,7 +39,7 @@ const tools = [
   {
     title: 'Gerador de CNPJ',
     description:
-      'Gere numeros de CNPJ validos para testes e desenvolvimento de software.',
+      'Gere números de CNPJ válidos para testes e desenvolvimento de software.',
     href: '/geradores/cnpj',
     icon: (
       <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -51,7 +51,7 @@ const tools = [
   {
     title: 'Gerador de Senha',
     description:
-      'Crie senhas fortes e seguras com opcoes de personalizacao completas.',
+      'Crie senhas fortes e seguras com opções de personalização completas.',
     href: '/geradores/senha',
     icon: (
       <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -74,7 +74,7 @@ const tools = [
   {
     title: 'Contador de Caracteres',
     description:
-      'Conte caracteres, palavras, frases e paragrafos. Inclui limites para redes sociais.',
+      'Conte caracteres, palavras, frases e parágrafos. Inclui limites para redes sociais.',
     href: '/ferramentas/contador-caracteres',
     icon: (
       <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -85,7 +85,7 @@ const tools = [
   {
     title: 'Gerador de Lorem Ipsum',
     description:
-      'Gere texto placeholder para seus projetos. Paragrafos, frases ou palavras.',
+      'Gere texto placeholder para seus projetos. Parágrafos, frases ou palavras.',
     href: '/geradores/lorem-ipsum',
     icon: (
       <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -130,7 +130,7 @@ export default function HomePage() {
             <span className="text-emerald-200">Gratuitas</span>
           </h1>
           <p className="mt-6 text-lg sm:text-xl text-emerald-100 max-w-2xl mx-auto">
-            Rapido, Facil e Seguro. Geradores e ferramentas online para o seu dia a dia, 100% gratis.
+            Rápido, Fácil e Seguro. Geradores e ferramentas online para o seu dia a dia, 100% grátis.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <a
@@ -149,7 +149,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+      <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
 
       {/* Tools Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -158,7 +158,7 @@ export default function HomePage() {
             Nossas Ferramentas
           </h2>
           <p className="mt-3 text-gray-500 dark:text-gray-400">
-            Escolha a ferramenta que voce precisa e use gratuitamente.
+            Escolha a ferramenta que você precisa e use gratuitamente.
           </p>
         </div>
 
@@ -188,7 +188,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AdPlaceholder type="in-content" label="Espaco para Anuncio (in-content)" />
+      <AdPlaceholder type="in-content" label="Espaço para Anúncio (in-content)" />
 
       {/* Features */}
       <section className="bg-gray-50 dark:bg-gray-900/50 py-16">
@@ -201,10 +201,10 @@ export default function HomePage() {
                 </svg>
               </div>
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                Rapido
+                Rápido
               </h3>
               <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                Resultados instantaneos, sem espera. Tudo processado no seu navegador.
+                Resultados instantâneos, sem espera. Tudo processado no seu navegador.
               </p>
             </div>
             <div>
@@ -217,7 +217,7 @@ export default function HomePage() {
                 Seguro
               </h3>
               <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                Nenhum dado e armazenado. Tudo e gerado localmente no seu dispositivo.
+                Nenhum dado é armazenado. Tudo é gerado localmente no seu dispositivo.
               </p>
             </div>
             <div>
@@ -227,17 +227,17 @@ export default function HomePage() {
                 </svg>
               </div>
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                100% Gratis
+                100% Grátis
               </h3>
               <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                Todas as ferramentas sao completamente gratuitas, sem limites de uso.
+                Todas as ferramentas são completamente gratuitas, sem limites de uso.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      <AdPlaceholder type="banner" label="Espaco para Anuncio (banner)" />
+      <AdPlaceholder type="banner" label="Espaço para Anúncio (banner)" />
     </>
   );
 }
