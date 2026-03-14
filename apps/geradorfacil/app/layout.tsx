@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
-import Script from 'next/script';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -70,10 +69,9 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={inter.className}>
       <head>
-        <Script
+        <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5145090180776915"
-          strategy="afterInteractive"
           crossOrigin="anonymous"
         />
       </head>
