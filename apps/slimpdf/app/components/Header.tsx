@@ -51,9 +51,14 @@ export default function Header() {
                 {tool.name}
               </Link>
             ))}
+            <div className="ml-2 flex items-center gap-1 border-l border-gray-200 dark:border-gray-700 pl-3">
+              <a href="/es" className="rounded px-1.5 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white" title="Español">ES</a>
+              <a href="/de" className="rounded px-1.5 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white" title="Deutsch">DE</a>
+              <a href="/fr" className="rounded px-1.5 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white" title="Français">FR</a>
+            </div>
             <button
               onClick={toggleDark}
-              className="ml-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 transition-colors"
+              className="ml-1 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 transition-colors"
               aria-label="Toggle dark mode"
             >
               <svg className="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">

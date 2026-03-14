@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: 'Reduce PDF file size without losing quality. Free, private, no upload needed.',
     url: 'https://slimpdf.org/tools/compress-pdf',
   },
+  alternates: {
+    languages: {
+      'en': 'https://slimpdf.org/tools/compress-pdf',
+      'es': 'https://slimpdf.org/es/herramientas/comprimir-pdf',
+      'de': 'https://slimpdf.org/de/werkzeuge/pdf-komprimieren',
+      'fr': 'https://slimpdf.org/fr/outils/compresser-pdf',
+    },
+  },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

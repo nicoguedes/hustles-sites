@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: 'Resize images with social media presets. Free, private, no upload needed.',
     url: 'https://slimpdf.org/tools/resize-image',
   },
+  alternates: {
+    languages: {
+      'en': 'https://slimpdf.org/tools/resize-image',
+      'es': 'https://slimpdf.org/es/herramientas/redimensionar-imagen',
+      'de': 'https://slimpdf.org/de/werkzeuge/bild-skalieren',
+      'fr': 'https://slimpdf.org/fr/outils/redimensionner-image',
+    },
+  },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

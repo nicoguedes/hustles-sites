@@ -10,6 +10,14 @@ export const metadata: Metadata = {
     description: 'Convert between JPEG, PNG, WebP, and BMP formats. Free, private, batch support.',
     url: 'https://slimpdf.org/tools/convert-image',
   },
+  alternates: {
+    languages: {
+      'en': 'https://slimpdf.org/tools/convert-image',
+      'es': 'https://slimpdf.org/es/herramientas/convertir-imagen',
+      'de': 'https://slimpdf.org/de/werkzeuge/bild-konvertieren',
+      'fr': 'https://slimpdf.org/fr/outils/convertir-image',
+    },
+  },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

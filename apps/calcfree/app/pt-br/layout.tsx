@@ -25,6 +25,9 @@ export const metadata: Metadata = {
     languages: {
       en: 'https://calcfree.org',
       'pt-BR': 'https://calcfree.org/pt-br',
+      es: 'https://calcfree.org/es',
+      de: 'https://calcfree.org/de',
+      fr: 'https://calcfree.org/fr',
     },
   },
 };
