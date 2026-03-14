@@ -13,6 +13,8 @@
     "build:calculepro": "pnpm --filter @hustles/calculepro build",
     "dev:custokm": "pnpm --filter @hustles/custokm dev",
     "build:custokm": "pnpm --filter @hustles/custokm build",
+    "dev:vidtweak": "pnpm --filter vidtweak dev",
+    "build:vidtweak": "pnpm --filter vidtweak build",
     "lint": "turbo lint"
   },
   "devDependencies": {

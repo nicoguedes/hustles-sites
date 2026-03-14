@@ -20,6 +20,7 @@ Monorepo for ad-supported, SEO-optimized tool websites. Each site is a Next.js 1
 | GeradorFacil | `apps/geradorfacil` | geradorfacil.com | PT-BR |
 | CalculePro | `apps/calculepro` | calculepro.com.br | PT-BR |
 | CustoKm | `apps/custokm` | custokm.com.br | PT-BR |
+| VidTweak | `apps/vidtweak` | vidtweak.com | EN, PT-BR, ES, DE, FR |
 
 ## Commands
 ```bash
