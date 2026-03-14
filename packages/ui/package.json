@@ -8,7 +8,11 @@
     ".": "./src/index.ts",
     "./ads": "./src/ads.tsx",
     "./layout": "./src/layout.tsx",
-    "./seo": "./src/seo.ts"
+    "./seo": "./src/seo.ts",
+    "./sentry": "./src/sentry.tsx"
+  },
+  "dependencies": {
+    "@sentry/browser": "^9"
   },
   "peerDependencies": {
     "react": "^18",
