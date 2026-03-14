@@ -124,11 +124,22 @@ export default function ValeAPenaCorridaPage() {
   // Meta de ganho por hora
   const [metaHora, setMetaHora] = useState(25);
 
-  // Dados da corrida
-  const [valorCorrida, setValorCorrida] = useState(15);
-  const [distanciaCorrida, setDistanciaCorrida] = useState(8);
-  const [tempoCorrida, setTempoCorrida] = useState(20);
-  const [distanciaAtePassageiro, setDistanciaAtePassageiro] = useState(2);
+  // Dados da corrida (string state para permitir campo vazio ao digitar)
+  const [valorCorridaStr, setValorCorridaStr] = useState('15,00');
+  const [distanciaCorridaStr, setDistanciaCorridaStr] = useState('8');
+  const [tempoCorridaStr, setTempoCorridaStr] = useState('20');
+  const [distanciaAtePassageiroStr, setDistanciaAtePassageiroStr] = useState('2');
+
+  const valorCorrida = parseFloat(valorCorridaStr.replace(',', '.')) || 0;
+  const distanciaCorrida = parseFloat(distanciaCorridaStr.replace(',', '.')) || 0;
+  const tempoCorrida = parseFloat(tempoCorridaStr.replace(',', '.')) || 0;
+  const distanciaAtePassageiro = parseFloat(distanciaAtePassageiroStr.replace(',', '.')) || 0;
+
+  // Setters para uso pelo OCR
+  const setValorCorrida = (v: number) => setValorCorridaStr(v.toFixed(2).replace('.', ','));
+  const setDistanciaCorrida = (v: number) => setDistanciaCorridaStr(String(v).replace('.', ','));
+  const setTempoCorrida = (v: number) => setTempoCorridaStr(String(v));
+  const setDistanciaAtePassageiro = (v: number) => setDistanciaAtePassageiroStr(String(v).replace('.', ','));
 
   // Carregar config salva
   const [loaded, setLoaded] = useState(false);
@@ -398,18 +409,25 @@ export default function ValeAPenaCorridaPage() {
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Valor da corrida (R$)
               </label>
-              <MoneyInput value={valorCorrida} onChange={setValorCorrida} locale="pt-BR" className={inputClass} />
+              <input
+                type="text"
+                inputMode="decimal"
+                value={valorCorridaStr}
+                onChange={(e) => setValorCorridaStr(e.target.value.replace(/[^0-9.,]/g, ''))}
+                placeholder="0,00"
+                className={inputClass}
+              />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Distância (km)
               </label>
               <input
-                type="number"
-                step={0.1}
-                min={0}
-                value={distanciaCorrida}
-                onChange={(e) => setDistanciaCorrida(Number(e.target.value))}
+                type="text"
+                inputMode="decimal"
+                value={distanciaCorridaStr}
+                onChange={(e) => setDistanciaCorridaStr(e.target.value.replace(/[^0-9.,]/g, ''))}
+                placeholder="0"
                 className={inputClass}
               />
             </div>
@@ -418,11 +436,11 @@ export default function ValeAPenaCorridaPage() {
                 Tempo estimado (min)
               </label>
               <input
-                type="number"
-                step={1}
-                min={1}
-                value={tempoCorrida}
-                onChange={(e) => setTempoCorrida(Number(e.target.value))}
+                type="text"
+                inputMode="numeric"
+                value={tempoCorridaStr}
+                onChange={(e) => setTempoCorridaStr(e.target.value.replace(/[^0-9]/g, ''))}
+                placeholder="0"
                 className={inputClass}
               />
             </div>
@@ -431,11 +449,11 @@ export default function ValeAPenaCorridaPage() {
                 Km até o passageiro
               </label>
               <input
-                type="number"
-                step={0.1}
-                min={0}
-                value={distanciaAtePassageiro}
-                onChange={(e) => setDistanciaAtePassageiro(Number(e.target.value))}
+                type="text"
+                inputMode="decimal"
+                value={distanciaAtePassageiroStr}
+                onChange={(e) => setDistanciaAtePassageiroStr(e.target.value.replace(/[^0-9.,]/g, ''))}
+                placeholder="0"
                 className={inputClass}
               />
             </div>
