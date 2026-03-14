@@ -11,7 +11,7 @@ function generateUUIDv4(): string {
 }
 
 export default function GeradorUUIDPage() {
-  const [uuids, setUuids] = useState<string[]>([]);
+  const [uuids, setUuids] = useState<string[]>(() => [generateUUIDv4()]);
   const [quantity, setQuantity] = useState(1);
   const [uppercase, setUppercase] = useState(false);
   const [noDashes, setNoDashes] = useState(false);
