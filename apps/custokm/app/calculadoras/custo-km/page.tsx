@@ -1,0 +1,373 @@
+'use client';
+
+import { useState, useMemo, useEffect } from 'react';
+import { MoneyInput } from '@hustles/ui';
+
+const fmt = (v: number) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
+
+const fmtKm = (v: number) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 3 }).format(v);
+
+type Combustivel = 'gasolina' | 'etanol' | 'gnv';
+
+const STORAGE_KEY = 'custokm-motorista-config';
+
+interface MotoristaConfig {
+  combustivel: Combustivel;
+  precoCombustivel: number;
+  consumoKm: number;
+  seguro: number;
+  manutencao: number;
+  parcela: number;
+  ipva: number;
+  depreciacao: number;
+  kmDia: number;
+  diasMes: number;
+  metaHora?: number;
+}
+
+function loadConfig(): Partial<MotoristaConfig> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return {};
+}
+
+function saveConfig(config: MotoristaConfig) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  } catch {}
+}
+
+export default function CustoKmPage() {
+  const [combustivel, setCombustivel] = useState<Combustivel>('gasolina');
+  const [precoCombustivel, setPrecoCombustivel] = useState(5.89);
+  const [consumoKm, setConsumoKm] = useState(12);
+
+  const [seguro, setSeguro] = useState(250);
+  const [manutencao, setManutencao] = useState(300);
+  const [parcela, setParcela] = useState(0);
+  const [ipva, setIpva] = useState(200);
+  const [depreciacao, setDepreciacao] = useState(400);
+
+  const [kmDia, setKmDia] = useState(200);
+  const [diasMes, setDiasMes] = useState(25);
+  const [faturamentoDia, setFaturamentoDia] = useState(300);
+
+  const [metaLiquida, setMetaLiquida] = useState(5000);
+
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const saved = loadConfig();
+    if (saved.combustivel) setCombustivel(saved.combustivel);
+    if (saved.precoCombustivel != null) setPrecoCombustivel(saved.precoCombustivel);
+    if (saved.consumoKm != null) setConsumoKm(saved.consumoKm);
+    if (saved.seguro != null) setSeguro(saved.seguro);
+    if (saved.manutencao != null) setManutencao(saved.manutencao);
+    if (saved.parcela != null) setParcela(saved.parcela);
+    if (saved.ipva != null) setIpva(saved.ipva);
+    if (saved.depreciacao != null) setDepreciacao(saved.depreciacao);
+    if (saved.kmDia != null) setKmDia(saved.kmDia);
+    if (saved.diasMes != null) setDiasMes(saved.diasMes);
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    saveConfig({ combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes });
+  }, [loaded, combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes]);
+
+  const resultado = useMemo(() => {
+    const kmMes = kmDia * diasMes;
+    const faturamentoMes = faturamentoDia * diasMes;
+    const custoCombustivelKm = consumoKm > 0 ? precoCombustivel / consumoKm : 0;
+    const custosFixosMes = seguro + manutencao + parcela + ipva + depreciacao;
+    const custoFixoKm = kmMes > 0 ? custosFixosMes / kmMes : 0;
+    const custoTotalKm = custoCombustivelKm + custoFixoKm;
+    const custoTotalMes = custoTotalKm * kmMes;
+    const combustivelMes = custoCombustivelKm * kmMes;
+    const lucroBrutoMes = faturamentoMes - custoTotalMes;
+    const faturamentoAnual = faturamentoMes * 12;
+    const isMEI = faturamentoAnual <= 81000;
+    const impostoMes = isMEI ? 75.9 : faturamentoMes * 0.06;
+    const lucroLiquidoMes = lucroBrutoMes - impostoMes;
+    const ganhoKm = kmMes > 0 ? faturamentoMes / kmMes : 0;
+    const lucroKm = kmMes > 0 ? lucroLiquidoMes / kmMes : 0;
+    const horasMes = diasMes * 10;
+    const ganhoPorHora = horasMes > 0 ? lucroLiquidoMes / horasMes : 0;
+    const valorMinKm = custoTotalKm + (metaLiquida + impostoMes) / (kmMes || 1);
+    const pctCusto = faturamentoMes > 0 ? (custoTotalMes / faturamentoMes) * 100 : 0;
+
+    return {
+      kmMes, faturamentoMes, faturamentoAnual, custoCombustivelKm, custoFixoKm, custoTotalKm,
+      combustivelMes, custosFixosMes, custoTotalMes, lucroBrutoMes, isMEI, impostoMes,
+      lucroLiquidoMes, ganhoKm, lucroKm, ganhoPorHora, valorMinKm, pctCusto,
+    };
+  }, [combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, faturamentoDia, metaLiquida]);
+
+  const inputClass =
+    'w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-3 text-sm text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 placeholder-gray-500';
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebApplication',
+            name: 'Custo Real por Km - CustoKm',
+            url: 'https://custokm.com.br/calculadoras/custo-km',
+            description: 'Calcule o custo real por km e lucro líquido como motorista de app.',
+            applicationCategory: 'UtilitiesApplication',
+            operatingSystem: 'Web',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+            inLanguage: 'pt-BR',
+          }),
+        }}
+      />
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-white">Custo Real por Km</h1>
+          <p className="mt-2 text-gray-400">
+            Descubra seu custo real por km rodado, lucro líquido e ganho por hora.
+            Para motoristas de Uber, 99, iFood e outros apps.
+          </p>
+        </div>
+
+        {/* Veículo */}
+        <div className="bg-gray-900 rounded-2xl border border-gray-800 p-6 mb-6">
+          <h2 className="text-sm font-bold text-gray-300 mb-4 flex items-center gap-2">
+            <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0H21M3.375 14.25h3.204c.578 0 1.066-.41 1.176-.977l.516-2.678c.11-.567.598-.977 1.176-.977h5.278c.578 0 1.066.41 1.176.977l.516 2.678c.11.567.598.977 1.176.977H21" />
+            </svg>
+            Veículo e Combustível
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Combustível</label>
+              <div className="flex gap-2">
+                {(['gasolina', 'etanol', 'gnv'] as Combustivel[]).map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => {
+                      setCombustivel(c);
+                      if (c === 'gasolina') { setPrecoCombustivel(5.89); setConsumoKm(12); }
+                      if (c === 'etanol') { setPrecoCombustivel(3.99); setConsumoKm(8); }
+                      if (c === 'gnv') { setPrecoCombustivel(4.39); setConsumoKm(14); }
+                    }}
+                    className={`flex-1 py-2 rounded-xl text-xs font-medium transition-all ${
+                      combustivel === c ? 'bg-green-500 text-gray-950' : 'bg-gray-800 text-gray-400'
+                    }`}
+                  >
+                    {c === 'gnv' ? 'GNV' : c.charAt(0).toUpperCase() + c.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Preço do {combustivel === 'gnv' ? 'm³' : 'litro'} (R$)</label>
+              <input type="number" step={0.01} min={0} value={precoCombustivel} onChange={(e) => setPrecoCombustivel(Number(e.target.value))} className={inputClass} />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Consumo (km/{combustivel === 'gnv' ? 'm³' : 'litro'})</label>
+              <input type="number" step={0.1} min={1} value={consumoKm} onChange={(e) => setConsumoKm(Number(e.target.value))} className={inputClass} />
+            </div>
+          </div>
+        </div>
+
+        {/* Custos Fixos */}
+        <div className="bg-gray-900 rounded-2xl border border-gray-800 p-6 mb-6">
+          <h2 className="text-sm font-bold text-gray-300 mb-4 flex items-center gap-2">
+            <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+            </svg>
+            Custos Fixos Mensais
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-gray-300 mb-1">Seguro</label>
+              <MoneyInput value={seguro} onChange={setSeguro} locale="pt-BR" className={inputClass} />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-300 mb-1">Manutenção</label>
+              <MoneyInput value={manutencao} onChange={setManutencao} locale="pt-BR" className={inputClass} />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-300 mb-1">Parcela carro</label>
+              <MoneyInput value={parcela} onChange={setParcela} locale="pt-BR" className={inputClass} />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-300 mb-1">IPVA (mensal)</label>
+              <MoneyInput value={ipva} onChange={setIpva} locale="pt-BR" className={inputClass} />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-300 mb-1">Depreciação</label>
+              <MoneyInput value={depreciacao} onChange={setDepreciacao} locale="pt-BR" className={inputClass} />
+            </div>
+          </div>
+        </div>
+
+        {/* Operação */}
+        <div className="bg-gray-900 rounded-2xl border border-gray-800 p-6 mb-6">
+          <h2 className="text-sm font-bold text-gray-300 mb-4 flex items-center gap-2">
+            <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+            Sua Operação
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Km rodados por dia</label>
+              <input type="number" min={0} max={600} value={kmDia} onChange={(e) => setKmDia(Number(e.target.value))} className={inputClass} />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Dias trabalhados/mês</label>
+              <input type="number" min={1} max={31} value={diasMes} onChange={(e) => setDiasMes(Number(e.target.value))} className={inputClass} />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Faturamento bruto/dia</label>
+              <MoneyInput value={faturamentoDia} onChange={setFaturamentoDia} locale="pt-BR" className={inputClass} />
+            </div>
+          </div>
+        </div>
+
+        {/* Meta */}
+        <div className="bg-gray-900 rounded-2xl border border-gray-800 p-6 mb-6">
+          <div className="flex items-center gap-4">
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-300 mb-1">Meta de lucro líquido mensal</label>
+              <MoneyInput value={metaLiquida} onChange={setMetaLiquida} locale="pt-BR" className={inputClass} />
+            </div>
+            <div className="text-right">
+              <p className="text-xs text-gray-500 mb-1">Valor mínimo/km</p>
+              <p className="text-lg font-bold text-green-400">{fmtKm(resultado.valorMinKm)}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Key Metrics */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+          <div className="bg-gray-900 rounded-2xl border border-gray-800 p-4 text-center">
+            <p className="text-xs text-gray-500 mb-1">Custo/km</p>
+            <p className="text-xl font-bold text-red-400">{fmtKm(resultado.custoTotalKm)}</p>
+          </div>
+          <div className="bg-gray-900 rounded-2xl border border-gray-800 p-4 text-center">
+            <p className="text-xs text-gray-500 mb-1">Ganho/km</p>
+            <p className="text-xl font-bold text-green-400">{fmtKm(resultado.lucroKm)}</p>
+          </div>
+          <div className="bg-gray-900 rounded-2xl border border-gray-800 p-4 text-center">
+            <p className="text-xs text-gray-500 mb-1">Ganho/hora</p>
+            <p className="text-xl font-bold text-green-400">{fmt(resultado.ganhoPorHora)}</p>
+          </div>
+          <div className="bg-gray-900 rounded-2xl border border-gray-800 p-4 text-center">
+            <p className="text-xs text-gray-500 mb-1">Custo/faturamento</p>
+            <p className="text-xl font-bold text-amber-400">{resultado.pctCusto.toFixed(1)}%</p>
+          </div>
+        </div>
+
+        {/* Resumo Mensal */}
+        <div className="bg-gray-900 rounded-2xl border border-gray-800 p-6 mb-6">
+          <h2 className="text-lg font-bold text-white mb-4">Resumo Mensal</h2>
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between py-2 border-b border-gray-800">
+              <span className="text-gray-400">Km rodados ({kmDia} km/dia x {diasMes} dias)</span>
+              <span className="font-medium text-white">{resultado.kmMes.toLocaleString('pt-BR')} km</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-700 font-medium">
+              <span className="text-green-400">Faturamento bruto</span>
+              <span className="text-green-400">{fmt(resultado.faturamentoMes)}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-800">
+              <span className="text-red-400">(-) Combustível ({fmtKm(resultado.custoCombustivelKm)}/km)</span>
+              <span className="text-red-400">{fmt(resultado.combustivelMes)}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-800">
+              <span className="text-red-400">(-) Custos fixos</span>
+              <span className="text-red-400">{fmt(resultado.custosFixosMes)}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-700 font-medium">
+              <span className="text-white">Custo total ({resultado.pctCusto.toFixed(0)}%)</span>
+              <span className="text-red-400">{fmt(resultado.custoTotalMes)}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-800">
+              <span className="text-gray-400">Lucro bruto</span>
+              <span className="font-medium text-white">{fmt(resultado.lucroBrutoMes)}</span>
+            </div>
+            <div className="flex justify-between py-2 border-b border-gray-800">
+              <span className="text-red-400">(-) Imposto ({resultado.isMEI ? 'MEI — DAS fixo' : 'Simples ~6%'})</span>
+              <span className="text-red-400">{fmt(resultado.impostoMes)}</span>
+            </div>
+            <div className="flex justify-between py-3 bg-green-500/10 rounded-xl px-4 mt-2">
+              <span className="font-bold text-green-400 text-base">Lucro líquido mensal</span>
+              <span className="font-bold text-green-400 text-base">{fmt(resultado.lucroLiquidoMes)}</span>
+            </div>
+          </div>
+
+          {resultado.isMEI && (
+            <div className="mt-4 p-3 bg-green-500/10 rounded-xl border border-green-500/20">
+              <p className="text-xs text-green-400">
+                <strong>MEI:</strong> Faturamento anual de {fmt(resultado.faturamentoAnual)} — dentro do limite R$ 81.000/ano. Imposto fixo ~R$ 75,90/mês.
+              </p>
+            </div>
+          )}
+          {!resultado.isMEI && (
+            <div className="mt-4 p-3 bg-amber-500/10 rounded-xl border border-amber-500/20">
+              <p className="text-xs text-amber-400">
+                <strong>Atenção:</strong> Faturamento anual de {fmt(resultado.faturamentoAnual)} ultrapassa o limite MEI (R$ 81.000/ano). Necessário migrar para ME (Simples Nacional ~6%).
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Link para vale a pena */}
+        <div className="text-center mb-10">
+          <a href="/calculadoras/vale-a-pena-corrida" className="inline-flex items-center gap-2 text-sm font-medium text-green-400 hover:underline">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+            Quer avaliar corridas? Use o Vale a Pena essa Corrida?
+          </a>
+        </div>
+
+        {/* SEO Content */}
+        <div className="prose prose-invert prose-sm max-w-none mt-10 prose-headings:text-white prose-p:text-gray-400 prose-li:text-gray-400 prose-strong:text-gray-200">
+          <h2>Como calcular o custo real por km como motorista de app?</h2>
+          <p>
+            Muitos motoristas de aplicativo (Uber, 99, iFood) não sabem o custo real por quilômetro rodado.
+            Sem esse cálculo, é impossível saber se uma corrida dá lucro ou prejuízo.
+          </p>
+
+          <h3>Custos que você precisa considerar</h3>
+          <ul>
+            <li><strong>Combustível:</strong> O maior custo variável. Depende do preço e consumo do veículo</li>
+            <li><strong>Manutenção:</strong> Óleo, pneus, pastilhas, revisões. Em média R$ 0,10 a R$ 0,20/km</li>
+            <li><strong>Depreciação:</strong> Seu carro perde valor com o tempo e quilometragem</li>
+            <li><strong>Seguro:</strong> Seguro com cobertura para app. Divida o anual por 12</li>
+            <li><strong>IPVA + licenciamento:</strong> Divida o valor anual por 12</li>
+            <li><strong>Parcela:</strong> Se o carro não é quitado</li>
+          </ul>
+
+          <h3>Impostos para motorista de app</h3>
+          <p>
+            Motoristas podem ser MEI se o faturamento anual não ultrapassar R$ 81.000. O MEI paga
+            ~R$ 75,90/mês (DAS). Acima disso, migre para ME com Simples Nacional (~6%).
+          </p>
+
+          <h3>Valor mínimo por corrida</h3>
+          <p>
+            Use a meta de lucro líquido para descobrir o valor mínimo por km que você precisa aceitar.
+            Se o app paga menos que seu custo/km, você está tendo prejuízo.
+          </p>
+
+          <p className="text-xs text-gray-600 mt-8">
+            <strong>Aviso:</strong> Valores são estimativas. Custos reais variam conforme veículo, região e condições de uso.
+          </p>
+        </div>
+      </div>
+    </>
+  );
+}

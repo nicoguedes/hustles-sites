@@ -18,6 +18,8 @@ Monorepo for ad-supported, SEO-optimized tool websites. Each site is a Next.js 1
 | CalcFree | `apps/calcfree` | calcfree.org | EN, PT-BR, ES, DE, FR |
 | SlimPDF | `apps/slimpdf` | slimpdf.org | EN, PT-BR, ES, DE, FR |
 | GeradorFacil | `apps/geradorfacil` | geradorfacil.com | PT-BR |
+| CalculePro | `apps/calculepro` | calculepro.com.br | PT-BR |
+| CustoKm | `apps/custokm` | custokm.com.br | PT-BR |
 
 ## Commands
 ```bash

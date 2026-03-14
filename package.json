@@ -11,6 +11,8 @@
     "build:geradorfacil": "pnpm --filter geradorfacil build",
     "dev:calculepro": "pnpm --filter @hustles/calculepro dev",
     "build:calculepro": "pnpm --filter @hustles/calculepro build",
+    "dev:custokm": "pnpm --filter @hustles/custokm dev",
+    "build:custokm": "pnpm --filter @hustles/custokm build",
     "lint": "turbo lint"
   },
   "devDependencies": {
