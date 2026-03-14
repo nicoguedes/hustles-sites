@@ -24,17 +24,17 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">PDF Tools</h3>
             <ul className="space-y-2">
-              <li><Link href="/tools/compress-pdf" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Compress PDF</Link></li>
-              <li><Link href="/tools/merge-pdf" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Merge PDF</Link></li>
+              <li><Link href="/en/compress-pdf" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Compress PDF</Link></li>
+              <li><Link href="/en/merge-pdf" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Merge PDF</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">Image Tools</h3>
             <ul className="space-y-2">
-              <li><Link href="/tools/compress-image" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Compress Image</Link></li>
-              <li><Link href="/tools/resize-image" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Resize Image</Link></li>
-              <li><Link href="/tools/convert-image" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Convert Image</Link></li>
+              <li><Link href="/en/compress-image" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Compress Image</Link></li>
+              <li><Link href="/en/resize-image" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Resize Image</Link></li>
+              <li><Link href="/en/convert-image" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Convert Image</Link></li>
             </ul>
           </div>
         </div>

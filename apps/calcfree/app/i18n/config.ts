@@ -1,0 +1,236 @@
+export const locales = ['en', 'pt-br', 'es', 'de', 'fr'] as const;
+export type Locale = (typeof locales)[number];
+
+export const defaultLocale: Locale = 'en';
+
+export const localeConfig: Record<
+  Locale,
+  {
+    lang: string;
+    name: string;
+    shortName: string;
+    currency: string;
+    currencyLocale: string;
+    ogLocale: string;
+    siteName: string;
+    heroGradient: string;
+    accentColor: string;
+  }
+> = {
+  en: {
+    lang: 'en',
+    name: 'English',
+    shortName: 'EN',
+    currency: 'USD',
+    currencyLocale: 'en-US',
+    ogLocale: 'en_US',
+    siteName: 'CalcFree',
+    heroGradient: 'from-primary-600 via-primary-700 to-indigo-800',
+    accentColor: 'primary',
+  },
+  'pt-br': {
+    lang: 'pt-BR',
+    name: 'Portugues',
+    shortName: 'PT',
+    currency: 'BRL',
+    currencyLocale: 'pt-BR',
+    ogLocale: 'pt_BR',
+    siteName: 'CalcFree Brasil',
+    heroGradient: 'from-emerald-600 via-teal-700 to-teal-800',
+    accentColor: 'emerald',
+  },
+  es: {
+    lang: 'es',
+    name: 'Espanol',
+    shortName: 'ES',
+    currency: 'EUR',
+    currencyLocale: 'es-ES',
+    ogLocale: 'es_ES',
+    siteName: 'CalcFree Espana',
+    heroGradient: 'from-primary-600 via-primary-700 to-indigo-800',
+    accentColor: 'primary',
+  },
+  de: {
+    lang: 'de',
+    name: 'Deutsch',
+    shortName: 'DE',
+    currency: 'EUR',
+    currencyLocale: 'de-DE',
+    ogLocale: 'de_DE',
+    siteName: 'CalcFree Deutschland',
+    heroGradient: 'from-emerald-600 via-teal-700 to-teal-800',
+    accentColor: 'emerald',
+  },
+  fr: {
+    lang: 'fr',
+    name: 'Francais',
+    shortName: 'FR',
+    currency: 'EUR',
+    currencyLocale: 'fr-FR',
+    ogLocale: 'fr_FR',
+    siteName: 'CalcFree France',
+    heroGradient: 'from-emerald-600 via-teal-700 to-teal-800',
+    accentColor: 'emerald',
+  },
+};
+
+export interface ToolDef {
+  id: string;
+  component: string;
+  locales: Locale[];
+  slugs: Partial<Record<Locale, string>>;
+}
+
+export const tools: ToolDef[] = [
+  {
+    id: 'compound-interest',
+    component: 'CompoundInterest',
+    locales: ['en', 'es', 'de', 'fr'],
+    slugs: {
+      en: 'compound-interest',
+      es: 'interes-compuesto',
+      de: 'zinseszins',
+      fr: 'interet-compose',
+    },
+  },
+  {
+    id: 'loan',
+    component: 'Loan',
+    locales: ['en', 'es', 'de', 'fr'],
+    slugs: {
+      en: 'loan',
+      es: 'prestamo',
+      de: 'kredit',
+      fr: 'pret',
+    },
+  },
+  {
+    id: 'percentage',
+    component: 'Percentage',
+    locales: ['en', 'es', 'de', 'fr'],
+    slugs: {
+      en: 'percentage',
+      es: 'porcentaje',
+      de: 'prozent',
+      fr: 'pourcentage',
+    },
+  },
+  {
+    id: 'salary',
+    component: 'Salary',
+    locales: ['en', 'es', 'de', 'fr'],
+    slugs: {
+      en: 'salary',
+      es: 'salario',
+      de: 'gehalt',
+      fr: 'salaire',
+    },
+  },
+  {
+    id: 'bmi',
+    component: 'BMI',
+    locales: ['en', 'es', 'de', 'fr'],
+    slugs: {
+      en: 'bmi',
+      es: 'imc',
+      de: 'bmi',
+      fr: 'imc',
+    },
+  },
+  {
+    id: 'mortgage',
+    component: 'Mortgage',
+    locales: ['es', 'de', 'fr'],
+    slugs: {
+      es: 'hipoteca',
+      de: 'hypothek',
+      fr: 'hypotheque',
+    },
+  },
+  {
+    id: 'inss',
+    component: 'INSS',
+    locales: ['pt-br'],
+    slugs: { 'pt-br': 'inss' },
+  },
+  {
+    id: 'imposto-de-renda',
+    component: 'ImpostoDeRenda',
+    locales: ['pt-br'],
+    slugs: { 'pt-br': 'imposto-de-renda' },
+  },
+  {
+    id: 'rescisao',
+    component: 'Rescisao',
+    locales: ['pt-br'],
+    slugs: { 'pt-br': 'rescisao' },
+  },
+  {
+    id: 'fgts',
+    component: 'FGTS',
+    locales: ['pt-br'],
+    slugs: { 'pt-br': 'fgts' },
+  },
+  {
+    id: 'juros-compostos',
+    component: 'JurosCompostos',
+    locales: ['pt-br'],
+    slugs: { 'pt-br': 'juros-compostos' },
+  },
+  {
+    id: 'financiamento',
+    component: 'Financiamento',
+    locales: ['pt-br'],
+    slugs: { 'pt-br': 'financiamento' },
+  },
+];
+
+export function findToolBySlug(
+  locale: Locale,
+  slug: string
+): ToolDef | undefined {
+  return tools.find(
+    (t) => t.slugs[locale] === slug && t.locales.includes(locale)
+  );
+}
+
+export function getToolsForLocale(locale: Locale): ToolDef[] {
+  return tools.filter((t) => t.locales.includes(locale));
+}
+
+export function getAllStaticParams(): { locale: string; slug: string }[] {
+  const params: { locale: string; slug: string }[] = [];
+  for (const tool of tools) {
+    for (const locale of tool.locales) {
+      const slug = tool.slugs[locale];
+      if (slug) params.push({ locale, slug });
+    }
+  }
+  return params;
+}
+
+export function getAlternateUrls(
+  toolId: string
+): Record<string, string> {
+  const tool = tools.find((t) => t.id === toolId);
+  if (!tool) return {};
+
+  const urls: Record<string, string> = {};
+  for (const locale of tool.locales) {
+    const slug = tool.slugs[locale];
+    if (slug) {
+      const langKey = localeConfig[locale].lang;
+      urls[langKey] = `https://calcfree.org/${locale}/${slug}`;
+    }
+  }
+  return urls;
+}
+
+export function getHomeAlternateUrls(): Record<string, string> {
+  const urls: Record<string, string> = {};
+  for (const locale of locales) {
+    const langKey = localeConfig[locale].lang;
+    urls[langKey] = `https://calcfree.org/${locale}`;
+  }
+  return urls;
+}

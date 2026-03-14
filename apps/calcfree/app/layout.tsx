@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: {
-    default: 'CalcFree — Free Online Calculators',
+    default: 'CalcFree \u2014 Free Online Calculators',
     template: '%s | CalcFree',
   },
   description:
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://calcfree.org',
     siteName: 'CalcFree',
-    title: 'CalcFree — Free Online Calculators',
+    title: 'CalcFree \u2014 Free Online Calculators',
     description:
       'Free online calculators for finance, health, math, and more. Fast, accurate, no sign-up required.',
     images: [
@@ -31,13 +31,13 @@ export const metadata: Metadata = {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'CalcFree — Free Online Calculators',
+        alt: 'CalcFree \u2014 Free Online Calculators',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CalcFree — Free Online Calculators',
+    title: 'CalcFree \u2014 Free Online Calculators',
     description:
       'Free online calculators for finance, health, math, and more.',
     images: ['/og-image.png'],

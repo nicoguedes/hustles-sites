@@ -44,14 +44,36 @@ wrangler pages deploy apps/<name>/out --project-name <name> --commit-dirty=true
 - SVG favicons + inline SVG logos using `currentColor` for dark mode compatibility
 - OG images as 1200x630 PNGs with brand gradient
 
-### Multi-language (i18n)
-- English at root (`/`), other languages at subpaths (`/pt-br/`, `/es/`, `/de/`, `/fr/`)
-- Each language gets its own layout.tsx with localized metadata
-- Use native URL slugs per language (e.g., `/de/rechner/`, `/fr/calculatrices/`)
+### Multi-language (i18n) — Shared Architecture with Slug Mapping
+
+**Architecture** (DO NOT duplicate pages per language):
+```
+app/
+  i18n/
+    config.ts          ← locales, tool definitions with slug mapping per locale
+    dictionaries.ts    ← all translations (labels, SEO meta, content)
+  components/
+    tools/             ← one component per tool, accepts locale + translations props
+    LocaleHeader.tsx   ← shared header, renders nav per locale
+    LocaleFooter.tsx   ← shared footer
+  [locale]/
+    layout.tsx         ← generateStaticParams for all locales, dynamic metadata
+    page.tsx           ← homepage, reads locale for card translations
+    [slug]/
+      page.tsx         ← resolves slug → component via config, passes translations
+```
+
+**Key principles:**
+- ONE component per tool — receives `locale` and `translations` props
+- Slug mapping in `i18n/config.ts` maps each tool to localized URLs per language
+- `generateStaticParams()` produces all locale+slug combinations for static export
+- Localized URL slugs for SEO (e.g., `/de/zinseszins`, `/fr/interet-compose`)
+- Locale-specific tools (e.g., PT-BR-only INSS calculator) can have hardcoded text since they exist in one language
 - Priority languages by value: German (highest CPM), French, Spanish (highest volume), Portuguese-BR
-- **hreflang tags**: Every language layout must include ALL other language alternates (bidirectional)
+- **hreflang tags**: Every page must include alternates to ALL other language versions of the same tool
 - Language switcher in every header
 - Currency formatting: use `Intl.NumberFormat` with correct locale/currency per language
+- Root `/` renders English homepage for backward compatibility
 
 ### SEO (Critical)
 - Every page needs: title, description, keywords, og:title, og:description, og:url, og:locale

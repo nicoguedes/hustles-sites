@@ -44,20 +44,63 @@ Based on the site concept, plan:
 - SEO keywords per tool per language
 - Which languages to support (default: EN, PT-BR, ES, DE, FR)
 
-## Step 4: Build the Site
+## Step 4: Build the Site (Shared Architecture)
 
-Create the site at `apps/<site-name>/` following these rules from CLAUDE.md:
+Create the site at `apps/<site-name>/` using the **shared architecture with slug mapping** (see CalcFree and SlimPDF as reference):
 
-1. **Setup**: package.json, next.config.js (output: 'export'), tailwind.config.ts, tsconfig.json, postcss.config.js
-2. **Root layout**: Inter font, dark mode script, AdSense script (`ca-pub-5145090180776915`), favicon
-3. **Homepage**: Hero section, tool cards grid, JSON-LD
-4. **Tool pages**: Each with layout.tsx (metadata) + page.tsx ('use client' with real-time calculations)
-5. **Multi-language**: /pt-br/, /es/, /de/, /fr/ sections with localized content
-6. **SEO**: sitemap.ts (all URLs, all languages), robots.ts, hreflang in every layout, JSON-LD on every page
-7. **No ad placeholders** — Google Auto Ads handles it
-8. **Assets**: SVG favicon, inline SVG logo with currentColor, 1200x630 PNG OG image
+### File structure:
+```
+apps/<site-name>/
+  app/
+    i18n/
+      config.ts          ← locales, tool definitions with slug mappings per locale
+      dictionaries.ts    ← ALL translations (labels, SEO meta, content) for all tools + all languages
+    components/
+      tools/             ← ONE component per tool, accepts locale + translations props
+      LocaleHeader.tsx   ← shared header with locale-aware nav + language switcher
+      LocaleFooter.tsx   ← shared footer
+    [locale]/
+      layout.tsx         ← generateStaticParams for all locales, dynamic metadata + hreflang
+      page.tsx           ← homepage per locale (tool cards from dictionary)
+      [slug]/
+        page.tsx         ← resolves slug → component, generateStaticParams for all tool+locale combos
+    layout.tsx           ← root: html/body shell, AdSense script, dark mode script, ThemeProvider
+    page.tsx             ← root homepage (English, for backward compat with /)
+    globals.css
+    sitemap.ts           ← dynamically generated from i18n config
+    robots.ts
+  public/
+    favicon.svg
+    logo.svg
+    og-image.png         ← 1200x630 with brand gradient
+  package.json
+  next.config.js         ← output: 'export'
+  tailwind.config.ts
+  tsconfig.json
+  postcss.config.js
+```
 
-Use parallel agents to build language sections simultaneously.
+### Build order:
+1. **Config**: package.json, next.config.js, tailwind, tsconfig, postcss
+2. **i18n/config.ts**: Define locales, tool IDs, slug mappings per locale
+3. **i18n/dictionaries.ts**: All translations (tool labels, SEO meta, UI strings)
+4. **Tool components**: One per tool in `components/tools/`, accepts `locale` + `t` (translations) props, 'use client'
+5. **LocaleHeader/Footer**: Shared components that read locale for nav links + language switcher
+6. **[locale]/layout.tsx**: `generateStaticParams` → all locales, dynamic metadata per locale
+7. **[locale]/page.tsx**: Homepage with tool cards from dictionary
+8. **[locale]/[slug]/page.tsx**: Slug resolver → component, `generateStaticParams` → all tool+locale combos
+9. **Root layout.tsx**: html/body shell only (NO Header/Footer — locale layout handles those)
+10. **Root page.tsx**: English homepage for `/`
+11. **sitemap.ts**: Generate all URLs from config
+12. **Assets**: favicon.svg, og-image.png
+
+### Key rules:
+- **DO NOT duplicate components per language** — one component per tool, translations via props
+- Locale-specific tools (e.g., PT-BR INSS) can have hardcoded text if they exist in only one language
+- Use `Intl.NumberFormat` with locale's currency for money formatting
+- For Uint8Array to Blob: `new Blob([data as BlobPart])`
+- No ad placeholders — Google Auto Ads handles placement
+- AdSense script as raw `<script>` (not Next.js Script component)
 
 ## Step 5: Update Root Config
 

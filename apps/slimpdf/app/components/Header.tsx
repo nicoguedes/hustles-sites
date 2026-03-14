@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 const tools = [
-  { name: 'Compress PDF', href: '/tools/compress-pdf' },
-  { name: 'Merge PDF', href: '/tools/merge-pdf' },
-  { name: 'Compress Image', href: '/tools/compress-image' },
-  { name: 'Resize Image', href: '/tools/resize-image' },
-  { name: 'Convert Image', href: '/tools/convert-image' },
+  { name: 'Compress PDF', href: '/en/compress-pdf' },
+  { name: 'Merge PDF', href: '/en/merge-pdf' },
+  { name: 'Compress Image', href: '/en/compress-image' },
+  { name: 'Resize Image', href: '/en/resize-image' },
+  { name: 'Convert Image', href: '/en/convert-image' },
 ];
 
 export default function Header() {
@@ -52,6 +52,7 @@ export default function Header() {
               </Link>
             ))}
             <div className="ml-2 flex items-center gap-1 border-l border-gray-200 dark:border-gray-700 pl-3">
+              <a href="/en" className="rounded px-1.5 py-1 text-xs font-medium bg-brand-100 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400" title="English">EN</a>
               <a href="/pt-br" className="rounded px-1.5 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white" title="Português">PT</a>
               <a href="/es" className="rounded px-1.5 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white" title="Español">ES</a>
               <a href="/de" className="rounded px-1.5 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white" title="Deutsch">DE</a>
@@ -116,6 +117,13 @@ export default function Header() {
                 {tool.name}
               </Link>
             ))}
+            <div className="pt-2 mt-2 border-t border-gray-200 dark:border-gray-700 flex items-center gap-2">
+              <a href="/en" className="rounded px-2 py-1 text-xs font-medium bg-brand-100 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400">EN</a>
+              <a href="/pt-br" className="rounded px-2 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">PT</a>
+              <a href="/es" className="rounded px-2 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">ES</a>
+              <a href="/de" className="rounded px-2 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">DE</a>
+              <a href="/fr" className="rounded px-2 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">FR</a>
+            </div>
           </nav>
         </div>
       )}

@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
-import Header from './components/Header';
-import Footer from './components/Footer';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -13,33 +11,6 @@ export const metadata: Metadata = {
   },
   description:
     'Free online PDF and image tools. Compress, merge, resize, and convert files directly in your browser. 100% private — your files never leave your device.',
-  keywords: [
-    'pdf tools',
-    'compress pdf',
-    'merge pdf',
-    'image compressor',
-    'resize image',
-    'convert image',
-    'free pdf tools',
-    'online pdf editor',
-  ],
-  openGraph: {
-    title: 'SlimPDF — Free PDF & Image Tools Online',
-    description:
-      'Free online PDF and image tools. Compress, merge, resize, and convert files directly in your browser.',
-    url: 'https://slimpdf.org',
-    siteName: 'SlimPDF',
-    type: 'website',
-    locale: 'en_US',
-    images: [{ url: '/og-image.png' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'SlimPDF — Free PDF & Image Tools Online',
-    description:
-      'Free online PDF and image tools. 100% private — files never leave your browser.',
-    images: ['/og-image.png'],
-  },
   metadataBase: new URL('https://slimpdf.org'),
   robots: {
     index: true,
@@ -58,6 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta name="google-adsense-account" content="ca-pub-5145090180776915" />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5145090180776915"
