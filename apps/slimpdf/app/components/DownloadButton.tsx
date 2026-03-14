@@ -20,7 +20,7 @@ export default function DownloadButton({
   function handleDownload() {
     if (!data) return;
 
-    const blob = data instanceof Blob ? data : new Blob([data]);
+    const blob = data instanceof Blob ? data : new Blob([new Uint8Array(data) as BlobPart]);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
