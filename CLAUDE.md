@@ -90,9 +90,27 @@ app/
 
 ### AdSense
 - Publisher ID: `ca-pub-5145090180776915`
-- Use raw `<script>` tag in `<head>` (NOT Next.js `Script` component — it renders as `<link rel="preload">` in static export)
-- Add `google-adsense-account` meta tag for verification
 - Auto Ads will inject ads automatically — no manual ad slots needed
+- **How to add AdSense to a new site:**
+  1. Add the `google-adsense-account` meta tag in the `metadata` export of the root `layout.tsx`:
+     ```tsx
+     other: {
+       'google-adsense-account': 'ca-pub-5145090180776915',
+     },
+     ```
+  2. Add the AdSense script in `<head>` inside `RootLayout` (use raw `<script>` tag, NOT Next.js `Script` component — it renders as `<link rel="preload">` in static export):
+     ```tsx
+     <html lang="...">
+       <head>
+         <script
+           async
+           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5145090180776915"
+           crossOrigin="anonymous"
+         />
+       </head>
+       ...
+     ```
+  3. After deploying, add the site's domain in the [AdSense dashboard](https://www.google.com/adsense/) under Sites → Add site
 
 ### File Processing Sites (like SlimPDF)
 - ALL processing must be client-side (browser APIs)
