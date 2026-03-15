@@ -3,6 +3,8 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { createWorker, type Worker } from 'tesseract.js';
 import { MoneyInput } from '@hustles/ui';
+import { vehicles, type Vehicle } from '../../data/vehicles';
+import { VehicleSelector } from '../../components/VehicleSelector';
 
 const fmt = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
@@ -26,6 +28,7 @@ interface MotoristaConfig {
   kmDia: number;
   diasMes: number;
   metaHora: number;
+  vehicleName?: string;
 }
 
 function loadConfig(): Partial<MotoristaConfig> {
@@ -101,8 +104,9 @@ export default function ValeAPenaCorridaPage() {
   const [seguro, setSeguro] = useState(250);
   const [manutencao, setManutencao] = useState(300);
   const [parcela, setParcela] = useState(0);
-  const [ipva, setIpva] = useState(200);
-  const [depreciacao, setDepreciacao] = useState(400);
+  const [ipva, setIpva] = useState(2400);
+  const [depreciacao, setDepreciacao] = useState(200);
+  const [vehicleName, setVehicleName] = useState<string | null>(null);
 
   const [kmDia, setKmDia] = useState(200);
   const [diasMes, setDiasMes] = useState(25);
@@ -137,13 +141,14 @@ export default function ValeAPenaCorridaPage() {
     if (saved.kmDia != null) setKmDia(saved.kmDia);
     if (saved.diasMes != null) setDiasMes(saved.diasMes);
     if (saved.metaHora != null) setMetaHora(saved.metaHora);
+    if (saved.vehicleName) setVehicleName(saved.vehicleName);
     setLoaded(true);
   }, []);
 
   useEffect(() => {
     if (!loaded) return;
-    saveConfig({ combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora });
-  }, [loaded, combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora]);
+    saveConfig({ combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora, vehicleName: vehicleName ?? undefined });
+  }, [loaded, combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora, vehicleName]);
 
   // OCR
   const [ocrStatus, setOcrStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
@@ -194,7 +199,8 @@ export default function ValeAPenaCorridaPage() {
   const resultado = useMemo(() => {
     const kmMes = kmDia * diasMes;
     const custoCombustivelKm = consumoKm > 0 ? precoCombustivel / consumoKm : 0;
-    const custosFixosMes = seguro + manutencao + parcela + ipva + depreciacao;
+    const ipvaMensal = ipva / 12;
+    const custosFixosMes = seguro + manutencao + parcela + ipvaMensal + depreciacao;
     const custoFixoKm = kmMes > 0 ? custosFixosMes / kmMes : 0;
     const custoTotalKm = custoCombustivelKm + custoFixoKm;
     const distanciaTotal = distanciaCorrida + distanciaAtePassageiro;
@@ -212,6 +218,21 @@ export default function ValeAPenaCorridaPage() {
     return { custoTotalKm, custoCombustivelKm, custoFixoKm, distanciaTotal, custoCorrida, lucroCorrida, tempoTotal, ganhoPorHora, valorPorKm, pctCusto, valeAPena, lucrativo, valorMinimo };
   }, [combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora, valorCorrida, distanciaCorrida, tempoCorrida, distanciaAtePassageiro]);
 
+  const handleVehicleSelect = useCallback((vehicle: Vehicle) => {
+    setVehicleName(vehicle.name);
+    const consumo = combustivel === 'etanol' ? vehicle.consumoEtanol
+      : combustivel === 'gnv' && vehicle.consumoGnv ? vehicle.consumoGnv
+      : vehicle.consumoGasolina;
+    setConsumoKm(consumo);
+    setManutencao(vehicle.manutencaoMensal);
+    setIpva(vehicle.ipvaAnual);
+    setDepreciacao(vehicle.depreciacaoMensal);
+  }, [combustivel]);
+
+  const handleVehicleClear = useCallback(() => {
+    setVehicleName(null);
+  }, []);
+
   const inputClass =
     'w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-3 text-sm text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 placeholder-gray-500';
 
@@ -223,10 +244,10 @@ export default function ValeAPenaCorridaPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebApplication',
-            name: 'Vale a Pena essa Corrida? - CustoKm',
+            name: 'Calcular Corrida Uber e 99 — Simulador de Lucro Real',
             url: 'https://custokm.com.br/calculadoras/vale-a-pena-corrida',
-            description: 'Descubra se vale a pena aceitar uma corrida no Uber, 99 ou iFood. Tire um print e saiba na hora.',
-            applicationCategory: 'UtilitiesApplication',
+            description: 'Simulador gratuito para calcular corrida Uber e 99. Tire um print da tela do app e descubra o lucro real da corrida em segundos.',
+            applicationCategory: 'FinanceApplication',
             operatingSystem: 'Web',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
             inLanguage: 'pt-BR',
@@ -487,7 +508,7 @@ export default function ValeAPenaCorridaPage() {
         </div>
 
         {/* Config do veículo */}
-        <details className="bg-gray-900 rounded-2xl border border-gray-800 mb-6 group">
+        <details open className="bg-gray-900 rounded-2xl border border-gray-800 mb-6 group">
           <summary className="p-6 cursor-pointer list-none flex items-center justify-between">
             <h2 className="text-sm font-bold text-gray-300 flex items-center gap-2">
               <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -502,6 +523,12 @@ export default function ValeAPenaCorridaPage() {
           </summary>
 
           <div className="px-6 pb-6 space-y-6">
+            <VehicleSelector
+              vehicles={vehicles}
+              selectedVehicleName={vehicleName}
+              onSelect={handleVehicleSelect}
+              onClear={handleVehicleClear}
+            />
             <div>
               <h3 className="text-xs font-bold text-gray-500 mb-3 uppercase tracking-wider">Combustível</h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -553,8 +580,9 @@ export default function ValeAPenaCorridaPage() {
                   <MoneyInput value={parcela} onChange={setParcela} locale="pt-BR" className={inputClass} />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-300 mb-1">IPVA (mensal)</label>
+                  <label className="block text-xs font-medium text-gray-300 mb-1">IPVA anual</label>
                   <MoneyInput value={ipva} onChange={setIpva} locale="pt-BR" className={inputClass} />
+                  <p className="text-xs text-gray-500 mt-1">({fmt(ipva / 12)}/mês)</p>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-300 mb-1">Depreciação</label>
@@ -603,34 +631,34 @@ export default function ValeAPenaCorridaPage() {
               mainEntity: [
                 {
                   '@type': 'Question',
-                  name: 'Como saber se uma corrida do Uber vale a pena?',
+                  name: 'Como calcular corrida Uber antes de aceitar?',
                   acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'Para saber se uma corrida vale a pena, compare o valor oferecido pelo app com o custo total da corrida (combustível + desgaste do carro + tempo). Considere também a distância até o passageiro, que são km rodados sem ganhar nada. Se o ganho por hora ficar abaixo de R$ 20-25, a corrida provavelmente não compensa.',
+                    text: 'Para calcular corrida Uber antes de aceitar, tire um print da tela do app e envie no CustoKm. O simulador lê automaticamente o valor, distância e tempo, e mostra o lucro real da corrida considerando combustível, desgaste do carro e seu tempo. Em segundos você sabe se vale a pena.',
                   },
                 },
                 {
                   '@type': 'Question',
-                  name: 'Qual o valor mínimo para aceitar uma corrida?',
+                  name: 'Existe aplicativo para calcular corrida Uber grátis?',
                   acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'O valor mínimo depende do seu custo por km e da sua meta de ganho por hora. Em geral, corridas que pagam menos de R$ 1,00/km tendem a dar prejuízo. Use o CustoKm para calcular seu valor mínimo personalizado com base nos custos reais do seu veículo.',
+                    text: 'Sim, o CustoKm é um aplicativo gratuito para calcular corrida Uber e 99 direto no navegador. Funciona como simulador de corrida com análise de lucro real, custo por km e ganho por hora. Não precisa instalar nada e funciona em qualquer celular.',
                   },
                 },
                 {
                   '@type': 'Question',
-                  name: 'Corrida curta vale a pena no Uber?',
+                  name: 'Qual o valor mínimo para aceitar corrida no Uber e 99?',
                   acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'Corridas curtas podem valer a pena se o passageiro estiver perto e o valor por km for alto. O problema é quando a distância até o passageiro é maior que a corrida em si — nesse caso, você roda mais do que ganha. Avalie sempre a distância total (até o passageiro + corrida).',
+                    text: 'O valor mínimo depende do seu custo por km e da sua meta de ganho por hora. Em geral, corridas que pagam menos de R$ 1,00/km tendem a dar prejuízo. Use a calculadora Uber do CustoKm para descobrir o valor mínimo personalizado do seu veículo.',
                   },
                 },
                 {
                   '@type': 'Question',
-                  name: 'Funciona com print da 99 e do Uber?',
+                  name: 'O simulador funciona com print da 99 e do Uber?',
                   acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'Sim! O CustoKm lê automaticamente o valor, distância e tempo da corrida a partir de um print (screenshot) da tela do Uber, 99 ou qualquer outro app. Basta enviar a imagem e os campos são preenchidos sozinhos. Tudo é processado no seu celular, sem enviar dados para servidores.',
+                    text: 'Sim! O simulador de corrida do CustoKm lê automaticamente o valor, distância e tempo a partir de um print (screenshot) da tela do Uber, 99 ou qualquer outro app de corrida. Basta enviar a imagem e os campos são preenchidos sozinhos. Tudo processado no seu celular, sem enviar dados para servidores.',
                   },
                 },
               ],
@@ -640,14 +668,15 @@ export default function ValeAPenaCorridaPage() {
 
         {/* SEO Content */}
         <div className="prose prose-invert prose-sm max-w-none mt-10 prose-headings:text-white prose-p:text-gray-400 prose-li:text-gray-400 prose-strong:text-gray-200">
-          <h2>Como saber se uma corrida vale a pena?</h2>
+          <h2>Como calcular corrida Uber e 99 antes de aceitar?</h2>
           <p>
-            Para saber se uma corrida compensa, compare o valor que o app paga com o custo real
-            de fazer aquela corrida. O custo não é só gasolina — inclui desgaste, manutenção,
-            seguro, IPVA e depreciação.
+            Para calcular corrida Uber ou 99, você precisa comparar o valor oferecido com o custo
+            real de rodar aquela distância. O custo não é só gasolina — inclui desgaste, manutenção,
+            seguro, IPVA e depreciação. O simulador de corrida do CustoKm faz essa conta
+            automaticamente a partir de um print da tela do app.
           </p>
 
-          <h3>O que considerar antes de aceitar</h3>
+          <h3>O que a calculadora Uber e 99 considera</h3>
           <ul>
             <li><strong>Distância até o passageiro:</strong> Km rodados sem ganhar nada. Quanto mais longe, pior</li>
             <li><strong>Custo por km:</strong> Combustível + desgaste. Em média R$ 0,70 a R$ 1,20/km</li>
@@ -655,19 +684,20 @@ export default function ValeAPenaCorridaPage() {
             <li><strong>Ganho por hora:</strong> Se está abaixo de R$ 20-25/hora, pode não compensar</li>
           </ul>
 
-          <h3>Quando recusar uma corrida</h3>
+          <h3>Simulador de corrida: quando recusar</h3>
           <p>
-            Recuse corridas que pagam menos que seu custo/km, que exigem grande deslocamento
-            até o passageiro, ou que dão ganho/hora abaixo da sua meta. Corridas curtas com
-            deslocamento longo quase nunca compensam.
+            Use o simulador para identificar corridas que não compensam. Recuse quando o app paga
+            menos que seu custo/km, quando exige grande deslocamento até o passageiro, ou quando
+            o ganho/hora fica abaixo da sua meta. Corridas curtas com deslocamento longo quase
+            nunca valem a pena — e só uma calculadora completa mostra isso.
           </p>
 
-          <h3>Dicas para maximizar o lucro</h3>
+          <h3>Dicas para motoristas de aplicativo</h3>
           <ul>
-            <li>Fique em áreas com alta demanda</li>
+            <li>Use o simulador para calcular cada corrida antes de aceitar</li>
             <li>Trabalhe em horários de pico (7-9h, 17-20h, madrugada de sexta/sábado)</li>
-            <li>Evite passageiro a mais de 5 km</li>
-            <li>Conheça seu custo por km — é a informação mais importante</li>
+            <li>Evite passageiro a mais de 5 km de distância</li>
+            <li>Conheça seu custo por km — é a métrica mais importante do motorista de app</li>
           </ul>
 
           <p className="text-xs text-gray-600 mt-8">

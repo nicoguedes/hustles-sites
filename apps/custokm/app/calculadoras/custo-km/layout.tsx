@@ -1,26 +1,28 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Custo Real por Km — Calculadora Motorista de App',
+  title: 'Custo por Km Uber e 99 — Calculadora de Custo Real Motorista App',
   description:
-    'Calcule o custo real por km rodado como motorista de app (Uber, 99, iFood). Inclui combustível, manutenção, depreciação, seguro, IPVA, impostos e lucro líquido mensal.',
+    'Calculadora de custo por km para motorista de Uber, 99 e iFood. Calcule custo real por km rodado com combustível, manutenção, depreciação, seguro, IPVA e impostos. Descubra seu lucro líquido mensal.',
   keywords: [
     'custo por km uber',
-    'custo por km 99',
     'custo por km motorista app',
+    'custo por km 99',
     'quanto custa rodar uber',
     'calculadora custo km',
-    'lucro motorista aplicativo',
+    'calculadora uber e 99',
     'custo real por km',
+    'lucro motorista aplicativo',
     'quanto ganha motorista uber',
-    'vale a pena ser uber',
+    'custo km rodado uber',
+    'simulador custo motorista',
     'calculadora uber',
     'motorista de aplicativo impostos',
-    'custo km rodado',
+    'lucro líquido uber',
   ],
   openGraph: {
-    title: 'Custo Real por Km — CustoKm',
-    description: 'Calcule o custo real por km e o lucro líquido como motorista de app.',
+    title: 'Custo por Km Uber e 99 — Calculadora de Custo Real',
+    description: 'Calcule o custo real por km e o lucro líquido mensal como motorista de Uber, 99 e iFood. Calculadora gratuita.',
     url: 'https://custokm.com.br/calculadoras/custo-km',
   },
 };

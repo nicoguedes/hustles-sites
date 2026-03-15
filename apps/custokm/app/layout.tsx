@@ -9,28 +9,31 @@ const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', displa
 export const metadata: Metadata = {
   metadataBase: new URL('https://custokm.com.br'),
   title: {
-    default: 'CustoKm — Calculadora para Motorista de App',
+    default: 'Calcular Corrida Uber e 99 — Calculadora Motorista de App | CustoKm',
     template: '%s | CustoKm',
   },
   description:
-    'Descubra se a corrida vale a pena antes de aceitar. Calcule o custo real por km, lucro por corrida e ganho por hora. Para motoristas de Uber, 99 e iFood.',
+    'Calculadora gratuita para calcular corrida Uber e 99. Simulador de corrida com lucro real, custo por km e ganho por hora. Aplicativo para calcular corrida Uber direto no navegador.',
   keywords: [
-    'vale a pena a corrida',
-    'vale a corrida',
+    'calcular corrida uber',
+    'aplicativo para calcular corrida uber',
+    'simulador de corrida uber',
+    'calculadora uber e 99',
     'calculadora motorista app',
     'custo por km uber',
     'custo por km 99',
-    'vale a pena ser uber',
     'quanto ganha motorista uber',
     'lucro motorista aplicativo',
     'calculadora corrida uber',
+    'vale a pena corrida uber',
+    'simulador uber motorista',
     'aceitar corrida uber',
-    'corrida vale a pena',
     'custo km motorista',
     'calculadora uber',
     'calculadora 99',
     'ganho por corrida',
     'motorista de aplicativo',
+    'lucro real uber',
   ],
   authors: [{ name: 'CustoKm' }],
   openGraph: {
@@ -38,16 +41,16 @@ export const metadata: Metadata = {
     locale: 'pt_BR',
     url: 'https://custokm.com.br',
     siteName: 'CustoKm',
-    title: 'CustoKm — Calculadora para Motorista de App',
+    title: 'Calcular Corrida Uber e 99 — Simulador e Calculadora Grátis',
     description:
-      'Descubra se a corrida vale a pena. Calcule custo por km, lucro por corrida e ganho por hora.',
+      'Simulador gratuito para calcular corrida Uber e 99. Descubra o lucro real, custo por km e ganho por hora como motorista de aplicativo.',
     images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CustoKm — Calculadora para Motorista de App',
+    title: 'Calcular Corrida Uber e 99 — Simulador e Calculadora Grátis',
     description:
-      'Descubra se a corrida vale a pena. Calcule custo por km, lucro por corrida e ganho por hora.',
+      'Simulador gratuito para calcular corrida Uber e 99. Descubra o lucro real, custo por km e ganho por hora como motorista de aplicativo.',
     images: ['/og-image.png'],
   },
   robots: { index: true, follow: true },
@@ -58,8 +61,9 @@ export const metadata: Metadata = {
 };
 
 const navLinks = [
-  { href: '/calculadoras/vale-a-pena-corrida', label: 'Vale a Pena?' },
+  { href: '/calculadoras/vale-a-pena-corrida', label: 'Calcular Corrida' },
   { href: '/calculadoras/custo-km', label: 'Custo por Km' },
+  { href: '/blog', label: 'Blog' },
 ];
 
 export default function RootLayout({

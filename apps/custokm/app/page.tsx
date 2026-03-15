@@ -1,53 +1,31 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'CustoKm — Calculadora para Motorista de App | Vale a Pena a Corrida?',
+  title: 'Calculadora Uber e 99: Calcular Corrida e Lucro Real | CustoKm',
   description:
-    'Descubra se a corrida vale a pena antes de aceitar. Tire um print da tela do Uber ou 99 e saiba na hora se dá lucro ou prejuízo. 100% grátis.',
+    'Aplicativo para calcular corrida Uber e 99 grátis. Simulador de corrida com lucro real por corrida, custo por km e ganho por hora. Tire um print e descubra se vale a pena.',
   keywords: [
-    'vale a pena a corrida',
-    'vale a corrida',
-    'corrida vale a pena',
+    'calcular corrida uber',
+    'aplicativo para calcular corrida uber',
+    'simulador de corrida uber',
+    'calculadora uber e 99',
+    'calculadora corrida uber',
     'calculadora motorista app',
     'custo por km uber',
-    'aceitar corrida uber',
-    'vale a pena ser uber',
+    'vale a pena corrida uber',
+    'lucro real uber',
+    'simulador uber motorista',
+    'quanto ganha motorista uber',
     'motorista de aplicativo',
+    'aceitar corrida uber',
   ],
   openGraph: {
-    title: 'CustoKm — Vale a Pena essa Corrida?',
+    title: 'Calculadora Uber e 99 — Calcular Corrida e Lucro Real Grátis',
     description:
-      'Tire um print da corrida e descubra se vale a pena aceitar. Calculadora gratuita para motoristas de Uber, 99 e iFood.',
+      'Simulador gratuito para calcular corrida Uber e 99. Descubra o lucro real por corrida, custo por km e ganho por hora.',
     url: 'https://custokm.com.br',
   },
 };
-
-const tools = [
-  {
-    title: 'Vale a Pena essa Corrida?',
-    description:
-      'Tire um print da tela do app e descubra na hora se a corrida dá lucro ou prejuízo. Preenche os dados automaticamente.',
-    href: '/calculadoras/vale-a-pena-corrida',
-    icon: (
-      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    ),
-    badge: 'Principal',
-    accent: true,
-  },
-  {
-    title: 'Custo Real por Km',
-    description:
-      'Calcule o custo completo por km rodado: combustível, manutenção, seguro, IPVA, depreciação e impostos.',
-    href: '/calculadoras/custo-km',
-    icon: (
-      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-      </svg>
-    ),
-  },
-];
 
 export default function HomePage() {
   return (
@@ -58,11 +36,11 @@ export default function HomePage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebApplication',
-            name: 'CustoKm',
+            name: 'CustoKm — Calculadora Uber e 99',
             url: 'https://custokm.com.br',
             description:
-              'Calculadora gratuita para motoristas de app. Descubra se a corrida vale a pena antes de aceitar.',
-            applicationCategory: 'UtilitiesApplication',
+              'Aplicativo gratuito para calcular corrida Uber e 99. Simulador de lucro real, custo por km e ganho por hora para motoristas de aplicativo.',
+            applicationCategory: 'FinanceApplication',
             operatingSystem: 'Web',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
             inLanguage: 'pt-BR',
@@ -80,8 +58,8 @@ export default function HomePage() {
           backgroundSize: '40px 40px',
         }} />
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-          <div className="max-w-2xl">
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-20 sm:py-28 text-center">
+          <div className="max-w-2xl mx-auto">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-medium mb-6 animate-fade-in-up">
               <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
               Gratuito para sempre
@@ -93,63 +71,57 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-5 text-lg text-gray-400 leading-relaxed animate-fade-in-up delay-200">
-              Tire um print da tela do Uber ou 99 e descubra na hora se a corrida
-              dá lucro ou prejuízo. Considera combustível, desgaste do carro e seu tempo.
+              Descubra em segundos se a corrida dá lucro ou prejuízo.
+              Funciona com Uber, 99 e qualquer app.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-3 animate-fade-in-up delay-300">
+            <div className="mt-8 animate-fade-in-up delay-300">
               <a
                 href="/calculadoras/vale-a-pena-corrida"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-green-500 text-gray-950 font-bold text-sm hover:bg-green-400 transition-colors shadow-lg shadow-green-500/20"
+                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-green-500 text-gray-950 font-bold text-base hover:bg-green-400 transition-colors shadow-lg shadow-green-500/20"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V13.5zm0 2.25h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V18zm2.498-6.75h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V13.5zm0 2.25h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V18zm2.504-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zm0 2.25h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V18zm2.498-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zM8.25 6h7.5v2.25h-7.5V6zM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.65 4.5 4.757V19.5a2.25 2.25 0 002.25 2.25h10.5a2.25 2.25 0 002.25-2.25V4.757c0-1.108-.806-2.057-1.907-2.185A48.507 48.507 0 0012 2.25z" />
                 </svg>
-                Analisar Corrida com Print
-              </a>
-              <a
-                href="/calculadoras/custo-km"
-                className="inline-flex items-center px-6 py-3 rounded-xl bg-gray-800 text-gray-300 font-medium text-sm border border-gray-700 hover:border-green-500/50 hover:text-green-400 transition-colors"
-              >
-                Calcular Custo por Km
+                Calcular Corrida
               </a>
             </div>
+
+            <p className="mt-4 text-sm text-gray-600 animate-fade-in-up delay-300">
+              Preencha os dados ou envie um print do app
+            </p>
           </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16">
-        <h2 className="text-2xl font-bold text-white text-center mb-10">
-          Como funciona
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      {/* How it works — compact */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-14">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
           {[
             {
               step: '1',
-              title: 'Tire um print',
-              desc: 'Quando a corrida aparecer no app, faça um screenshot da tela.',
+              title: 'Preencha os dados',
+              desc: 'Informe valor, distância e tempo da corrida.',
               icon: (
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                 </svg>
               ),
             },
             {
               step: '2',
-              title: 'Envie a imagem',
-              desc: 'Cole ou envie o print aqui. Lemos o valor, distância e tempo automaticamente.',
+              title: 'Veja o resultado',
+              desc: 'Lucro, custo real e ganho por hora na tela.',
               icon: (
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
                 </svg>
               ),
             },
             {
               step: '3',
-              title: 'Veja o veredicto',
-              desc: 'Na hora você sabe: aceita ou recusa. Com lucro, custo e ganho por hora.',
+              title: 'Decida com segurança',
+              desc: 'Aceite ou recuse sabendo exatamente o que ganha.',
               icon: (
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -157,55 +129,13 @@ export default function HomePage() {
               ),
             },
           ].map((item) => (
-            <div key={item.step} className={`relative bg-gray-900 rounded-2xl border border-gray-800 p-6 animate-fade-in-scale ${item.step === '1' ? 'delay-100' : item.step === '2' ? 'delay-200' : 'delay-300'}`}>
-              <div className="w-10 h-10 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-400 mb-4">
+            <div key={item.step} className={`animate-fade-in-scale ${item.step === '1' ? 'delay-100' : item.step === '2' ? 'delay-200' : 'delay-300'}`}>
+              <div className="w-10 h-10 mx-auto rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-400 mb-3">
                 {item.icon}
               </div>
-              <div className="absolute top-5 right-5 text-xs font-bold text-gray-700">{item.step}/3</div>
-              <h3 className="text-base font-bold text-white mb-1">{item.title}</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
+              <h3 className="text-sm font-bold text-white mb-1">{item.title}</h3>
+              <p className="text-xs text-gray-500 leading-relaxed">{item.desc}</p>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Tools */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-16">
-        <h2 className="text-2xl font-bold text-white text-center mb-3">
-          Ferramentas
-        </h2>
-        <p className="text-center text-gray-500 mb-10">
-          Tudo que o motorista de app precisa para ganhar mais e gastar menos.
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {tools.map((tool) => (
-            <a
-              key={tool.href}
-              href={tool.href}
-              className={`group relative flex flex-col p-6 rounded-2xl border transition-all duration-300 hover:scale-[1.03] hover:shadow-xl hover:shadow-green-500/10 hover:border-green-500/30 animate-fade-in-scale ${
-                tools.indexOf(tool) === 0 ? 'delay-100' : 'delay-200'
-              } ${
-                tool.accent
-                  ? 'bg-green-500/5 border-green-500/30 hover:border-green-400'
-                  : 'bg-gray-900 border-gray-800'
-              }`}
-            >
-              {tool.badge && (
-                <span className="absolute top-4 right-4 px-2 py-0.5 text-xs font-medium bg-green-500/10 text-green-400 rounded-full border border-green-500/20">
-                  {tool.badge}
-                </span>
-              )}
-              <div className={`w-12 h-12 flex items-center justify-center rounded-xl mb-4 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 ${
-                tool.accent
-                  ? 'bg-green-500/10 text-green-400'
-                  : 'bg-gray-800 text-gray-400'
-              }`}>
-                {tool.icon}
-              </div>
-              <h3 className="text-lg font-bold text-white mb-1 font-display">{tool.title}</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">{tool.description}</p>
-            </a>
           ))}
         </div>
       </section>
@@ -261,18 +191,18 @@ export default function HomePage() {
             mainEntity: [
               {
                 '@type': 'Question',
-                name: 'Qual o custo real de ser motorista de app?',
+                name: 'Como calcular corrida Uber antes de aceitar?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'O custo real de ser motorista de app inclui combustível, manutenção, seguro, IPVA, depreciação e impostos. Em média, um motorista gasta entre R$ 0,70 e R$ 1,20 por km rodado. Sem considerar todos esses custos, é impossível saber se você está tendo lucro ou prejuízo.',
+                  text: 'Para calcular corrida Uber antes de aceitar, tire um print da tela do app e use o CustoKm. O simulador lê automaticamente o valor, distância e tempo da corrida, e calcula o lucro real considerando combustível, desgaste do carro e seu tempo. Em segundos você sabe se vale a pena aceitar ou recusar.',
                 },
               },
               {
                 '@type': 'Question',
-                name: 'Como saber se uma corrida vale a pena no Uber ou 99?',
+                name: 'Existe aplicativo para calcular corrida Uber e 99?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Para saber se uma corrida vale a pena, compare o valor pago pelo app com o custo total de rodar aquela distância (combustível + desgaste + tempo). O CustoKm faz esse cálculo automaticamente — basta enviar um print da tela do app.',
+                  text: 'Sim, o CustoKm é um aplicativo gratuito para calcular corrida Uber e 99 direto no navegador. Funciona como uma calculadora de lucro real, considerando todos os custos do veículo: combustível, manutenção, seguro, IPVA, depreciação e impostos. Não precisa instalar nada — funciona no celular pelo navegador.',
                 },
               },
               {
@@ -280,15 +210,15 @@ export default function HomePage() {
                 name: 'Quanto um motorista de Uber ganha por mês em 2026?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'O ganho líquido de um motorista de Uber varia de R$ 3.000 a R$ 6.000 por mês, dependendo da cidade, horários e quantidade de horas trabalhadas. O fator mais importante é conhecer seu custo por km e recusar corridas que não compensam.',
+                  text: 'O ganho líquido de um motorista de Uber varia de R$ 3.000 a R$ 6.000 por mês, dependendo da cidade, horários e quantidade de horas trabalhadas. O fator mais importante é conhecer seu custo por km e usar uma calculadora como o CustoKm para recusar corridas que não compensam.',
                 },
               },
               {
                 '@type': 'Question',
-                name: 'O CustoKm é gratuito?',
+                name: 'Qual o custo real por km rodado no Uber?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Sim, o CustoKm é 100% gratuito, sem cadastro e sem limites de uso. Todos os cálculos são feitos no seu próprio celular — nenhum dado pessoal ou print é enviado para servidores.',
+                  text: 'O custo real por km de um motorista de Uber inclui combustível, manutenção, seguro, IPVA, depreciação e impostos. Em média, um motorista gasta entre R$ 0,70 e R$ 1,20 por km rodado. Use o simulador do CustoKm para calcular o custo exato do seu veículo.',
                 },
               },
             ],
@@ -299,25 +229,26 @@ export default function HomePage() {
       {/* SEO Content */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="prose prose-invert max-w-none prose-headings:font-display prose-headings:text-white prose-p:text-gray-400 prose-li:text-gray-400 prose-strong:text-gray-200">
-          <h2>Calculadora para Motorista de App — Vale a Pena a Corrida?</h2>
+          <h2>Calculadora Uber e 99: Como Calcular Corrida e Lucro Real</h2>
           <p>
-            Se você é motorista de Uber, 99, iFood ou qualquer outro aplicativo de corrida,
-            sabe que nem toda corrida vale a pena aceitar. O CustoKm é a ferramenta gratuita que
-            te ajuda a decidir na hora: aceita ou recusa.
+            Procurando um aplicativo para calcular corrida Uber? O CustoKm é um simulador de corrida
+            gratuito que mostra o lucro real de cada viagem. Diferente de outras calculadoras, o CustoKm
+            considera todos os custos do veículo — não apenas o combustível — para que motoristas de
+            Uber, 99 e iFood saibam exatamente quanto estão ganhando.
           </p>
 
-          <h3>Como saber se vale a corrida?</h3>
+          <h3>Como funciona o simulador de corrida Uber?</h3>
           <p>
-            Para saber se uma corrida vale a pena, você precisa comparar três coisas:
-            o valor que o app está pagando, o custo real de rodar aqueles quilômetros,
-            e quanto do seu tempo a corrida vai consumir. O CustoKm faz esse cálculo pra você
-            em segundos.
+            Para calcular corrida Uber com o CustoKm, basta tirar um print da tela do app quando
+            a corrida aparecer. O simulador lê automaticamente o valor, a distância e o tempo da
+            corrida, e calcula se vale a pena aceitar. Tudo é processado no seu celular — nenhum
+            dado é enviado para servidores.
           </p>
 
-          <h3>Quanto custa rodar 1 km como motorista de app?</h3>
+          <h3>Quanto custa rodar 1 km como motorista de aplicativo?</h3>
           <p>
-            O custo por km de um motorista de app inclui muito mais que só gasolina.
-            Você precisa considerar:
+            O custo por km de um motorista de app vai muito além do combustível.
+            A calculadora Uber e 99 do CustoKm considera:
           </p>
           <ul>
             <li><strong>Combustível:</strong> Gasolina, etanol ou GNV — varia de R$ 0,30 a R$ 0,60/km</li>
@@ -327,21 +258,22 @@ export default function HomePage() {
           </ul>
           <p>
             No total, um motorista de app gasta entre <strong>R$ 0,70 e R$ 1,20 por km</strong> rodado,
-            dependendo do veículo. Se o app paga menos que isso por km, você está tendo prejuízo.
+            dependendo do veículo. Se o app paga menos que isso, você está tendo prejuízo — e só
+            uma calculadora completa mostra isso.
           </p>
 
           <h3>Vale a pena ser motorista de Uber em 2026?</h3>
           <p>
-            Depende. Motoristas que conhecem seus números e filtram corridas conseguem uma renda
-            líquida de R$ 3.000 a R$ 6.000 por mês. A chave é saber seu custo por km e nunca
-            aceitar corridas que pagam abaixo dele. Use o CustoKm para controlar seus ganhos reais.
+            Depende de como você gerencia seus custos. Motoristas que usam um simulador para calcular
+            corrida e filtrar viagens lucrativas conseguem uma renda líquida de R$ 3.000 a R$ 6.000
+            por mês. A chave é conhecer seu custo por km e recusar corridas que pagam abaixo dele.
           </p>
 
-          <h3>Funciona com print do Uber e da 99?</h3>
+          <h3>Calculadora para Uber e 99 — Funciona com Print</h3>
           <p>
-            Sim! O CustoKm lê automaticamente o valor, distância e tempo da corrida a partir
-            de um print da tela do Uber, 99 ou qualquer app. Basta enviar a imagem e os campos
-            são preenchidos sozinhos. Tudo processado no seu celular — nenhum dado é enviado para servidores.
+            O CustoKm funciona como um aplicativo para calcular corrida Uber e 99 direto no navegador.
+            Tire um print da tela do app, envie a imagem, e os campos são preenchidos automaticamente.
+            Em segundos você tem o veredicto: aceitar ou recusar. Grátis, sem cadastro e sem limites de uso.
           </p>
         </div>
       </section>

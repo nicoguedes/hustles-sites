@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { MoneyInput } from '@hustles/ui';
+import { vehicles, type Vehicle } from '../../data/vehicles';
+import { VehicleSelector } from '../../components/VehicleSelector';
 
 const fmt = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
@@ -25,6 +27,7 @@ interface MotoristaConfig {
   kmDia: number;
   diasMes: number;
   metaHora?: number;
+  vehicleName?: string;
 }
 
 function loadConfig(): Partial<MotoristaConfig> {
@@ -49,8 +52,9 @@ export default function CustoKmPage() {
   const [seguro, setSeguro] = useState(250);
   const [manutencao, setManutencao] = useState(300);
   const [parcela, setParcela] = useState(0);
-  const [ipva, setIpva] = useState(200);
-  const [depreciacao, setDepreciacao] = useState(400);
+  const [ipva, setIpva] = useState(2400);
+  const [depreciacao, setDepreciacao] = useState(200);
+  const [vehicleName, setVehicleName] = useState<string | null>(null);
 
   const [kmDia, setKmDia] = useState(200);
   const [diasMes, setDiasMes] = useState(25);
@@ -71,19 +75,21 @@ export default function CustoKmPage() {
     if (saved.depreciacao != null) setDepreciacao(saved.depreciacao);
     if (saved.kmDia != null) setKmDia(saved.kmDia);
     if (saved.diasMes != null) setDiasMes(saved.diasMes);
+    if (saved.vehicleName) setVehicleName(saved.vehicleName);
     setLoaded(true);
   }, []);
 
   useEffect(() => {
     if (!loaded) return;
-    saveConfig({ combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes });
-  }, [loaded, combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes]);
+    saveConfig({ combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, vehicleName: vehicleName ?? undefined });
+  }, [loaded, combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, vehicleName]);
 
   const resultado = useMemo(() => {
     const kmMes = kmDia * diasMes;
     const faturamentoMes = faturamentoDia * diasMes;
     const custoCombustivelKm = consumoKm > 0 ? precoCombustivel / consumoKm : 0;
-    const custosFixosMes = seguro + manutencao + parcela + ipva + depreciacao;
+    const ipvaMensal = ipva / 12;
+    const custosFixosMes = seguro + manutencao + parcela + ipvaMensal + depreciacao;
     const custoFixoKm = kmMes > 0 ? custosFixosMes / kmMes : 0;
     const custoTotalKm = custoCombustivelKm + custoFixoKm;
     const custoTotalMes = custoTotalKm * kmMes;
@@ -107,6 +113,21 @@ export default function CustoKmPage() {
     };
   }, [combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, faturamentoDia, metaLiquida]);
 
+  const handleVehicleSelect = useCallback((vehicle: Vehicle) => {
+    setVehicleName(vehicle.name);
+    const consumo = combustivel === 'etanol' ? vehicle.consumoEtanol
+      : combustivel === 'gnv' && vehicle.consumoGnv ? vehicle.consumoGnv
+      : vehicle.consumoGasolina;
+    setConsumoKm(consumo);
+    setManutencao(vehicle.manutencaoMensal);
+    setIpva(vehicle.ipvaAnual);
+    setDepreciacao(vehicle.depreciacaoMensal);
+  }, [combustivel]);
+
+  const handleVehicleClear = useCallback(() => {
+    setVehicleName(null);
+  }, []);
+
   const inputClass =
     'w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-3 text-sm text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 placeholder-gray-500';
 
@@ -118,10 +139,10 @@ export default function CustoKmPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebApplication',
-            name: 'Custo Real por Km - CustoKm',
+            name: 'Custo por Km Uber e 99 — Calculadora de Custo Real',
             url: 'https://custokm.com.br/calculadoras/custo-km',
-            description: 'Calcule o custo real por km e lucro líquido como motorista de app.',
-            applicationCategory: 'UtilitiesApplication',
+            description: 'Calculadora de custo por km para motorista de Uber, 99 e iFood. Calcule o custo real por km rodado e descubra o lucro líquido mensal.',
+            applicationCategory: 'FinanceApplication',
             operatingSystem: 'Web',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
             inLanguage: 'pt-BR',
@@ -146,6 +167,12 @@ export default function CustoKmPage() {
             </svg>
             Veículo e Combustível
           </h2>
+          <VehicleSelector
+            vehicles={vehicles}
+            selectedVehicleName={vehicleName}
+            onSelect={handleVehicleSelect}
+            onClear={handleVehicleClear}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-1">Combustível</label>
@@ -201,8 +228,9 @@ export default function CustoKmPage() {
               <MoneyInput value={parcela} onChange={setParcela} locale="pt-BR" className={inputClass} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-300 mb-1">IPVA (mensal)</label>
+              <label className="block text-xs font-medium text-gray-300 mb-1">IPVA anual</label>
               <MoneyInput value={ipva} onChange={setIpva} locale="pt-BR" className={inputClass} />
+              <p className="text-xs text-gray-500 mt-1">({fmt(ipva / 12)}/mês)</p>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-300 mb-1">Depreciação</label>
@@ -343,34 +371,34 @@ export default function CustoKmPage() {
               mainEntity: [
                 {
                   '@type': 'Question',
-                  name: 'Quanto custa rodar por km no Uber?',
+                  name: 'Qual o custo por km para motorista de Uber e 99?',
                   acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'O custo por km de um motorista de Uber varia entre R$ 0,70 e R$ 1,20, dependendo do veículo, combustível e região. Esse valor inclui combustível (R$ 0,30 a R$ 0,60/km), manutenção (R$ 0,10 a R$ 0,20/km), depreciação (R$ 0,05 a R$ 0,15/km), além de seguro e IPVA diluídos mensalmente.',
+                    text: 'O custo por km de um motorista de Uber ou 99 varia entre R$ 0,70 e R$ 1,20, dependendo do veículo, combustível e região. Esse valor inclui combustível (R$ 0,30 a R$ 0,60/km), manutenção (R$ 0,10 a R$ 0,20/km), depreciação (R$ 0,05 a R$ 0,15/km), além de seguro e IPVA. Use a calculadora do CustoKm para descobrir o custo exato do seu veículo.',
                   },
                 },
                 {
                   '@type': 'Question',
-                  name: 'Quais custos um motorista de app precisa considerar?',
+                  name: 'Quais custos um motorista de aplicativo precisa considerar?',
                   acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'Além do combustível, o motorista precisa considerar: manutenção (óleo, pneus, freios, revisões), depreciação do veículo, seguro com cobertura para app, IPVA e licenciamento, parcela do carro (se financiado) e impostos (MEI ou Simples Nacional). Ignorar esses custos pode fazer parecer que você tem lucro quando na verdade tem prejuízo.',
+                    text: 'Além do combustível, o motorista de aplicativo precisa considerar: manutenção (óleo, pneus, freios, revisões), depreciação do veículo, seguro com cobertura para app, IPVA e licenciamento, parcela do carro (se financiado) e impostos (MEI ou Simples Nacional). Muitos motoristas ignoram esses custos e acham que têm lucro quando na verdade estão no prejuízo.',
                   },
                 },
                 {
                   '@type': 'Question',
-                  name: 'Motorista de app precisa pagar imposto?',
+                  name: 'Motorista de Uber e 99 precisa pagar imposto?',
                   acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'Sim. Motoristas com faturamento até R$ 81.000/ano podem ser MEI e pagam cerca de R$ 75,90/mês (DAS fixo). Acima desse limite, é necessário migrar para ME com Simples Nacional, pagando aproximadamente 6% sobre o faturamento.',
+                    text: 'Sim. Motoristas com faturamento até R$ 81.000/ano podem ser MEI e pagam cerca de R$ 75,90/mês (DAS fixo). Acima desse limite, é necessário migrar para ME com Simples Nacional, pagando aproximadamente 6% sobre o faturamento. A calculadora do CustoKm já inclui os impostos no cálculo do lucro líquido.',
                   },
                 },
                 {
                   '@type': 'Question',
-                  name: 'Como calcular o lucro líquido como motorista de app?',
+                  name: 'Como calcular o lucro líquido como motorista de aplicativo?',
                   acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'Para calcular o lucro líquido, subtraia do faturamento bruto todos os custos: combustível, manutenção, seguro, IPVA, depreciação, parcela do carro e impostos. Use o CustoKm para fazer esse cálculo automaticamente e descobrir quanto você realmente ganha por km, por hora e por mês.',
+                    text: 'Para calcular o lucro líquido, subtraia do faturamento bruto todos os custos: combustível, manutenção, seguro, IPVA, depreciação, parcela do carro e impostos. A calculadora Uber e 99 do CustoKm faz esse cálculo automaticamente e mostra quanto você realmente ganha por km, por hora e por mês.',
                   },
                 },
               ],
@@ -380,13 +408,14 @@ export default function CustoKmPage() {
 
         {/* SEO Content */}
         <div className="prose prose-invert prose-sm max-w-none mt-10 prose-headings:text-white prose-p:text-gray-400 prose-li:text-gray-400 prose-strong:text-gray-200">
-          <h2>Como calcular o custo real por km como motorista de app?</h2>
+          <h2>Custo por Km Uber e 99: Como Calcular o Custo Real</h2>
           <p>
-            Muitos motoristas de aplicativo (Uber, 99, iFood) não sabem o custo real por quilômetro rodado.
-            Sem esse cálculo, é impossível saber se uma corrida dá lucro ou prejuízo.
+            Muitos motoristas de aplicativo não sabem o custo real por quilômetro rodado no Uber ou 99.
+            Sem essa informação, é impossível saber se você está tendo lucro ou prejuízo. A calculadora
+            de custo por km do CustoKm mostra todos os custos e o lucro líquido mensal.
           </p>
 
-          <h3>Custos que você precisa considerar</h3>
+          <h3>O que compõe o custo por km do motorista de aplicativo</h3>
           <ul>
             <li><strong>Combustível:</strong> O maior custo variável. Depende do preço e consumo do veículo</li>
             <li><strong>Manutenção:</strong> Óleo, pneus, pastilhas, revisões. Em média R$ 0,10 a R$ 0,20/km</li>
@@ -396,16 +425,18 @@ export default function CustoKmPage() {
             <li><strong>Parcela:</strong> Se o carro não é quitado</li>
           </ul>
 
-          <h3>Impostos para motorista de app</h3>
+          <h3>Impostos para motorista de Uber e 99</h3>
           <p>
             Motoristas podem ser MEI se o faturamento anual não ultrapassar R$ 81.000. O MEI paga
-            ~R$ 75,90/mês (DAS). Acima disso, migre para ME com Simples Nacional (~6%).
+            ~R$ 75,90/mês (DAS). Acima disso, migre para ME com Simples Nacional (~6%). A calculadora
+            do CustoKm já inclui os impostos automaticamente no cálculo do lucro líquido.
           </p>
 
-          <h3>Valor mínimo por corrida</h3>
+          <h3>Calculadora Uber e 99: valor mínimo por corrida</h3>
           <p>
             Use a meta de lucro líquido para descobrir o valor mínimo por km que você precisa aceitar.
-            Se o app paga menos que seu custo/km, você está tendo prejuízo.
+            Se o app paga menos que seu custo por km, você está tendo prejuízo. A calculadora mostra
+            exatamente quanto você precisa faturar por km para atingir sua meta mensal.
           </p>
 
           <p className="text-xs text-gray-600 mt-8">
