@@ -31,13 +31,13 @@ export async function generateMetadata({
       siteName: cfg.siteName,
       locale: cfg.ogLocale,
       type: 'website',
-      images: [{ url: '/og-image.png', width: 1200, height: 630, alt: dict.home.title }],
+      images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: dict.home.title }],
     },
     twitter: {
       card: 'summary_large_image',
       title: dict.home.title,
       description: dict.home.description,
-      images: ['/og-image.png'],
+      images: ['/og-image.jpg'],
     },
     alternates: {
       canonical: `https://calcfree.org/${locale}`,

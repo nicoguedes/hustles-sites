@@ -30,7 +30,7 @@ export const metadata: Metadata = {
       'Free online calculators for finance, health, math, and more. Fast, accurate, no sign-up required.',
     images: [
       {
-        url: '/og-image.png',
+        url: '/og-image.jpg',
         width: 1200,
         height: 630,
         alt: 'CalcFree \u2014 Free Online Calculators',
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     title: 'CalcFree \u2014 Free Online Calculators',
     description:
       'Free online calculators for finance, health, math, and more.',
-    images: ['/og-image.png'],
+    images: ['/og-image.jpg'],
   },
   metadataBase: new URL('https://calcfree.org'),
   icons: {

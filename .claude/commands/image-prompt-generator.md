@@ -28,14 +28,16 @@ Read these files to extract the visual identity:
 
 Write a single detailed prompt covering: style direction, exact hex colors, composition, dimensions, mood, and what to avoid.
 
+**Important:** Always instruct the AI to generate the image as **JPEG** format for smaller file sizes.
+
 **Do NOT write to a file.** Output the prompt directly as text in the conversation so the user can copy-paste it into Gemini.
 
 Format the output like this:
 
 ---
 
-**[Image type]** for [Site Name] — [dimensions], [format]
-Save to: `apps/<site>/public/<filename>`
+**[Image type]** for [Site Name] — [dimensions], JPEG
+Save to: `apps/<site>/public/<filename>.jpg`
 
 [The prompt itself — ready to copy into Gemini]
 
@@ -43,9 +45,15 @@ Save to: `apps/<site>/public/<filename>`
 
 Then briefly mention any integration steps needed (e.g., "no code changes needed, layout.tsx already references this file").
 
-### After the user generates the image
+### After the prompt is generated
+
+Tell the user:
+> Copy the prompt into Gemini, download the image, then post it here so I can compress it and add it to the site.
+
+### After the user posts the generated image
 
 When the user comes back with the generated image:
-1. Save it to the site's `/public` directory
-2. Update component code if needed
-3. Verify it works
+1. Convert to JPEG (if not already) and compress using `sips -s format jpeg -s formatOptions 70` then save to the site's `/public` directory as `.jpg`
+2. Report the file size reduction (original → compressed)
+3. Update component code if needed (e.g., change `og-image.png` references to `og-image.jpg`)
+4. Verify it works
