@@ -14,6 +14,21 @@ export const metadata: Metadata = {
   description:
     'Free online video tools. Compress, convert, trim, crop, speed up, and edit videos directly in your browser. 100% private — your files never leave your device.',
   metadataBase: new URL('https://vidtweak.com'),
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://vidtweak.com',
+    siteName: 'VidTweak',
+    title: 'VidTweak — Free Online Video Tools',
+    description: 'Free online video tools. Compress, convert, trim, crop, speed up, and edit videos directly in your browser. 100% private.',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'VidTweak — Free Online Video Tools' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'VidTweak — Free Online Video Tools',
+    description: 'Free online video tools. Compress, convert, trim, crop, speed up, and edit videos directly in your browser.',
+    images: ['/og-image.png'],
+  },
   robots: {
     index: true,
     follow: true,

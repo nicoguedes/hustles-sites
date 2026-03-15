@@ -14,6 +14,21 @@ export const metadata: Metadata = {
   description:
     'Free online PDF and image tools. Compress, merge, resize, and convert files directly in your browser. 100% private — your files never leave your device.',
   metadataBase: new URL('https://slimpdf.org'),
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://slimpdf.org',
+    siteName: 'SlimPDF',
+    title: 'SlimPDF — Free PDF & Image Tools Online',
+    description: 'Free online PDF and image tools. Compress, merge, resize, and convert files directly in your browser. 100% private.',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'SlimPDF — Free PDF & Image Tools Online' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'SlimPDF — Free PDF & Image Tools Online',
+    description: 'Free online PDF and image tools. Compress, merge, resize, and convert files directly in your browser.',
+    images: ['/og-image.png'],
+  },
   robots: {
     index: true,
     follow: true,
