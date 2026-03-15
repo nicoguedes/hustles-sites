@@ -13,8 +13,93 @@ export interface Vehicle {
 // Maintenance, IPVA, and depreciation are estimates for rideshare use (~5000 km/month).
 // IPVA calculated at ~3.5% of approximate FIPE value (SP rate).
 // Older cars: lower IPVA/depreciation, higher maintenance.
+// Electric vehicles: consumoGasolina = km/kWh, consumoEtanol = 0.
+// Hybrid plug-in vehicles: consumoGasolina = km/l on gasoline engine only, consumoEtanol = km/l on ethanol (0 if no ethanol option).
 
 export const vehicles: Vehicle[] = [
+  // ── BYD ──────────────────────────────────────────────────────────────────
+  {
+    name: 'BYD Dolphin (elétrico)',
+    brand: 'BYD',
+    consumoGasolina: 7.5, // km/kWh city
+    consumoEtanol: 0,
+    manutencaoMensal: 120,
+    ipvaAnual: 5250,
+    depreciacaoMensal: 550,
+  },
+  {
+    name: 'BYD Dolphin Mini (elétrico)',
+    brand: 'BYD',
+    consumoGasolina: 10.4, // km/kWh city
+    consumoEtanol: 0,
+    manutencaoMensal: 100,
+    ipvaAnual: 3500,
+    depreciacaoMensal: 400,
+  },
+  {
+    name: 'BYD King (híbrido plug-in)',
+    brand: 'BYD',
+    consumoGasolina: 16.8, // km/l gasoline-only city
+    consumoEtanol: 0,
+    manutencaoMensal: 150,
+    ipvaAnual: 4200,
+    depreciacaoMensal: 450,
+  },
+  {
+    name: 'BYD Seal (elétrico)',
+    brand: 'BYD',
+    consumoGasolina: 6.5, // km/kWh city
+    consumoEtanol: 0,
+    manutencaoMensal: 130,
+    ipvaAnual: 7350,
+    depreciacaoMensal: 700,
+  },
+  {
+    name: 'BYD Shark (híbrida plug-in pickup)',
+    brand: 'BYD',
+    consumoGasolina: 9.5, // km/l gasoline-only city
+    consumoEtanol: 0,
+    manutencaoMensal: 150,
+    ipvaAnual: 9800,
+    depreciacaoMensal: 800,
+  },
+  {
+    name: 'BYD Song Plus (híbrido plug-in)',
+    brand: 'BYD',
+    consumoGasolina: 15.0, // km/l gasoline-only city
+    consumoEtanol: 0,
+    manutencaoMensal: 150,
+    ipvaAnual: 7000,
+    depreciacaoMensal: 600,
+  },
+  {
+    name: 'BYD Song Pro (híbrido plug-in)',
+    brand: 'BYD',
+    consumoGasolina: 14.8, // km/l gasoline-only city
+    consumoEtanol: 0,
+    manutencaoMensal: 140,
+    ipvaAnual: 5600,
+    depreciacaoMensal: 500,
+  },
+  {
+    name: 'BYD Tan (elétrico)',
+    brand: 'BYD',
+    consumoGasolina: 5.0, // km/kWh city
+    consumoEtanol: 0,
+    manutencaoMensal: 150,
+    ipvaAnual: 10500,
+    depreciacaoMensal: 800,
+  },
+  {
+    name: 'BYD Yuan Plus (elétrico)',
+    brand: 'BYD',
+    consumoGasolina: 5.5, // km/kWh city
+    consumoEtanol: 0,
+    manutencaoMensal: 120,
+    ipvaAnual: 6300,
+    depreciacaoMensal: 600,
+  },
+
   // ── Caoa Chery ────────────────────────────────────────────────────────
   {
     name: 'Caoa Chery Arrizo 5 1.5T (2019+)',
@@ -71,6 +156,15 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 380,
     ipvaAnual: 770,
     depreciacaoMensal: 60,
+  },
+  {
+    name: 'Chevrolet Astra 2.0 (2003-2011)',
+    brand: 'Chevrolet',
+    consumoGasolina: 9.5,
+    consumoEtanol: 6.5,
+    manutencaoMensal: 420,
+    ipvaAnual: 840,
+    depreciacaoMensal: 55,
   },
   {
     name: 'Chevrolet Celta 1.0 (2000-2015)',
@@ -141,6 +235,33 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 380,
     ipvaAnual: 700,
     depreciacaoMensal: 50,
+  },
+  {
+    name: 'Chevrolet Cruze 1.4 Turbo (2016+)',
+    brand: 'Chevrolet',
+    consumoGasolina: 11.2,
+    consumoEtanol: 7.8,
+    manutencaoMensal: 420,
+    ipvaAnual: 2800,
+    depreciacaoMensal: 250,
+  },
+  {
+    name: 'Chevrolet Cruze 1.8 (2012-2016)',
+    brand: 'Chevrolet',
+    consumoGasolina: 9.2,
+    consumoEtanol: 6.0,
+    manutencaoMensal: 450,
+    ipvaAnual: 2100,
+    depreciacaoMensal: 180,
+  },
+  {
+    name: 'Chevrolet Equinox 1.5 Turbo (2018+)',
+    brand: 'Chevrolet',
+    consumoGasolina: 9.0,
+    consumoEtanol: 9.0, // gasoline-only (no ethanol)
+    manutencaoMensal: 500,
+    ipvaAnual: 5600,
+    depreciacaoMensal: 500,
   },
   {
     name: 'Chevrolet Joy 1.0 (2017-2020)',
@@ -260,6 +381,15 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 55,
   },
   {
+    name: 'Chevrolet S10 2.8 Diesel',
+    brand: 'Chevrolet',
+    consumoGasolina: 8.6, // diesel km/l
+    consumoEtanol: 8.6, // diesel — same value
+    manutencaoMensal: 500,
+    ipvaAnual: 5600,
+    depreciacaoMensal: 450,
+  },
+  {
     name: 'Chevrolet Spin 1.8 Flex',
     brand: 'Chevrolet',
     consumoGasolina: 11.0,
@@ -268,6 +398,42 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 350,
     ipvaAnual: 3150,
     depreciacaoMensal: 300,
+  },
+  {
+    name: 'Chevrolet Tracker 1.0 Turbo (2020+)',
+    brand: 'Chevrolet',
+    consumoGasolina: 11.2,
+    consumoEtanol: 7.8,
+    manutencaoMensal: 380,
+    ipvaAnual: 3850,
+    depreciacaoMensal: 350,
+  },
+  {
+    name: 'Chevrolet Tracker 1.2 Turbo (2020+)',
+    brand: 'Chevrolet',
+    consumoGasolina: 10.4,
+    consumoEtanol: 7.2,
+    manutencaoMensal: 400,
+    ipvaAnual: 4200,
+    depreciacaoMensal: 380,
+  },
+  {
+    name: 'Chevrolet Vectra 2.0 (2006-2011)',
+    brand: 'Chevrolet',
+    consumoGasolina: 9.0,
+    consumoEtanol: 6.0,
+    manutencaoMensal: 450,
+    ipvaAnual: 1050,
+    depreciacaoMensal: 70,
+  },
+  {
+    name: 'Chevrolet Vectra GT 2.0 (2008-2011)',
+    brand: 'Chevrolet',
+    consumoGasolina: 8.7,
+    consumoEtanol: 5.8,
+    manutencaoMensal: 460,
+    ipvaAnual: 1120,
+    depreciacaoMensal: 75,
   },
 
   // ── Citroën ────────────────────────────────────────────────────────────
@@ -317,6 +483,24 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 300,
   },
   {
+    name: 'Citroën C3 Aircross 1.6 (2019+)',
+    brand: 'Citroën',
+    consumoGasolina: 10.5,
+    consumoEtanol: 7.2,
+    manutencaoMensal: 380,
+    ipvaAnual: 2800,
+    depreciacaoMensal: 250,
+  },
+  {
+    name: 'Citroën C4 Cactus 1.6 (2018-2022)',
+    brand: 'Citroën',
+    consumoGasolina: 11.0,
+    consumoEtanol: 7.7,
+    manutencaoMensal: 400,
+    ipvaAnual: 2100,
+    depreciacaoMensal: 200,
+  },
+  {
     name: 'Citroën C4 Lounge 1.6T (2013-2019)',
     brand: 'Citroën',
     consumoGasolina: 10.9,
@@ -327,6 +511,15 @@ export const vehicles: Vehicle[] = [
   },
 
   // ── Fiat ───────────────────────────────────────────────────────────────
+  {
+    name: 'Fiat 500 1.4 (2012-2019)',
+    brand: 'Fiat',
+    consumoGasolina: 11.4,
+    consumoEtanol: 8.0,
+    manutencaoMensal: 420,
+    ipvaAnual: 1400,
+    depreciacaoMensal: 120,
+  },
   {
     name: 'Fiat Argo 1.0 Flex',
     brand: 'Fiat',
@@ -344,6 +537,15 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 280,
     ipvaAnual: 3000,
     depreciacaoMensal: 270,
+  },
+  {
+    name: 'Fiat Bravo 1.8 (2011-2016)',
+    brand: 'Fiat',
+    consumoGasolina: 9.5,
+    consumoEtanol: 6.5,
+    manutencaoMensal: 430,
+    ipvaAnual: 1400,
+    depreciacaoMensal: 110,
   },
   {
     name: 'Fiat Cronos 1.0 Flex',
@@ -371,6 +573,15 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 420,
     ipvaAnual: 1050,
     depreciacaoMensal: 80,
+  },
+  {
+    name: 'Fiat Fastback 1.0T (2023+)',
+    brand: 'Fiat',
+    consumoGasolina: 11.3,
+    consumoEtanol: 8.1,
+    manutencaoMensal: 350,
+    ipvaAnual: 3850,
+    depreciacaoMensal: 380,
   },
   {
     name: 'Fiat Fiorino 1.4 (2004+)',
@@ -458,6 +669,15 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 70,
   },
   {
+    name: 'Fiat Palio Adventure 1.8',
+    brand: 'Fiat',
+    consumoGasolina: 9.7,
+    consumoEtanol: 6.8,
+    manutencaoMensal: 400,
+    ipvaAnual: 1050,
+    depreciacaoMensal: 80,
+  },
+  {
     name: 'Fiat Palio Weekend 1.4 (2005-2017)',
     brand: 'Fiat',
     consumoGasolina: 10.2,
@@ -492,6 +712,15 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 320,
     ipvaAnual: 3500,
     depreciacaoMensal: 320,
+  },
+  {
+    name: 'Fiat Pulse Abarth 1.3T',
+    brand: 'Fiat',
+    consumoGasolina: 10.0,
+    consumoEtanol: 6.8,
+    manutencaoMensal: 400,
+    ipvaAnual: 4200,
+    depreciacaoMensal: 400,
   },
   {
     name: 'Fiat Siena 1.0 (2004-2016)',
@@ -540,6 +769,24 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 300,
     ipvaAnual: 3300,
     depreciacaoMensal: 280,
+  },
+  {
+    name: 'Fiat Strada Adventure 1.8 (2004-2020)',
+    brand: 'Fiat',
+    consumoGasolina: 9.8,
+    consumoEtanol: 6.7,
+    manutencaoMensal: 400,
+    ipvaAnual: 1225,
+    depreciacaoMensal: 90,
+  },
+  {
+    name: 'Fiat Titano 2.2 Diesel',
+    brand: 'Fiat',
+    consumoGasolina: 8.5, // diesel km/l
+    consumoEtanol: 8.5, // diesel — same value
+    manutencaoMensal: 500,
+    ipvaAnual: 5600,
+    depreciacaoMensal: 450,
   },
   {
     name: 'Fiat Toro 1.8 Flex (2016+)',
@@ -691,7 +938,54 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 120,
   },
 
+  // ── GWM / Haval ────────────────────────────────────────────────────────
+  {
+    name: 'GWM Haval H6 1.5T',
+    brand: 'GWM',
+    consumoGasolina: 10.5, // gasoline-only
+    consumoEtanol: 10.5, // gasoline-only — same value
+    manutencaoMensal: 400,
+    ipvaAnual: 5250,
+    depreciacaoMensal: 500,
+  },
+  {
+    name: 'GWM Haval H6 HEV (híbrido)',
+    brand: 'GWM',
+    consumoGasolina: 13.8, // hybrid city
+    consumoEtanol: 13.8, // gasoline-only — same value
+    manutencaoMensal: 380,
+    ipvaAnual: 5600,
+    depreciacaoMensal: 500,
+  },
+  {
+    name: 'GWM Ora 03 (elétrico)',
+    brand: 'GWM',
+    consumoGasolina: 5.5, // km/kWh city (319 km / 58 kWh)
+    consumoEtanol: 0,
+    manutencaoMensal: 120,
+    ipvaAnual: 4550,
+    depreciacaoMensal: 500,
+  },
+
   // ── Honda ──────────────────────────────────────────────────────────────
+  {
+    name: 'Honda Accord 2.0 (2008-2015)',
+    brand: 'Honda',
+    consumoGasolina: 9.5, // gasoline-only
+    consumoEtanol: 9.5, // gasoline-only — same value
+    manutencaoMensal: 500,
+    ipvaAnual: 2100,
+    depreciacaoMensal: 180,
+  },
+  {
+    name: 'Honda City 1.5 (2009-2021)',
+    brand: 'Honda',
+    consumoGasolina: 12.3,
+    consumoEtanol: 8.5,
+    manutencaoMensal: 350,
+    ipvaAnual: 2100,
+    depreciacaoMensal: 180,
+  },
   {
     name: 'Honda City 1.5 Flex CVT',
     brand: 'Honda',
@@ -702,13 +996,22 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 350,
   },
   {
-    name: 'Honda City 1.5 (2009-2021)',
+    name: 'Honda City Hatchback 1.5 (2022+)',
     brand: 'Honda',
-    consumoGasolina: 12.3,
-    consumoEtanol: 8.5,
-    manutencaoMensal: 350,
-    ipvaAnual: 2100,
-    depreciacaoMensal: 180,
+    consumoGasolina: 12.5,
+    consumoEtanol: 8.6,
+    manutencaoMensal: 360,
+    ipvaAnual: 3500,
+    depreciacaoMensal: 320,
+  },
+  {
+    name: 'Honda Civic 1.5 Turbo (2017-2021)',
+    brand: 'Honda',
+    consumoGasolina: 10.2,
+    consumoEtanol: 7.1,
+    manutencaoMensal: 450,
+    ipvaAnual: 3150,
+    depreciacaoMensal: 280,
   },
   {
     name: 'Honda Civic 1.8 (2006-2016)',
@@ -736,6 +1039,15 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 450,
     ipvaAnual: 7000,
     depreciacaoMensal: 550,
+  },
+  {
+    name: 'Honda CR-V 2.0 (2012-2019)',
+    brand: 'Honda',
+    consumoGasolina: 9.5,
+    consumoEtanol: 6.5,
+    manutencaoMensal: 480,
+    ipvaAnual: 2450,
+    depreciacaoMensal: 200,
   },
   {
     name: 'Honda Fit 1.4 (2003-2014)',
@@ -782,6 +1094,15 @@ export const vehicles: Vehicle[] = [
     ipvaAnual: 2450,
     depreciacaoMensal: 220,
   },
+  {
+    name: 'Honda ZR-V 2.0 (2024+)',
+    brand: 'Honda',
+    consumoGasolina: 10.2, // gasoline-only
+    consumoEtanol: 10.2, // gasoline-only — same value
+    manutencaoMensal: 480,
+    ipvaAnual: 7000,
+    depreciacaoMensal: 600,
+  },
 
   // ── Hyundai ────────────────────────────────────────────────────────────
   {
@@ -792,6 +1113,33 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 400,
     ipvaAnual: 4550,
     depreciacaoMensal: 420,
+  },
+  {
+    name: 'Hyundai Creta 1.6 (2017-2021)',
+    brand: 'Hyundai',
+    consumoGasolina: 10.9,
+    consumoEtanol: 7.5,
+    manutencaoMensal: 380,
+    ipvaAnual: 2800,
+    depreciacaoMensal: 250,
+  },
+  {
+    name: 'Hyundai Creta 2.0 (2017-2021)',
+    brand: 'Hyundai',
+    consumoGasolina: 8.2,
+    consumoEtanol: 5.6,
+    manutencaoMensal: 420,
+    ipvaAnual: 3150,
+    depreciacaoMensal: 280,
+  },
+  {
+    name: 'Hyundai Elantra 2.0 (2011-2016)',
+    brand: 'Hyundai',
+    consumoGasolina: 10.1,
+    consumoEtanol: 6.8,
+    manutencaoMensal: 420,
+    ipvaAnual: 1750,
+    depreciacaoMensal: 140,
   },
   {
     name: 'Hyundai HB20 1.0 (2012-2019, 1ª geração)',
@@ -864,6 +1212,33 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 160,
   },
   {
+    name: 'Hyundai HB20X 1.6 (cross)',
+    brand: 'Hyundai',
+    consumoGasolina: 10.2,
+    consumoEtanol: 7.0,
+    manutencaoMensal: 320,
+    ipvaAnual: 1750,
+    depreciacaoMensal: 150,
+  },
+  {
+    name: 'Hyundai i30 2.0 (2009-2018)',
+    brand: 'Hyundai',
+    consumoGasolina: 8.9,
+    consumoEtanol: 6.1,
+    manutencaoMensal: 450,
+    ipvaAnual: 1575,
+    depreciacaoMensal: 120,
+  },
+  {
+    name: 'Hyundai Santa Fe 3.3 V6',
+    brand: 'Hyundai',
+    consumoGasolina: 7.1, // gasoline-only
+    consumoEtanol: 7.1, // gasoline-only — same value
+    manutencaoMensal: 550,
+    ipvaAnual: 4200,
+    depreciacaoMensal: 350,
+  },
+  {
     name: 'Hyundai Tucson 2.0 (2006-2016)',
     brand: 'Hyundai',
     consumoGasolina: 8.8,
@@ -873,7 +1248,36 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 120,
   },
 
+  // ── JAC ────────────────────────────────────────────────────────────────
+  {
+    name: 'JAC E-J7 (elétrico)',
+    brand: 'JAC',
+    consumoGasolina: 6.0, // km/kWh city
+    consumoEtanol: 0,
+    manutencaoMensal: 120,
+    ipvaAnual: 4200,
+    depreciacaoMensal: 500,
+  },
+  {
+    name: 'JAC E-JS1 (elétrico)',
+    brand: 'JAC',
+    consumoGasolina: 10.0, // km/kWh city
+    consumoEtanol: 0,
+    manutencaoMensal: 100,
+    ipvaAnual: 2800,
+    depreciacaoMensal: 350,
+  },
+
   // ── Jeep ───────────────────────────────────────────────────────────────
+  {
+    name: 'Jeep Commander 1.3T (2022+)',
+    brand: 'Jeep',
+    consumoGasolina: 9.8,
+    consumoEtanol: 6.8,
+    manutencaoMensal: 500,
+    ipvaAnual: 5950,
+    depreciacaoMensal: 550,
+  },
   {
     name: 'Jeep Compass 1.3 Turbo Flex',
     brand: 'Jeep',
@@ -884,6 +1288,15 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 550,
   },
   {
+    name: 'Jeep Compass 2.0 Diesel (2017+)',
+    brand: 'Jeep',
+    consumoGasolina: 9.5, // diesel km/l
+    consumoEtanol: 9.5, // diesel — same value
+    manutencaoMensal: 520,
+    ipvaAnual: 5250,
+    depreciacaoMensal: 500,
+  },
+  {
     name: 'Jeep Renegade 1.3 Turbo Flex',
     brand: 'Jeep',
     consumoGasolina: 10.9,
@@ -891,6 +1304,15 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 400,
     ipvaAnual: 4200,
     depreciacaoMensal: 400,
+  },
+  {
+    name: 'Jeep Renegade 1.8 (2015-2022)',
+    brand: 'Jeep',
+    consumoGasolina: 10.2,
+    consumoEtanol: 6.9,
+    manutencaoMensal: 420,
+    ipvaAnual: 3150,
+    depreciacaoMensal: 280,
   },
 
   // ── Kia ────────────────────────────────────────────────────────────────
@@ -925,6 +1347,24 @@ export const vehicles: Vehicle[] = [
   },
 
   // ── Nissan ─────────────────────────────────────────────────────────────
+  {
+    name: 'Nissan Frontier 2.3 Diesel',
+    brand: 'Nissan',
+    consumoGasolina: 9.1, // diesel km/l
+    consumoEtanol: 9.1, // diesel — same value
+    manutencaoMensal: 500,
+    ipvaAnual: 5600,
+    depreciacaoMensal: 450,
+  },
+  {
+    name: 'Nissan Kicks 1.6 E-Power (2024+)',
+    brand: 'Nissan',
+    consumoGasolina: 14.5, // hybrid e-power city
+    consumoEtanol: 10.0,
+    manutencaoMensal: 350,
+    ipvaAnual: 4200,
+    depreciacaoMensal: 400,
+  },
   {
     name: 'Nissan Kicks 1.6 Flex CVT',
     brand: 'Nissan',
@@ -1081,6 +1521,15 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 120,
   },
   {
+    name: 'Peugeot 3008 1.6T (2017+)',
+    brand: 'Peugeot',
+    consumoGasolina: 10.0, // gasoline-only
+    consumoEtanol: 10.0, // gasoline-only — same value
+    manutencaoMensal: 500,
+    ipvaAnual: 5250,
+    depreciacaoMensal: 450,
+  },
+  {
     name: 'Peugeot 307 1.6 (2002-2012)',
     brand: 'Peugeot',
     consumoGasolina: 9.8,
@@ -1098,8 +1547,55 @@ export const vehicles: Vehicle[] = [
     ipvaAnual: 1225,
     depreciacaoMensal: 100,
   },
+  {
+    name: 'Peugeot Partner 1.6',
+    brand: 'Peugeot',
+    consumoGasolina: 9.3,
+    consumoEtanol: 6.4,
+    manutencaoMensal: 400,
+    ipvaAnual: 1400,
+    depreciacaoMensal: 100,
+  },
+
+  // ── RAM ────────────────────────────────────────────────────────────────
+  {
+    name: 'RAM Rampage 1.3T',
+    brand: 'RAM',
+    consumoGasolina: 9.8,
+    consumoEtanol: 6.8,
+    manutencaoMensal: 450,
+    ipvaAnual: 5250,
+    depreciacaoMensal: 500,
+  },
+  {
+    name: 'RAM Rampage 2.0 Diesel (2024+)',
+    brand: 'RAM',
+    consumoGasolina: 9.9, // diesel km/l
+    consumoEtanol: 9.9, // diesel — same value
+    manutencaoMensal: 480,
+    ipvaAnual: 5950,
+    depreciacaoMensal: 550,
+  },
 
   // ── Renault ────────────────────────────────────────────────────────────
+  {
+    name: 'Renault Captur 1.3T (2022+)',
+    brand: 'Renault',
+    consumoGasolina: 10.5,
+    consumoEtanol: 7.4,
+    manutencaoMensal: 380,
+    ipvaAnual: 3850,
+    depreciacaoMensal: 380,
+  },
+  {
+    name: 'Renault Captur 1.6 (2017-2022)',
+    brand: 'Renault',
+    consumoGasolina: 8.8,
+    consumoEtanol: 6.2,
+    manutencaoMensal: 400,
+    ipvaAnual: 2450,
+    depreciacaoMensal: 220,
+  },
   {
     name: 'Renault Clio 1.0 (2000-2016)',
     brand: 'Renault',
@@ -1146,6 +1642,24 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 180,
   },
   {
+    name: 'Renault Fluence 2.0 (2011-2018)',
+    brand: 'Renault',
+    consumoGasolina: 9.0,
+    consumoEtanol: 6.0,
+    manutencaoMensal: 420,
+    ipvaAnual: 1400,
+    depreciacaoMensal: 110,
+  },
+  {
+    name: 'Renault Kardian 1.0T (2024+)',
+    brand: 'Renault',
+    consumoGasolina: 12.8,
+    consumoEtanol: 8.8,
+    manutencaoMensal: 300,
+    ipvaAnual: 3500,
+    depreciacaoMensal: 350,
+  },
+  {
     name: 'Renault Kwid 1.0 Flex',
     brand: 'Renault',
     consumoGasolina: 14.6,
@@ -1184,6 +1698,24 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 100,
   },
   {
+    name: 'Renault Oroch 1.6 (2015+)',
+    brand: 'Renault',
+    consumoGasolina: 11.3,
+    consumoEtanol: 7.6,
+    manutencaoMensal: 350,
+    ipvaAnual: 2450,
+    depreciacaoMensal: 220,
+  },
+  {
+    name: 'Renault Oroch 2.0 (2015+)',
+    brand: 'Renault',
+    consumoGasolina: 8.8,
+    consumoEtanol: 6.0,
+    manutencaoMensal: 380,
+    ipvaAnual: 2800,
+    depreciacaoMensal: 250,
+  },
+  {
     name: 'Renault Sandero 1.0 (2008-2014, 1ª geração)',
     brand: 'Renault',
     consumoGasolina: 12.2,
@@ -1209,6 +1741,15 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 330,
     ipvaAnual: 1225,
     depreciacaoMensal: 100,
+  },
+  {
+    name: 'Renault Stepway 1.6 (2008+)',
+    brand: 'Renault',
+    consumoGasolina: 10.8,
+    consumoEtanol: 7.4,
+    manutencaoMensal: 340,
+    ipvaAnual: 1400,
+    depreciacaoMensal: 110,
   },
   {
     name: 'Renault Symbol 1.6 (2009-2014)',
@@ -1267,6 +1808,15 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 500,
   },
   {
+    name: 'Toyota Corolla Cross XRE 2.0',
+    brand: 'Toyota',
+    consumoGasolina: 11.5,
+    consumoEtanol: 8.0,
+    manutencaoMensal: 430,
+    ipvaAnual: 5250,
+    depreciacaoMensal: 480,
+  },
+  {
     name: 'Toyota Etios 1.3 (2012-2021)',
     brand: 'Toyota',
     consumoGasolina: 12.1,
@@ -1294,6 +1844,33 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 150,
   },
   {
+    name: 'Toyota Hilux 2.8 Diesel',
+    brand: 'Toyota',
+    consumoGasolina: 9.3, // diesel km/l
+    consumoEtanol: 9.3, // diesel — same value
+    manutencaoMensal: 550,
+    ipvaAnual: 7000,
+    depreciacaoMensal: 500,
+  },
+  {
+    name: 'Toyota RAV4 2.5 Hybrid',
+    brand: 'Toyota',
+    consumoGasolina: 14.5,
+    consumoEtanol: 14.5, // gasoline-only — same value
+    manutencaoMensal: 500,
+    ipvaAnual: 8400,
+    depreciacaoMensal: 650,
+  },
+  {
+    name: 'Toyota SW4 2.8 Diesel',
+    brand: 'Toyota',
+    consumoGasolina: 9.0, // diesel km/l
+    consumoEtanol: 9.0, // diesel — same value
+    manutencaoMensal: 600,
+    ipvaAnual: 9100,
+    depreciacaoMensal: 600,
+  },
+  {
     name: 'Toyota Yaris 1.3 (2018-2022)',
     brand: 'Toyota',
     consumoGasolina: 12.1,
@@ -1313,6 +1890,15 @@ export const vehicles: Vehicle[] = [
   },
 
   // ── Volkswagen ─────────────────────────────────────────────────────────
+  {
+    name: 'Volkswagen Amarok 2.0 Diesel',
+    brand: 'Volkswagen',
+    consumoGasolina: 8.9, // diesel km/l
+    consumoEtanol: 8.9, // diesel — same value
+    manutencaoMensal: 550,
+    ipvaAnual: 5600,
+    depreciacaoMensal: 450,
+  },
   {
     name: 'Volkswagen Fox 1.0 (2003-2021)',
     brand: 'Volkswagen',
@@ -1412,6 +1998,42 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 90,
   },
   {
+    name: 'Volkswagen Golf 1.4 TSI (2013+)',
+    brand: 'Volkswagen',
+    consumoGasolina: 11.4,
+    consumoEtanol: 7.5,
+    manutencaoMensal: 450,
+    ipvaAnual: 2450,
+    depreciacaoMensal: 200,
+  },
+  {
+    name: 'Volkswagen Golf 1.6 (2008-2013)',
+    brand: 'Volkswagen',
+    consumoGasolina: 10.5,
+    consumoEtanol: 7.2,
+    manutencaoMensal: 420,
+    ipvaAnual: 1575,
+    depreciacaoMensal: 120,
+  },
+  {
+    name: 'Volkswagen Jetta 1.4 TSI (2016+)',
+    brand: 'Volkswagen',
+    consumoGasolina: 10.9,
+    consumoEtanol: 7.4,
+    manutencaoMensal: 420,
+    ipvaAnual: 3500,
+    depreciacaoMensal: 320,
+  },
+  {
+    name: 'Volkswagen Jetta 2.0 (2011+)',
+    brand: 'Volkswagen',
+    consumoGasolina: 8.9,
+    consumoEtanol: 6.1,
+    manutencaoMensal: 450,
+    ipvaAnual: 2450,
+    depreciacaoMensal: 200,
+  },
+  {
     name: 'Volkswagen Kombi 1.4 (2006-2013)',
     brand: 'Volkswagen',
     consumoGasolina: 9.0,
@@ -1421,6 +2043,15 @@ export const vehicles: Vehicle[] = [
     depreciacaoMensal: 70,
   },
   {
+    name: 'Volkswagen Nivus 1.0 TSI (2020+)',
+    brand: 'Volkswagen',
+    consumoGasolina: 10.7,
+    consumoEtanol: 7.4,
+    manutencaoMensal: 350,
+    ipvaAnual: 3500,
+    depreciacaoMensal: 320,
+  },
+  {
     name: 'Volkswagen Polo 1.0 TSI Flex',
     brand: 'Volkswagen',
     consumoGasolina: 12.3,
@@ -1428,6 +2059,24 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 300,
     ipvaAnual: 3150,
     depreciacaoMensal: 280,
+  },
+  {
+    name: 'Volkswagen Polo 1.6 (2002-2015)',
+    brand: 'Volkswagen',
+    consumoGasolina: 12.0,
+    consumoEtanol: 8.2,
+    manutencaoMensal: 340,
+    ipvaAnual: 980,
+    depreciacaoMensal: 70,
+  },
+  {
+    name: 'Volkswagen Polo Sedan 1.6 (2003-2015)',
+    brand: 'Volkswagen',
+    consumoGasolina: 10.5,
+    consumoEtanol: 7.2,
+    manutencaoMensal: 350,
+    ipvaAnual: 1050,
+    depreciacaoMensal: 75,
   },
   {
     name: 'Volkswagen Saveiro 1.6 Flex',
@@ -1464,6 +2113,15 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 350,
     ipvaAnual: 3850,
     depreciacaoMensal: 350,
+  },
+  {
+    name: 'Volkswagen Taos 1.4 TSI (2021+)',
+    brand: 'Volkswagen',
+    consumoGasolina: 11.1,
+    consumoEtanol: 7.7,
+    manutencaoMensal: 420,
+    ipvaAnual: 4550,
+    depreciacaoMensal: 420,
   },
   {
     name: 'Volkswagen Up! 1.0 (2014-2021)',
@@ -1542,5 +2200,25 @@ export const vehicles: Vehicle[] = [
     manutencaoMensal: 310,
     ipvaAnual: 1295,
     depreciacaoMensal: 95,
+  },
+
+  // ── Volvo ──────────────────────────────────────────────────────────────
+  {
+    name: 'Volvo XC40 Recharge (elétrico)',
+    brand: 'Volvo',
+    consumoGasolina: 4.5, // km/kWh city
+    consumoEtanol: 0,
+    manutencaoMensal: 150,
+    ipvaAnual: 10500,
+    depreciacaoMensal: 800,
+  },
+  {
+    name: 'Volvo XC40 T5 (2020+)',
+    brand: 'Volvo',
+    consumoGasolina: 10.5, // hybrid equivalent gasoline city
+    consumoEtanol: 10.5, // gasoline-only — same value
+    manutencaoMensal: 500,
+    ipvaAnual: 8400,
+    depreciacaoMensal: 700,
   },
 ];

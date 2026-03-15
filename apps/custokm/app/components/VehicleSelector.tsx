@@ -178,8 +178,8 @@ export function VehicleSelector({ vehicles, selectedVehicleName, onSelect, onCle
       )}
 
       {open && query.trim() && filtered.length === 0 && (
-        <div className="absolute z-50 mt-1 w-full rounded-xl border border-gray-700 bg-gray-800 shadow-xl p-4 text-center text-sm text-gray-500">
-          Nenhum veículo encontrado para &ldquo;{query}&rdquo;
+        <div className="absolute z-50 mt-1 w-full rounded-xl border border-gray-700 bg-gray-800 shadow-xl p-4 text-center text-xs text-gray-500">
+          Ainda não temos esse veículo na base. Preencha os dados abaixo manualmente.
         </div>
       )}
     </div>
