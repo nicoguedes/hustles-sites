@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'GeradorFacil - Ferramentas Online Gratuitas',
   description:
-    'Ferramentas online gratuitas: gerador de CPF, CNPJ, senhas seguras, QR Code, Lorem Ipsum e contador de caracteres. Rápido, fácil e seguro.',
+    'Ferramentas online gratuitas: gerador de CPF, CNPJ, senhas seguras, QR Code, texto placeholder e contador de caracteres. Rápido, fácil e seguro.',
   keywords: [
     'gerador online grátis',
     'ferramentas online',
@@ -95,9 +95,9 @@ const tools = [
     ),
   },
   {
-    title: 'Gerador de Lorem Ipsum',
+    title: 'Gerador de Texto',
     description:
-      'Gere texto placeholder para seus projetos. Parágrafos, frases ou palavras.',
+      'Gere texto placeholder (Lorem Ipsum) para seus projetos. Parágrafos, frases ou palavras.',
     href: '/geradores/lorem-ipsum',
     icon: (
       <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -350,9 +350,9 @@ export default function HomePage() {
             </h3>
             <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
               O{' '}
-              <a href="/geradores/lorem-ipsum" className="text-emerald-600 dark:text-emerald-400 hover:underline">gerador de Lorem Ipsum</a> é
+              <a href="/geradores/lorem-ipsum" className="text-emerald-600 dark:text-emerald-400 hover:underline">gerador de texto</a> é
               uma ferramenta clássica para designers e desenvolvedores web que precisam de texto
-              placeholder para preencher layouts e protótipos. Gere parágrafos, frases ou palavras
+              placeholder (Lorem Ipsum) para preencher layouts e protótipos. Gere parágrafos, frases ou palavras
               conforme sua necessidade, sem perder tempo criando conteúdo temporário manualmente.
             </p>
 

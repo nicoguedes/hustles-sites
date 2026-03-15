@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: '%s | GeradorFacil',
   },
   description:
-    'Ferramentas online gratuitas: gerador de CPF, CNPJ, senhas, QR Code, Lorem Ipsum e muito mais. Rápido, fácil e seguro.',
+    'Ferramentas online gratuitas: gerador de CPF, CNPJ, senhas, QR Code, texto placeholder e muito mais. Rápido, fácil e seguro.',
   keywords: [
     'gerador online',
     'ferramentas online grátis',
@@ -62,7 +62,7 @@ const navLinks = [
   { href: '/geradores/senha', label: 'Senha' },
   { href: '/geradores/qr-code', label: 'QR Code' },
   { href: '/geradores/uuid', label: 'UUID' },
-  { href: '/geradores/lorem-ipsum', label: 'Lorem Ipsum' },
+  { href: '/geradores/lorem-ipsum', label: 'Texto' },
   { href: '/ferramentas/contador-caracteres', label: 'Contador' },
   { href: '/ferramentas/pj-vs-clt', label: 'PJ vs CLT' },
 ];

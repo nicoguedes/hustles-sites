@@ -80,7 +80,7 @@ export default function SobrePage() {
               uso em bancos de dados, APIs e sistemas distribuídos.
             </li>
             <li>
-              <strong>Gerador de Lorem Ipsum:</strong> Crie texto placeholder para projetos de design
+              <strong>Gerador de Texto:</strong> Crie texto placeholder (Lorem Ipsum) para projetos de design
               e desenvolvimento web, com opções de parágrafos, frases ou palavras.
             </li>
             <li>
