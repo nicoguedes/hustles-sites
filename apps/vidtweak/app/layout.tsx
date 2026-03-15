@@ -21,13 +21,13 @@ export const metadata: Metadata = {
     siteName: 'VidTweak',
     title: 'VidTweak — Free Online Video Tools',
     description: 'Free online video tools. Compress, convert, trim, crop, speed up, and edit videos directly in your browser. 100% private.',
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'VidTweak — Free Online Video Tools' }],
+    images: [{ url: 'https://vidtweak.com/og-image.png', width: 1200, height: 630, alt: 'VidTweak — Free Online Video Tools' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'VidTweak — Free Online Video Tools',
     description: 'Free online video tools. Compress, convert, trim, crop, speed up, and edit videos directly in your browser.',
-    images: ['/og-image.png'],
+    images: ['https://vidtweak.com/og-image.png'],
   },
   robots: {
     index: true,

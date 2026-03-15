@@ -21,13 +21,13 @@ export const metadata: Metadata = {
     siteName: 'SlimPDF',
     title: 'SlimPDF — Free PDF & Image Tools Online',
     description: 'Free online PDF and image tools. Compress, merge, resize, and convert files directly in your browser. 100% private.',
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'SlimPDF — Free PDF & Image Tools Online' }],
+    images: [{ url: 'https://slimpdf.org/og-image.png', width: 1200, height: 630, alt: 'SlimPDF — Free PDF & Image Tools Online' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'SlimPDF — Free PDF & Image Tools Online',
     description: 'Free online PDF and image tools. Compress, merge, resize, and convert files directly in your browser.',
-    images: ['/og-image.png'],
+    images: ['https://slimpdf.org/og-image.png'],
   },
   robots: {
     index: true,

@@ -39,13 +39,13 @@ export async function generateMetadata({ params }: { params: { locale: string } 
       siteName: 'VidTweak',
       type: 'website',
       locale: config.lang.replace('-', '_'),
-      images: [{ url: '/og-image.png' }],
+      images: [{ url: 'https://vidtweak.com/og-image.png', width: 1200, height: 630, alt: dict.site.title }],
     },
     twitter: {
       card: 'summary_large_image',
       title: dict.site.title,
       description: dict.site.description,
-      images: ['/og-image.png'],
+      images: ['https://vidtweak.com/og-image.png'],
     },
     alternates: {
       languages: alternates,

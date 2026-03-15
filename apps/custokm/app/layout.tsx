@@ -44,14 +44,14 @@ export const metadata: Metadata = {
     title: 'Calcular Corrida Uber e 99 — Simulador e Calculadora Grátis',
     description:
       'Simulador gratuito para calcular corrida Uber e 99. Descubra o lucro real, custo por km e ganho por hora como motorista de aplicativo.',
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630 }],
+    images: [{ url: 'https://custokm.com.br/og-image.jpg', width: 1200, height: 630, alt: 'CustoKm - Calculadora Motorista de App' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Calcular Corrida Uber e 99 — Simulador e Calculadora Grátis',
     description:
       'Simulador gratuito para calcular corrida Uber e 99. Descubra o lucro real, custo por km e ganho por hora como motorista de aplicativo.',
-    images: ['/og-image.jpg'],
+    images: ['https://custokm.com.br/og-image.jpg'],
   },
   robots: { index: true, follow: true },
   other: {
