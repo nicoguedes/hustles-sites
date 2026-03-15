@@ -39,13 +39,13 @@ export async function generateMetadata({ params }: { params: { locale: string } 
       siteName: 'SlimPDF',
       type: 'website',
       locale: config.lang.replace('-', '_'),
-      images: [{ url: 'https://slimpdf.org/og-image.png', width: 1200, height: 630, alt: dict.site.title }],
+      images: [{ url: 'https://slimpdf.org/og-image.jpg', width: 1200, height: 630, alt: dict.site.title }],
     },
     twitter: {
       card: 'summary_large_image',
       title: dict.site.title,
       description: dict.site.description,
-      images: ['https://slimpdf.org/og-image.png'],
+      images: ['https://slimpdf.org/og-image.jpg'],
     },
     alternates: {
       languages: alternates,

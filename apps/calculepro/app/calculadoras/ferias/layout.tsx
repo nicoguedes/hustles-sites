@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     'valor líquido férias',
   ],
   openGraph: {
+    type: 'website',
     title: 'Calculadora de Férias 2025 — Valor Líquido com Descontos',
     description: 'Calcule o valor líquido das suas férias CLT. Gratuito e atualizado.',
     url: 'https://calculepro.com.br/calculadoras/ferias',

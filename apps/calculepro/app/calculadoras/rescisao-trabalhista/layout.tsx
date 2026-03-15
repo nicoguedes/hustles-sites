@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     'pedido de demissão',
   ],
   openGraph: {
+    type: 'website',
     title: 'Calculadora de Rescisão Trabalhista 2025',
     description: 'Calcule todos os valores da rescisão trabalhista. Gratuito e atualizado.',
     url: 'https://calculepro.com.br/calculadoras/rescisao-trabalhista',

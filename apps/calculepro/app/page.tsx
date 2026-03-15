@@ -15,11 +15,12 @@ export const metadata: Metadata = {
     'custo por km uber',
   ],
   openGraph: {
+    type: 'website',
     title: 'CalculePro - Calculadoras Online Gratuitas',
     description:
       'Calculadoras online gratuitas para o dia a dia. Precisas e atualizadas.',
     url: 'https://calculepro.com.br',
-    images: [{ url: 'https://calculepro.com.br/og-image.png', width: 1200, height: 630, alt: 'CalculePro - Calculadoras Online Gratuitas' }],
+    images: [{ url: 'https://calculepro.com.br/og-image.jpg', width: 1200, height: 630, alt: 'CalculePro - Calculadoras Online Gratuitas' }],
   },
 };
 

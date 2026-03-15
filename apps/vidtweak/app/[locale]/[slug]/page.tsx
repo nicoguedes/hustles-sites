@@ -54,13 +54,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: 'VidTweak',
       type: 'website',
       locale: localeConfig[locale].lang.replace('-', '_'),
-      images: [{ url: '/og-image.png' }],
+      images: [{ url: '/og-image.jpg' }],
     },
     twitter: {
       card: 'summary_large_image',
       title: toolT.metaTitle,
       description: toolT.metaDescription,
-      images: ['/og-image.png'],
+      images: ['/og-image.jpg'],
     },
     alternates: {
       languages: alternates,

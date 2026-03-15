@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     'salário bruto para líquido',
   ],
   openGraph: {
+    type: 'website',
     title: 'Calculadora de Salário Líquido 2025 — INSS e IRRF',
     description:
       'Calcule seu salário líquido com descontos de INSS e IRRF. Tabelas atualizadas para 2025.',

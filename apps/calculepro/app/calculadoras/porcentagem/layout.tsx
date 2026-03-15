@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     'porcentagem de um valor',
   ],
   openGraph: {
+    type: 'website',
     title: 'Calculadora de Porcentagem Online — Grátis e Fácil',
     description: 'Calcule porcentagem: X% de Y, aumento, desconto e mais. Gratuito.',
     url: 'https://calculepro.com.br/calculadoras/porcentagem',

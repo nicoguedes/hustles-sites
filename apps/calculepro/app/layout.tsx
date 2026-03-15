@@ -34,14 +34,14 @@ export const metadata: Metadata = {
     title: 'CalculePro - Calculadoras Online Gratuitas',
     description:
       'Calculadoras online gratuitas para o dia a dia. Salário líquido, rescisão, férias, horas extras e mais.',
-    images: [{ url: 'https://calculepro.com.br/og-image.png', width: 1200, height: 630, alt: 'CalculePro - Calculadoras Online Gratuitas' }],
+    images: [{ url: 'https://calculepro.com.br/og-image.jpg', width: 1200, height: 630, alt: 'CalculePro - Calculadoras Online Gratuitas' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'CalculePro - Calculadoras Online Gratuitas',
     description:
       'Calculadoras online gratuitas para o dia a dia. Salário líquido, rescisão, férias, horas extras e mais.',
-    images: ['https://calculepro.com.br/og-image.png'],
+    images: ['https://calculepro.com.br/og-image.jpg'],
   },
   robots: {
     index: true,

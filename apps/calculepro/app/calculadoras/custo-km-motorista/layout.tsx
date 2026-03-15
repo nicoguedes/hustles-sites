@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     'motorista de aplicativo impostos',
   ],
   openGraph: {
+    type: 'website',
     title: 'Calculadora Motorista de App — Custo por Km e Lucro Real',
     description: 'Descubra o custo real por km e o lucro líquido como motorista de app.',
     url: 'https://calculepro.com.br/calculadoras/custo-km-motorista',

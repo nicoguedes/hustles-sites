@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     'imc adulto',
   ],
   openGraph: {
+    type: 'website',
     title: 'Calculadora de IMC — Índice de Massa Corporal (OMS)',
     description: 'Calcule seu IMC e descubra sua classificação. Gratuito.',
     url: 'https://calculepro.com.br/calculadoras/imc',

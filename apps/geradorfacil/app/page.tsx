@@ -15,11 +15,12 @@ export const metadata: Metadata = {
     'gerador de lorem ipsum',
   ],
   openGraph: {
+    type: 'website',
     title: 'GeradorFacil - Ferramentas Online Gratuitas',
     description:
       'Ferramentas online gratuitas para o dia a dia. Rápido, fácil e seguro.',
     url: 'https://geradorfacil.com',
-    images: [{ url: 'https://geradorfacil.com/og-image.png', width: 1200, height: 630, alt: 'GeradorFacil - Ferramentas Online Gratuitas' }],
+    images: [{ url: 'https://geradorfacil.com/og-image.jpg', width: 1200, height: 630, alt: 'GeradorFacil - Ferramentas Online Gratuitas' }],
   },
 };
 

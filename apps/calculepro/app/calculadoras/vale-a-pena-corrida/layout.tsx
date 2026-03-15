@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     'filtrar corrida uber',
   ],
   openGraph: {
+    type: 'website',
     title: 'Vale a Pena essa Corrida? — Calculadora para Motorista de App',
     description: 'Descubra se vale a pena aceitar uma corrida. Calcule o lucro real por corrida.',
     url: 'https://calculepro.com.br/calculadoras/vale-a-pena-corrida',

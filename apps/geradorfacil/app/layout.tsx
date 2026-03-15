@@ -35,14 +35,14 @@ export const metadata: Metadata = {
     title: 'GeradorFacil - Ferramentas Online Gratuitas',
     description:
       'Ferramentas online gratuitas para o dia a dia. Gerador de CPF, CNPJ, senhas, QR Code e muito mais.',
-    images: [{ url: 'https://geradorfacil.com/og-image.png', width: 1200, height: 630, alt: 'GeradorFacil - Ferramentas Online Gratuitas' }],
+    images: [{ url: 'https://geradorfacil.com/og-image.jpg', width: 1200, height: 630, alt: 'GeradorFacil - Ferramentas Online Gratuitas' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'GeradorFacil - Ferramentas Online Gratuitas',
     description:
       'Ferramentas online gratuitas para o dia a dia. Gerador de CPF, CNPJ, senhas, QR Code e muito mais.',
-    images: ['https://geradorfacil.com/og-image.png'],
+    images: ['https://geradorfacil.com/og-image.jpg'],
   },
   robots: {
     index: true,
