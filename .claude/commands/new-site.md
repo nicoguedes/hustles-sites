@@ -72,7 +72,7 @@ apps/<site-name>/
   public/
     favicon.svg
     logo.svg
-    og-image.png         ← 1200x630 with brand gradient
+    og-image.jpg         ← 1200x630 JPEG with brand gradient
   package.json
   next.config.js         ← output: 'export'
   tailwind.config.ts
@@ -101,6 +101,12 @@ apps/<site-name>/
 - For Uint8Array to Blob: `new Blob([data as BlobPart])`
 - No ad placeholders — Google Auto Ads handles placement
 - AdSense script as raw `<script>` (not Next.js Script component)
+
+### OG Image rules (critical for social sharing previews):
+- **Always use absolute URLs** for og:image (e.g., `https://example.com/og-image.jpg`), never relative paths — Facebook/WhatsApp crawlers can't resolve relative URLs in static exports
+- **Always include `width: 1200, height: 630, alt`** in the image object
+- **Page-level openGraph overrides layout-level entirely** in Next.js — if a `page.tsx` defines `openGraph`, it MUST include `images` too, otherwise the layout's images are lost
+- Use JPEG format for OG images (smaller file size than PNG)
 
 ### SEO improvements (apply to every tool page):
 
@@ -168,12 +174,20 @@ pnpm install
 pnpm --filter <name> build
 wrangler pages project create <name> --production-branch main
 wrangler pages deploy apps/<name>/out --project-name <name> --branch main --commit-dirty=true
+```
+
+**Important:** Verify in Cloudflare Pages dashboard that the production branch is set to `main` (not `master`). A mismatch causes deploys to go to preview instead of production.
+
+```
 git add -A && git commit && git push
 ```
 
 ## Step 7: Post-Deploy
 
 - Remind user to add the domain in Cloudflare Pages dashboard
+- Remind user to verify production branch is set to `main` in Cloudflare Pages → Settings → Builds & deployments
+- Remind user to disable **Bot Fight Mode** (Security → Bots) — it blocks Facebook/WhatsApp/Google crawlers on free tier
+- Remind user to set AI crawlers to "Do not block" and robots.txt to "Instruct AI bot traffic with robots.txt"
 - Remind user to add the site in Google AdSense
 - Remind user to add the site in Google Search Console and submit sitemap
 - Update GitHub Issue #1 with the new site status
