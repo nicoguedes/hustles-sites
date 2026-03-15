@@ -19,6 +19,7 @@ export const metadata: Metadata = {
     description:
       'Calculadoras online gratuitas para o dia a dia. Precisas e atualizadas.',
     url: 'https://calculepro.com.br',
+    images: [{ url: 'https://calculepro.com.br/og-image.png', width: 1200, height: 630, alt: 'CalculePro - Calculadoras Online Gratuitas' }],
   },
 };
 

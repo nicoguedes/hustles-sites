@@ -24,6 +24,7 @@ export const metadata: Metadata = {
     description:
       'Simulador gratuito para calcular corrida Uber e 99. Descubra o lucro real por corrida, custo por km e ganho por hora.',
     url: 'https://custokm.com.br',
+    images: [{ url: 'https://custokm.com.br/og-image.jpg', width: 1200, height: 630, alt: 'CustoKm - Calculadora Motorista de App' }],
   },
 };
 
