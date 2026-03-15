@@ -69,7 +69,9 @@ export default function GeradorSenhaPage() {
     numbers: true,
     special: true,
   });
-  const [passwords, setPasswords] = useState<string[]>([]);
+  const [passwords, setPasswords] = useState<string[]>(() => [
+    generatePassword(16, { lowercase: true, uppercase: true, numbers: true, special: true }),
+  ]);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 

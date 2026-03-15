@@ -40,7 +40,7 @@ function generateCNPJ(formatted: boolean): string {
 }
 
 export default function GeradorCNPJPage() {
-  const [cnpjs, setCnpjs] = useState<string[]>([]);
+  const [cnpjs, setCnpjs] = useState<string[]>(() => [generateCNPJ(true)]);
   const [formatted, setFormatted] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);

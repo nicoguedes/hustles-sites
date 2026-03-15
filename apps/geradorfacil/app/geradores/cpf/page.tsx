@@ -35,7 +35,7 @@ function generateCPF(formatted: boolean): string {
 }
 
 export default function GeradorCPFPage() {
-  const [cpfs, setCpfs] = useState<string[]>([]);
+  const [cpfs, setCpfs] = useState<string[]>(() => [generateCPF(true)]);
   const [formatted, setFormatted] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);

@@ -96,7 +96,7 @@ export default function GeradorLoremIpsumPage() {
   const [mode, setMode] = useState<'paragraphs' | 'sentences' | 'words'>('paragraphs');
   const [count, setCount] = useState(3);
   const [startClassic, setStartClassic] = useState(true);
-  const [result, setResult] = useState('');
+  const [result, setResult] = useState(() => generateLoremIpsum('paragraphs', 3, true));
   const [copied, setCopied] = useState(false);
 
   const generate = useCallback(() => {
