@@ -166,8 +166,8 @@ Add scripts to root package.json:
 ```bash
 pnpm install
 pnpm --filter <name> build
-wrangler pages project create <name> --production-branch master
-wrangler pages deploy apps/<name>/out --project-name <name> --commit-dirty=true
+wrangler pages project create <name> --production-branch main
+wrangler pages deploy apps/<name>/out --project-name <name> --branch main --commit-dirty=true
 git add -A && git commit && git push
 ```
 

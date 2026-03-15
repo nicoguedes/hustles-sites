@@ -33,7 +33,9 @@ pnpm build             # Build all sites
 ## Deploying
 ```bash
 pnpm --filter <name> build
-wrangler pages deploy apps/<name>/out --project-name <name> --commit-dirty=true
+pnpm deploy:<name>
+# Or manually:
+wrangler pages deploy apps/<name>/out --project-name <name> --branch main --commit-dirty=true
 ```
 
 ## Creating New Websites — Key Rules
