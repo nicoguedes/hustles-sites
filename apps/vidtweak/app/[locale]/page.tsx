@@ -160,6 +160,54 @@ export default function LocaleHomePage({ params }: { params: { locale: string } 
           })}
         </div>
       </section>
+
+      {/* Editorial Content */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-16">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+            {dict.site.homeWhatTitle}
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-lg">
+            {dict.site.homeWhatContent}
+          </p>
+        </div>
+
+        <div className="bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 rounded-2xl p-8">
+          <div className="flex items-start gap-4">
+            <div className="flex-shrink-0 mt-1">
+              <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+                {dict.site.homePrivacyTitle}
+              </h2>
+              <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+                {dict.site.homePrivacyContent}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+            {dict.site.homeFormatsTitle}
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-lg">
+            {dict.site.homeFormatsContent}
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+            {dict.site.homeWhyTitle}
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-lg">
+            {dict.site.homeWhyContent}
+          </p>
+        </div>
+      </section>
     </>
   );
 }

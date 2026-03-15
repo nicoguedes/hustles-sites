@@ -256,11 +256,55 @@ export default function GeradorCPFPage() {
           <p className="text-gray-600 dark:text-gray-400">
             O CPF (Cadastro de Pessoas Físicas) é composto por 11 dígitos numéricos. Os primeiros 9 dígitos são gerados aleatoriamente, e os 2 últimos são dígitos verificadores calculados pelo algoritmo módulo 11 da Receita Federal. Nosso gerador implementa esse algoritmo corretamente, garantindo que os números gerados sejam matematicamente válidos.
           </p>
+          <p className="text-gray-600 dark:text-gray-400">
+            O algoritmo funciona da seguinte forma: para calcular o primeiro dígito verificador, cada um dos 9 primeiros dígitos é multiplicado por pesos decrescentes de 10 a 2, os resultados são somados, e o resto da divisão por 11 determina o dígito. Para o segundo verificador, o processo se repete com 10 dígitos e pesos de 11 a 2. Esse sistema de dupla verificação garante alta confiabilidade na detecção de erros de digitação.
+          </p>
+
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
-            Para que serve?
+            Para que serve um Gerador de CPF?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Desenvolvedores de software frequentemente precisam de números de CPF válidos para testar formulários, validações e sistemas que exigem esse dado. Nosso gerador de CPF é a ferramenta ideal para essa finalidade.
+            Desenvolvedores de software frequentemente precisam de números de CPF válidos para testar formulários, validações e sistemas que exigem esse dado. Nosso gerador de CPF é a ferramenta ideal para essa finalidade. Os principais casos de uso incluem:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
+            <li><strong>Testes de software:</strong> Validar campos de formulário que exigem CPF em ambientes de desenvolvimento e homologação</li>
+            <li><strong>QA e testes automatizados:</strong> Popular bancos de dados de teste com dados fictícios realistas</li>
+            <li><strong>Desenvolvimento de e-commerce:</strong> Testar fluxos de checkout e cadastro de clientes</li>
+            <li><strong>Integração com sistemas da Receita Federal:</strong> Testar comunicação com APIs que validam CPF</li>
+            <li><strong>Ensino e educação:</strong> Demonstrar algoritmos de validação de documentos em cursos de programação</li>
+          </ul>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            O que é o CPF?
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            O CPF (Cadastro de Pessoas Físicas) é um documento de identificação fiscal emitido pela Receita Federal do Brasil. Criado em 1968, ele substituiu o antigo CIC (Cartão de Identificação do Contribuinte) e se tornou um dos documentos mais importantes para os cidadãos brasileiros. O CPF é exigido em diversas situações do dia a dia, como abertura de contas bancárias, realização de compras a prazo, declaração de imposto de renda, matrícula em instituições de ensino e até para receber atendimento médico pelo SUS.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400">
+            O número do CPF é composto por 11 dígitos no formato XXX.XXX.XXX-XX. Os oito primeiros dígitos são o número base, o nono dígito indica a região fiscal de emissão, e os dois últimos são os dígitos verificadores. Desde 2011, o CPF passou a ser emitido junto com a certidão de nascimento, tornando-se um documento atribuído desde o nascimento do cidadão.
+          </p>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Segurança e Legalidade
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            É importante ressaltar que os CPFs gerados por esta ferramenta são números fictícios, criados exclusivamente para fins de teste e desenvolvimento. Embora sejam matematicamente válidos (passam na verificação do algoritmo módulo 11), eles não estão necessariamente vinculados a nenhuma pessoa real no cadastro da Receita Federal. O uso de CPF de terceiros para fins fraudulentos é crime previsto nos artigos 171 (estelionato) e 299 (falsidade ideológica) do Código Penal Brasileiro. Esta ferramenta destina-se exclusivamente ao uso legítimo em desenvolvimento de software e testes.
+          </p>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Perguntas Frequentes sobre CPF
+          </h2>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">O CPF gerado pertence a alguma pessoa real?</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Os números são gerados de forma totalmente aleatória seguindo o algoritmo de validação. Não há como garantir que o número gerado não coincida com um CPF real, mas a probabilidade é estatisticamente baixa dado o espaço de possibilidades. Por segurança, os CPFs gerados devem ser usados apenas em ambientes de teste.
+          </p>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">Posso gerar CPF com estado específico?</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Atualmente, nosso gerador cria CPFs com dígitos completamente aleatórios. O nono dígito do CPF indica a região fiscal (0 = RS, 1 = DF/GO/MS/MT/TO, 2 = AC/AM/AP/PA/RO/RR, 3 = CE/MA/PI, 4 = AL/PB/PE/RN, 5 = BA/SE, 6 = MG, 7 = ES/RJ, 8 = SP, 9 = PR/SC), mas como nosso gerador é aleatório, ele pode gerar CPFs de qualquer região.
+          </p>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">Como validar se um CPF é verdadeiro?</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            A validação matemática verifica apenas se os dígitos verificadores estão corretos. Para confirmar se um CPF está efetivamente cadastrado e ativo na Receita Federal, é necessário consultar o site oficial da Receita Federal do Brasil ou utilizar APIs autorizadas. A validação matemática, por si só, não garante que o CPF pertence a uma pessoa real.
           </p>
         </div>
 

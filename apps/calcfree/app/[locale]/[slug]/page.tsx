@@ -8,6 +8,7 @@ import { Percentage } from '../../components/calculators/Percentage';
 import { Salary } from '../../components/calculators/Salary';
 import { BMI } from '../../components/calculators/BMI';
 import { Mortgage } from '../../components/calculators/Mortgage';
+import { SEOContentSection } from '../../components/SEOContent';
 
 // PT-BR specific — dynamic imports
 import dynamic from 'next/dynamic';
@@ -81,33 +82,55 @@ export default async function ToolPage({
   }
 
   const dict = getDictionary(locale);
+  const seoContent = dict.seoContent[tool.id];
+
+  let calculatorElement: React.ReactNode;
 
   switch (tool.component) {
     case 'CompoundInterest':
-      return <CompoundInterest locale={locale} t={dict.compoundInterest} />;
+      calculatorElement = <CompoundInterest locale={locale} t={dict.compoundInterest} />;
+      break;
     case 'Loan':
-      return <Loan locale={locale} t={dict.loan} />;
+      calculatorElement = <Loan locale={locale} t={dict.loan} />;
+      break;
     case 'Percentage':
-      return <Percentage locale={locale} t={dict.percentage} />;
+      calculatorElement = <Percentage locale={locale} t={dict.percentage} />;
+      break;
     case 'Salary':
-      return <Salary locale={locale} t={dict.salary} />;
+      calculatorElement = <Salary locale={locale} t={dict.salary} />;
+      break;
     case 'BMI':
-      return <BMI locale={locale} t={dict.bmi} />;
+      calculatorElement = <BMI locale={locale} t={dict.bmi} />;
+      break;
     case 'Mortgage':
-      return <Mortgage locale={locale} t={dict.mortgage} />;
+      calculatorElement = <Mortgage locale={locale} t={dict.mortgage} />;
+      break;
     case 'INSS':
-      return <INSSComponent />;
+      calculatorElement = <INSSComponent />;
+      break;
     case 'ImpostoDeRenda':
-      return <ImpostoDeRendaComponent />;
+      calculatorElement = <ImpostoDeRendaComponent />;
+      break;
     case 'Rescisao':
-      return <RescisaoComponent />;
+      calculatorElement = <RescisaoComponent />;
+      break;
     case 'FGTS':
-      return <FGTSComponent />;
+      calculatorElement = <FGTSComponent />;
+      break;
     case 'JurosCompostos':
-      return <JurosCompostosComponent />;
+      calculatorElement = <JurosCompostosComponent />;
+      break;
     case 'Financiamento':
-      return <FinanciamentoComponent />;
+      calculatorElement = <FinanciamentoComponent />;
+      break;
     default:
       notFound();
   }
+
+  return (
+    <>
+      {calculatorElement}
+      {seoContent && <SEOContentSection content={seoContent} />}
+    </>
+  );
 }

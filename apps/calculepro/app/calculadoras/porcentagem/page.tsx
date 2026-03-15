@@ -228,25 +228,109 @@ export default function PorcentagemPage() {
             Como calcular porcentagem?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            A porcentagem é uma forma de expressar uma proporção em relação a 100. Para calcular
-            X% de um valor, basta multiplicar o valor por X e dividir por 100.
+            A porcentagem (ou percentagem) é uma das operações matemáticas mais usadas no dia a dia.
+            Ela expressa uma proporção em relação a 100 — o próprio nome vem do latim &quot;per centum&quot;,
+            que significa &quot;por cento&quot;. Saber calcular porcentagem é essencial para entender
+            descontos em compras, reajustes salariais, taxas de juros, rendimentos de investimentos,
+            impostos e muito mais.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400">
+            O cálculo de porcentagem envolve três elementos: o valor base, a porcentagem e o resultado.
+            Conhecendo dois desses elementos, é possível encontrar o terceiro. Nossa calculadora oferece
+            quatro modos de cálculo que cobrem as situações mais comuns do dia a dia, desde calcular
+            quanto é X% de um valor até encontrar a diferença percentual entre dois números.
           </p>
 
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Fórmulas</h3>
-          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
-            <li><strong>X% de Y:</strong> (X × Y) ÷ 100</li>
-            <li><strong>X é quantos % de Y:</strong> (X ÷ Y) × 100</li>
-            <li><strong>Aumento de X%:</strong> Valor × (1 + X ÷ 100)</li>
-            <li><strong>Desconto de X%:</strong> Valor × (1 - X ÷ 100)</li>
-            <li><strong>Diferença percentual:</strong> ((Novo - Antigo) ÷ Antigo) × 100</li>
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Fórmulas de porcentagem</h3>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-2">
+            <li><strong>X% de Y:</strong> (X × Y) ÷ 100 — Use para calcular descontos, impostos, gorjetas e comissões</li>
+            <li><strong>X é quantos % de Y:</strong> (X ÷ Y) × 100 — Use para descobrir que proporção um valor representa de outro</li>
+            <li><strong>Aumento de X%:</strong> Valor × (1 + X ÷ 100) — Use para calcular reajustes salariais, aumento de preços e rendimentos</li>
+            <li><strong>Desconto de X%:</strong> Valor × (1 - X ÷ 100) — Use para calcular promoções, descontos à vista e reduções</li>
+            <li><strong>Diferença percentual:</strong> ((Novo - Antigo) ÷ Antigo) × 100 — Use para comparar variações de preço, salário ou investimentos</li>
           </ul>
 
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Exemplos práticos</h3>
-          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
-            <li>Desconto de 20% em R$ 150: R$ 150 × 0,80 = R$ 120</li>
-            <li>Aumento de 10% em R$ 3.000: R$ 3.000 × 1,10 = R$ 3.300</li>
-            <li>50 é 25% de 200: (50 ÷ 200) × 100 = 25%</li>
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Exemplos práticos do dia a dia</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Veja como a porcentagem está presente em diversas situações cotidianas:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-2">
+            <li><strong>Desconto em compras:</strong> Um produto de R$ 250 com 30% de desconto: R$ 250 × 0,70 = R$ 175. Você economiza R$ 75.</li>
+            <li><strong>Reajuste salarial:</strong> Salário de R$ 3.500 com reajuste de 6%: R$ 3.500 × 1,06 = R$ 3.710. Aumento de R$ 210.</li>
+            <li><strong>Gorjeta no restaurante:</strong> 10% de gorjeta em uma conta de R$ 180: R$ 180 × 0,10 = R$ 18.</li>
+            <li><strong>Rendimento de investimento:</strong> R$ 10.000 investidos com rendimento de 12% ao ano: R$ 10.000 × 1,12 = R$ 11.200 após um ano.</li>
+            <li><strong>Imposto de Renda:</strong> Alíquota de 15% sobre R$ 2.000 de base tributável: R$ 2.000 × 0,15 = R$ 300 de imposto.</li>
           </ul>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Dica: o truque da inversão</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Uma propriedade interessante da porcentagem é que X% de Y é sempre igual a Y% de X.
+            Por exemplo: 8% de 50 = 50% de 8 = 4. Isso pode simplificar cálculos mentais — se
+            você precisa calcular 4% de 75, é muito mais fácil pensar em 75% de 4 = 3. Essa
+            propriedade funciona porque a multiplicação é comutativa: (X × Y) ÷ 100 = (Y × X) ÷ 100.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Porcentagem e juros compostos</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            É importante diferenciar porcentagem simples de juros compostos. Um aumento de 10% seguido
+            de outro aumento de 10% não resulta em 20% de aumento total, mas sim em 21% (1,10 × 1,10 = 1,21).
+            Da mesma forma, um desconto de 20% seguido de um aumento de 20% não retorna ao valor original:
+            R$ 100 com 20% de desconto = R$ 80; R$ 80 com 20% de aumento = R$ 96 (e não R$ 100). Esse
+            conceito é fundamental para entender financiamentos, investimentos e inflação.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-8">
+            Perguntas Frequentes
+          </h3>
+
+          <div className="space-y-4 mt-4">
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                Como calcular porcentagem de um valor rapidamente?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Para calcular 10% de qualquer valor, basta mover a vírgula uma casa para a esquerda
+                (R$ 350 → R$ 35). Para 1%, mova duas casas (R$ 350 → R$ 3,50). A partir daí, combine:
+                5% = metade de 10%; 15% = 10% + 5%; 25% = divide por 4; 20% = divide por 5; 50% = divide
+                por 2. Com essas regras simples, você calcula a maioria das porcentagens de cabeça.
+              </p>
+            </details>
+
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                Qual a diferença entre porcentagem e ponto percentual?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Porcentagem e ponto percentual são conceitos diferentes. Se uma taxa sobe de 10% para
+                12%, ela subiu 2 pontos percentuais, mas o aumento percentual foi de 20% (pois 2 é
+                20% de 10). Essa distinção é muito importante em notícias sobre economia, taxas de
+                juros (Selic), inflação e pesquisas eleitorais.
+              </p>
+            </details>
+
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                Como calcular o desconto de uma promoção?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Multiplique o preço original por (1 - desconto/100). Exemplo: produto de R$ 199,90
+                com 25% de desconto = R$ 199,90 × 0,75 = R$ 149,93. Ou calcule o valor do desconto
+                separadamente: R$ 199,90 × 0,25 = R$ 49,98 de desconto, e subtraia: R$ 199,90 - R$ 49,98
+                = R$ 149,93.
+              </p>
+            </details>
+
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                Como descobrir o preço original antes do desconto?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Divida o preço com desconto por (1 - desconto/100). Exemplo: se você pagou R$ 150 em
+                um produto com 25% de desconto, o preço original era R$ 150 ÷ 0,75 = R$ 200. Essa
+                fórmula é útil para verificar se um desconto anunciado é real.
+              </p>
+            </details>
+          </div>
         </div>
       </div>
     </>

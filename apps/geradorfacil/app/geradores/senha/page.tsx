@@ -287,17 +287,65 @@ export default function GeradorSenhaPage() {
             Por que usar senhas fortes?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Senhas fracas são a principal causa de invasões de contas online. Uma senha forte deve ter pelo menos 12 caracteres, incluindo letras maiúsculas, minúsculas, números e caracteres especiais. Nosso gerador cria senhas aleatórias e seguras instantaneamente.
+            Senhas fracas são a principal causa de invasões de contas online. Segundo relatórios de segurança, senhas como &quot;123456&quot;, &quot;password&quot; e &quot;qwerty&quot; ainda estão entre as mais usadas no mundo, e podem ser quebradas em menos de um segundo por ferramentas automatizadas. Uma senha forte deve ter pelo menos 12 caracteres, combinando letras maiúsculas, minúsculas, números e caracteres especiais.
           </p>
+          <p className="text-gray-600 dark:text-gray-400">
+            A força de uma senha está diretamente relacionada à sua entropia — a quantidade de aleatoriedade que ela contém. Uma senha de 8 caracteres com apenas letras minúsculas tem cerca de 26⁸ (≈ 209 bilhões) combinações possíveis. Já uma senha de 16 caracteres com todos os tipos de caracteres tem 94¹⁶ (≈ 3,7 × 10³¹) combinações, tornando um ataque de força bruta computacionalmente inviável.
+          </p>
+
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
-            Dicas de segurança
+            Como funciona nosso Gerador de Senhas?
           </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            Nosso gerador de senhas utiliza funções de aleatoriedade do JavaScript executadas localmente no seu navegador. A senha é gerada no seu dispositivo e nunca é transmitida pela internet. Você pode personalizar:
+          </p>
           <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
-            <li>Nunca reutilize senhas em diferentes serviços</li>
-            <li>Use um gerenciador de senhas para armazená-las</li>
-            <li>Ative a autenticação em dois fatores sempre que possível</li>
-            <li>Troque suas senhas periodicamente</li>
+            <li><strong>Comprimento:</strong> De 4 a 128 caracteres — recomendamos pelo menos 16 para máxima segurança</li>
+            <li><strong>Tipos de caracteres:</strong> Letras minúsculas (a-z), maiúsculas (A-Z), números (0-9) e caracteres especiais (!@#$%)</li>
+            <li><strong>Quantidade:</strong> Gere múltiplas senhas de uma vez para diferentes contas</li>
           </ul>
+          <p className="text-gray-600 dark:text-gray-400">
+            O gerador garante que pelo menos um caractere de cada tipo selecionado esteja presente na senha final, evitando que a aleatoriedade produza senhas sem diversidade de caracteres.
+          </p>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Dicas de Segurança Digital
+          </h2>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-2">
+            <li><strong>Nunca reutilize senhas:</strong> Se um serviço sofrer um vazamento de dados, todas as suas contas que usam a mesma senha ficam vulneráveis. Esse tipo de ataque é chamado de &quot;credential stuffing&quot;</li>
+            <li><strong>Use um gerenciador de senhas:</strong> Ferramentas como Bitwarden (gratuito e open-source), 1Password ou KeePass armazenam todas as suas senhas de forma criptografada. Você só precisa lembrar de uma senha mestra</li>
+            <li><strong>Ative a autenticação em dois fatores (2FA):</strong> Sempre que disponível, habilite a verificação em duas etapas. Aplicativos como Google Authenticator ou Authy são mais seguros que SMS</li>
+            <li><strong>Cuidado com phishing:</strong> Mesmo com senhas fortes, verifique sempre o endereço do site antes de digitar suas credenciais. Ataques de phishing são responsáveis por grande parte dos roubos de senha</li>
+            <li><strong>Verifique vazamentos:</strong> Sites como Have I Been Pwned permitem verificar se seu e-mail já apareceu em vazamentos de dados conhecidos</li>
+          </ul>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Quanto tempo leva para quebrar uma senha?
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            O tempo necessário para quebrar uma senha por força bruta depende do seu comprimento e complexidade. Veja estimativas aproximadas considerando um ataque offline com hardware moderno:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
+            <li><strong>6 caracteres (só letras):</strong> Menos de 1 segundo</li>
+            <li><strong>8 caracteres (letras + números):</strong> Algumas horas</li>
+            <li><strong>12 caracteres (todos os tipos):</strong> Milhares de anos</li>
+            <li><strong>16 caracteres (todos os tipos):</strong> Bilhões de anos</li>
+          </ul>
+          <p className="text-gray-600 dark:text-gray-400">
+            Por isso, recomendamos senhas com pelo menos 12 a 16 caracteres usando todos os tipos de caracteres disponíveis. O indicador de força integrado ao nosso gerador ajuda você a avaliar a robustez da senha em tempo real.
+          </p>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Perguntas Frequentes
+          </h2>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">É seguro usar um gerador de senhas online?</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Sim, desde que o gerador funcione localmente no navegador, como o nosso. A senha é gerada usando JavaScript no seu dispositivo e nunca é enviada para nenhum servidor. Nenhum dado sai do seu navegador — você pode até usar a ferramenta offline após o carregamento da página.
+          </p>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">Qual o tamanho ideal para uma senha?</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Especialistas em segurança da informação recomendam pelo menos 12 caracteres para uso geral e 16 ou mais para contas críticas (e-mail, banco, redes sociais). Senhas mais longas são exponencialmente mais seguras, mesmo que a diferença pareça pequena.
+          </p>
         </div>
 
       </div>

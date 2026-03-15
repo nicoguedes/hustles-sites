@@ -73,8 +73,21 @@ export function LocaleFooter({ locale, dict, tools }: { locale: Locale; dict: Di
             </div>
           </div>
         </div>
-        <div className="mt-8 border-t border-gray-200 pt-6 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-          &copy; {new Date().getFullYear()} CalcFree. {dict.footer.rights}
+        <div className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-700">
+          <div className="mb-4 flex flex-wrap justify-center gap-4 text-sm">
+            <Link href={`/${locale}/about`} className="text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+              {dict.footer.aboutUs}
+            </Link>
+            <Link href={`/${locale}/privacy`} className="text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+              {dict.footer.privacyPolicy}
+            </Link>
+            <Link href={`/${locale}/terms`} className="text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+              {dict.footer.termsOfUse}
+            </Link>
+          </div>
+          <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+            &copy; {new Date().getFullYear()} CalcFree. {dict.footer.rights}
+          </p>
         </div>
       </div>
     </footer>

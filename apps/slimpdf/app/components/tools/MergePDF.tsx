@@ -8,7 +8,7 @@ import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize, generateId } from '../../utils/format';
 import type { Locale } from '../../i18n/config';
-import type { MergeToolTranslations } from '../../i18n/dictionaries';
+import type { MergeToolTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
 interface FileItem {
   file: File;
@@ -18,9 +18,10 @@ interface FileItem {
 interface Props {
   locale: Locale;
   t: MergeToolTranslations;
+  editorial: ToolEditorialContent;
 }
 
-export default function MergePDF({ locale, t }: Props) {
+export default function MergePDF({ locale, t, editorial }: Props) {
   const [files, setFiles] = useState<FileItem[]>([]);
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -210,61 +211,42 @@ export default function MergePDF({ locale, t }: Props) {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'How do I merge multiple PDFs into one?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Simply drag and drop your PDF files onto SlimPDF, arrange them in the order you want, and click Merge. The combined PDF is created instantly in your browser and ready to download.',
-                },
+            mainEntity: editorial.faq.map((item) => ({
+              '@type': 'Question',
+              name: item.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.answer,
               },
-              {
-                '@type': 'Question',
-                name: 'Is there a limit on how many PDFs I can merge?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'There is no fixed limit. You can add as many PDF files as you need. Since all processing happens in your browser, the only constraint is your device\'s available memory.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Are my files uploaded to a server?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'No. SlimPDF merges PDFs entirely in your browser using client-side JavaScript. Your files never leave your device, ensuring complete privacy and security.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Can I reorder pages before merging?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Yes. After adding your PDF files, you can reorder them using the up and down arrows. The final merged PDF will follow the order you set. The tool is completely free with no sign-up required.',
-                },
-              },
-            ],
+            })),
           }),
         }}
       />
 
-      <div className="mt-10 max-w-3xl mx-auto prose prose-gray dark:prose-invert max-w-none">
-        <h2>Merge PDF Files Online for Free</h2>
-        <p>
-          Need to combine multiple PDF documents into a single file? SlimPDF&apos;s free PDF merger lets you join any
-          number of PDFs in seconds. Simply drag and drop your files, arrange them in the desired order using the
-          reorder controls, and click merge. The combined document is generated instantly and ready to download.
-        </p>
-        <p>
-          Your privacy is guaranteed because all merging happens locally in your browser. No files are ever uploaded
-          to external servers. This client-side approach also means the tool works offline once loaded, and there are
-          no file size limits imposed by server constraints.
-        </p>
-        <p>
-          SlimPDF is ideal for combining reports, contracts, invoices, or any collection of PDFs into one organized
-          document. No account creation, no watermarks, no hidden fees — just a fast, free, and private way to merge
-          your PDF files.
-        </p>
+      <div className="mt-16 max-w-3xl mx-auto">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mb-8">
+          {editorial.heading}
+        </h2>
+        <div className="space-y-8">
+          {editorial.sections.map((section, i) => (
+            <div key={i}>
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">{section.heading}</h3>
+              <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{section.text}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-12">
+          <h2 className="text-2xl font-extrabold text-gray-900 dark:text-white mb-6">FAQ</h2>
+          <div className="space-y-6">
+            {editorial.faq.map((item, i) => (
+              <div key={i} className="border-b border-gray-200 dark:border-gray-700 pb-6 last:border-0">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{item.question}</h3>
+                <p className="text-gray-600 dark:text-gray-400">{item.answer}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -164,12 +164,17 @@ export default function RootLayout({
                 <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
                   Ferramentas online gratuitas para o dia a dia.
                 </p>
-                <div className="mt-4 flex justify-center gap-6 text-sm text-gray-500 dark:text-gray-400">
+                <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-500 dark:text-gray-400">
                   {navLinks.map((link) => (
                     <a key={link.href} href={link.href} className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
                       {link.label}
                     </a>
                   ))}
+                </div>
+                <div className="mt-4 flex justify-center gap-6 text-sm text-gray-500 dark:text-gray-400">
+                  <a href="/sobre" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Sobre</a>
+                  <a href="/privacidade" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Privacidade</a>
+                  <a href="/termos" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Termos de Uso</a>
                 </div>
                 <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-800">
                   <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">

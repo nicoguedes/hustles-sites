@@ -134,6 +134,11 @@ export default function RootLayout({
                   </a>
                 ))}
               </div>
+              <div className="mt-3 flex flex-wrap justify-center gap-4 text-sm text-gray-600">
+                <a href="/sobre" className="hover:text-green-400 transition-colors">Sobre</a>
+                <a href="/privacidade" className="hover:text-green-400 transition-colors">Privacidade</a>
+                <a href="/termos" className="hover:text-green-400 transition-colors">Termos de Uso</a>
+              </div>
               <div className="mt-6 border-t border-gray-800 pt-6">
                 <p className="text-xs font-medium text-gray-500 mb-3">Nossos Sites</p>
                 <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">

@@ -24,6 +24,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
+  // Policy/info pages
+  const staticPages = ['about', 'privacy', 'terms'];
+  for (const locale of locales) {
+    for (const page of staticPages) {
+      entries.push({
+        url: `${BASE_URL}/${locale}/${page}`,
+        lastModified: new Date(),
+        changeFrequency: 'yearly',
+        priority: 0.3,
+      });
+    }
+  }
+
   // All tool pages
   for (const tool of tools) {
     for (const locale of tool.locales) {

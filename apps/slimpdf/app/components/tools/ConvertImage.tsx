@@ -5,7 +5,7 @@ import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import { formatFileSize, generateId } from '../../utils/format';
 import type { Locale } from '../../i18n/config';
-import type { ConvertImageTranslations } from '../../i18n/dictionaries';
+import type { ConvertImageTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
 type TargetFormat = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/bmp';
 
@@ -33,9 +33,10 @@ interface ImageItem {
 interface Props {
   locale: Locale;
   t: ConvertImageTranslations;
+  editorial: ToolEditorialContent;
 }
 
-export default function ConvertImage({ locale, t }: Props) {
+export default function ConvertImage({ locale, t, editorial }: Props) {
   const [images, setImages] = useState<ImageItem[]>([]);
   const [targetFormat, setTargetFormat] = useState<TargetFormat>('image/jpeg');
   const [quality, setQuality] = useState(90);
@@ -313,61 +314,42 @@ export default function ConvertImage({ locale, t }: Props) {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'What image formats can I convert between?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'SlimPDF supports conversion between JPEG, PNG, WebP, and BMP formats. Simply select your target format and the tool handles the rest. All processing happens in your browser.',
-                },
+            mainEntity: editorial.faq.map((item) => ({
+              '@type': 'Question',
+              name: item.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.answer,
               },
-              {
-                '@type': 'Question',
-                name: 'Will converting my image reduce quality?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'For lossy formats like JPEG and WebP, you can control the quality with a slider. PNG and BMP are lossless, so no quality is lost during conversion. Choose the format and quality level that best suits your needs.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Are my images uploaded to a server?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'No. All image conversion is performed entirely in your browser using the Canvas API. Your files never leave your device, ensuring complete privacy and security. The tool works offline once loaded.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Can I convert multiple images at once?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Yes. Add as many images as you like and convert them all to your chosen format in one batch. Download individually or all at once. SlimPDF is completely free with no sign-up required.',
-                },
-              },
-            ],
+            })),
           }),
         }}
       />
 
-      <div className="mt-10 max-w-3xl mx-auto prose prose-gray dark:prose-invert max-w-none">
-        <h2>Convert Images Online for Free</h2>
-        <p>
-          Need to change an image from one format to another? SlimPDF&apos;s free image converter supports JPEG, PNG,
-          WebP, and BMP. Whether you need to convert a PNG to JPEG for smaller file sizes, a JPEG to WebP for modern
-          web optimization, or any other combination, it takes just a few clicks.
-        </p>
-        <p>
-          For lossy formats like JPEG and WebP, a quality slider lets you fine-tune the balance between visual fidelity
-          and file size. Lossless formats like PNG and BMP preserve every pixel. Batch conversion lets you process
-          multiple images at once, saving you time.
-        </p>
-        <p>
-          Everything runs locally in your browser — your images are never sent to any external server. This guarantees
-          your photos and graphics remain private. No account creation, no watermarks, no file limits, and it even
-          works offline after the initial page load.
-        </p>
+      <div className="mt-16 max-w-3xl mx-auto">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mb-8">
+          {editorial.heading}
+        </h2>
+        <div className="space-y-8">
+          {editorial.sections.map((section, i) => (
+            <div key={i}>
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">{section.heading}</h3>
+              <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{section.text}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-12">
+          <h2 className="text-2xl font-extrabold text-gray-900 dark:text-white mb-6">FAQ</h2>
+          <div className="space-y-6">
+            {editorial.faq.map((item, i) => (
+              <div key={i} className="border-b border-gray-200 dark:border-gray-700 pb-6 last:border-0">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{item.question}</h3>
+                <p className="text-gray-600 dark:text-gray-400">{item.answer}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

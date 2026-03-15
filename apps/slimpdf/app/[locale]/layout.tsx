@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { locales, localeConfig, tools, type Locale } from '../i18n/config';
+import { locales, localeConfig, tools, pages, type Locale } from '../i18n/config';
 import { getDictionary } from '../i18n/dictionaries';
 import LocaleHeader from './LocaleHeader';
 
@@ -79,8 +79,8 @@ export default function LocaleLayout({ children, params }: Props) {
       {/* Footer */}
       <footer className="border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
+            <div className="lg:col-span-2">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-red-500 flex items-center justify-center">
                   <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
@@ -123,28 +123,15 @@ export default function LocaleLayout({ children, params }: Props) {
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">Our Sites</h3>
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">SlimPDF</h3>
               <ul className="space-y-2">
-                <li>
-                  <a href="https://calcfree.org" target="_blank" rel="noopener" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                    CalcFree — Free Online Calculators
-                  </a>
-                </li>
-                <li>
-                  <a href="https://geradorfacil.com" target="_blank" rel="noopener" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                    GeradorFacil — Free Online Generators
-                  </a>
-                </li>
-                <li>
-                  <a href="https://calculepro.com.br" target="_blank" rel="noopener" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                    CalculePro — Brazilian Work Calculators
-                  </a>
-                </li>
-                <li>
-                  <a href="https://custokm.com.br" target="_blank" rel="noopener" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                    CustoKm — Ride-Share Driver Calculator
-                  </a>
-                </li>
+                {pages.map((page) => (
+                  <li key={page.id}>
+                    <Link href={`/${locale}/${page.slugs[locale]}`} className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                      {dict.site[page.id as keyof Pick<typeof dict.site, 'about' | 'privacy' | 'terms'>]}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>

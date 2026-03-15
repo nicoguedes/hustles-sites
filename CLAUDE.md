@@ -96,8 +96,8 @@ app/
 - `sitemap.ts` must include ALL URLs across ALL languages
 - `robots.ts` pointing to sitemap
 - Semantic HTML: proper h1/h2/h3 hierarchy
-- SEO content sections at bottom of each tool page explaining what the tool does
 - Each page's meta description must be unique and keyword-rich
+- **Substantial SEO content sections** at bottom of each tool page (see "AdSense Content Requirements" below)
 
 ### AdSense
 - Publisher ID: `ca-pub-5145090180776915`
@@ -122,6 +122,38 @@ app/
        ...
      ```
   3. After deploying, add the site's domain in the [AdSense dashboard](https://www.google.com/adsense/) under Sites → Add site
+
+### AdSense Content Requirements (Critical for Approval)
+AdSense will reject sites with "Google-served ads on screens without publisher content." Every site MUST have:
+
+#### Required Policy Pages
+Every site must have these pages (localized for the primary language):
+- **About page** (`/sobre` or `/[locale]/about`): Describe the site, its mission, tools offered, technology, privacy commitment, and contact info
+- **Privacy Policy** (`/privacidade` or `/[locale]/privacy`): Cover client-side processing, Google AdSense cookies, no personal data collection, HTTPS security, third-party services, user rights
+- **Terms of Use** (`/termos` or `/[locale]/terms`): Cover permitted/prohibited use, disclaimers, intellectual property, advertising model, applicable law
+
+These pages must be linked from the footer on every page. Contact email: `contato@<domain>`.
+
+#### Minimum Content Per Tool Page
+Each tool/calculator page must have **substantial editorial content** below the tool widget — not just the tool itself. This is the #1 reason for AdSense rejection. Requirements:
+- **400-800+ words** of genuinely useful, educational content per page
+- Multiple H2/H3 headings with keyword-rich titles
+- Detailed explanation of what the tool does and how it works (the algorithm, methodology, etc.)
+- Real-world use cases and practical examples
+- Tips, best practices, and important considerations
+- FAQ section with 3-5 questions and detailed answers
+- Use `prose prose-gray dark:prose-invert max-w-none` styling
+- Content must be unique per page — no copy-paste across tools
+
+#### Homepage Content
+The homepage must have more than just a tool grid. Include:
+- Expanded "How it Works" section with 3 steps
+- Editorial section explaining what the site offers, who it's for, and why it's free
+- FAQ section with 4-5 common questions
+- Internal links to key tool pages
+
+#### Why This Matters
+Google's policy explicitly rejects "screens without content or with low value content" and "screens that are under construction." A page with only a widget/tool and 2-3 sentences is considered "low value content." The editorial sections demonstrate expertise, provide value to users, and give AdSense sufficient content to serve contextually relevant ads.
 
 ### File Processing Sites (like SlimPDF)
 - ALL processing must be client-side (browser APIs)

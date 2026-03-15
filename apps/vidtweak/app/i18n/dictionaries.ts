@@ -16,6 +16,27 @@ export interface ToolTranslations {
   errorFailed: string;
   complete: string;
   startOver: string;
+  editorial?: {
+    howItWorks: string;
+    howItWorksContent: string;
+    whyItMatters: string;
+    whyItMattersContent: string;
+    privacyTitle: string;
+    privacyContent: string;
+    useCases: string;
+    useCasesContent: string;
+    tips: string;
+    tipsContent: string;
+    faqTitle: string;
+    faqs: { q: string; a: string }[];
+  };
+}
+
+export interface PageTranslations {
+  title: string;
+  metaTitle: string;
+  metaDescription: string;
+  content: string;
 }
 
 export interface SiteTranslations {
@@ -32,8 +53,21 @@ export interface SiteTranslations {
     editTools: string;
     convertTools: string;
     audioTools: string;
+    footerAbout: string;
+    footerPrivacy: string;
+    footerTerms: string;
+    footerLegal: string;
+    homeWhatTitle: string;
+    homeWhatContent: string;
+    homePrivacyTitle: string;
+    homePrivacyContent: string;
+    homeFormatsTitle: string;
+    homeFormatsContent: string;
+    homeWhyTitle: string;
+    homeWhyContent: string;
   };
   tools: Record<string, ToolTranslations>;
+  pages: Record<string, PageTranslations>;
 }
 
 const dictionaries: Record<Locale, SiteTranslations> = {
@@ -57,6 +91,18 @@ const dictionaries: Record<Locale, SiteTranslations> = {
       editTools: 'Editing Tools',
       convertTools: 'Convert & Extract',
       audioTools: 'Audio Tools',
+      footerAbout: 'About',
+      footerPrivacy: 'Privacy Policy',
+      footerTerms: 'Terms of Use',
+      footerLegal: 'Legal',
+      homeWhatTitle: 'What is VidTweak?',
+      homeWhatContent: 'VidTweak is a comprehensive suite of free online video editing tools that run entirely in your web browser. Whether you need to compress a large video for email, convert between formats for compatibility, trim clips for social media, or extract audio from a recording, VidTweak has you covered. Our tools support all major video formats including MP4, WebM, MOV, and AVI, making it easy to work with any video file you have.',
+      homePrivacyTitle: 'Your Privacy Comes First',
+      homePrivacyContent: 'Unlike most online video tools that require you to upload files to remote servers, VidTweak processes everything locally in your browser using WebAssembly technology. Your video and audio files never leave your device — they are never uploaded, stored, or accessed by anyone. This means your personal videos, confidential recordings, and private content stay completely private. No accounts, no cloud storage, no data collection.',
+      homeFormatsTitle: 'Supported Formats & Features',
+      homeFormatsContent: 'VidTweak supports a wide range of video formats: MP4 (H.264), WebM (VP8/VP9), MOV (QuickTime), and AVI. You can compress videos to reduce file size, convert between formats, trim and cut clips, merge multiple videos, resize for different platforms like Instagram, TikTok, and YouTube, crop unwanted areas, adjust playback speed, rotate and flip, apply visual filters, extract audio tracks, remove audio, add background music, and convert videos to GIF or MP3.',
+      homeWhyTitle: 'Why Choose VidTweak?',
+      homeWhyContent: 'VidTweak is 100% free with no hidden costs, watermarks, or file size limits. There is no software to install — everything works in your browser on any device. Processing is fast thanks to FFmpeg WebAssembly, and your files remain completely private since nothing is uploaded to any server. Whether you are a content creator, marketer, educator, or just someone who needs quick video edits, VidTweak makes professional video editing accessible to everyone.',
     },
     tools: {
       compress: {
@@ -83,6 +129,26 @@ const dictionaries: Record<Locale, SiteTranslations> = {
         errorFailed: 'Failed to compress video. Please try again.',
         complete: 'Compression Complete!',
         startOver: 'Start Over',
+        editorial: {
+          howItWorks: 'How Video Compression Works',
+          howItWorksContent: 'Video compression reduces file size by encoding video data more efficiently. VidTweak uses the H.264 codec with adjustable Constant Rate Factor (CRF) to balance quality and file size. A higher CRF value produces smaller files with slightly lower quality, while a lower CRF preserves more detail. The process analyzes each frame and removes redundant visual information that the human eye is unlikely to notice, resulting in significantly smaller files that still look great.',
+          whyItMatters: 'Why Video Compression Matters',
+          whyItMattersContent: 'Large video files can be difficult to share via email, messaging apps, or social media platforms that impose upload size limits. Compressed videos load faster on websites, use less storage space on your device, and consume less bandwidth when streaming. Whether you are preparing a presentation, sharing family memories, or uploading content to social media, compression makes your videos more accessible and easier to distribute without sacrificing visual quality.',
+          privacyTitle: 'Complete Privacy — No Uploads',
+          privacyContent: 'Most online video compressors require you to upload your files to their servers, where they may be stored, analyzed, or even shared. VidTweak is different — all compression happens directly in your browser using FFmpeg WebAssembly technology. Your video files never leave your device, which means your personal, confidential, or sensitive content remains completely private. There are no accounts to create, no data collected, and no files stored on any server.',
+          useCases: 'Common Use Cases',
+          useCasesContent: 'Compress videos before attaching them to emails (most providers limit attachments to 25 MB). Reduce file sizes for faster uploads to YouTube, Instagram, TikTok, or Facebook. Save storage space on your phone or computer. Prepare lighter video files for website embedding to improve page load times. Compress screen recordings and tutorials for easier sharing with colleagues.',
+          tips: 'Tips for Best Results',
+          tipsContent: 'For social media sharing, the "Balanced" quality setting offers the best trade-off between size and quality. If you need the smallest possible file (for email attachments, for example), choose "Small File" — the quality loss is minimal for most content. For professional or archival purposes, use "High Quality" to preserve as much detail as possible. Videos with lots of motion (sports, action) benefit from higher quality settings, while talking-head videos compress very efficiently even at lower settings.',
+          faqTitle: 'Frequently Asked Questions',
+          faqs: [
+            { q: 'How much can I reduce my video file size?', a: 'Depending on the original encoding and the quality setting you choose, you can typically reduce video file sizes by 30% to 80%. Videos that were originally encoded with high bitrates see the most dramatic reductions.' },
+            { q: 'Will compression reduce my video quality?', a: 'Modern video compression is very efficient. At the "Balanced" setting, most people cannot notice any quality difference. The "Small File" setting may show slight quality loss in fast-moving scenes, but is perfectly acceptable for casual sharing.' },
+            { q: 'What video formats are supported?', a: 'VidTweak accepts MP4, WebM, MOV, and AVI input files. The compressed output is always MP4 (H.264), which is universally compatible with all devices, browsers, and platforms.' },
+            { q: 'Is there a file size limit?', a: 'Since processing happens in your browser, the limit depends on your device\'s available memory. Most modern devices can handle videos up to several hundred megabytes without issues.' },
+            { q: 'Is my video uploaded to any server?', a: 'No. VidTweak processes your video entirely in your browser using WebAssembly. Your file never leaves your device — it is never uploaded, stored, or accessible to anyone else.' },
+          ],
+        },
       },
       convert: {
         title: 'Convert Video',
@@ -109,6 +175,25 @@ const dictionaries: Record<Locale, SiteTranslations> = {
         errorFailed: 'Failed to convert video. Please try again.',
         complete: 'Conversion Complete!',
         startOver: 'Start Over',
+        editorial: {
+          howItWorks: 'How Video Conversion Works',
+          howItWorksContent: 'Video conversion re-encodes your video from one format to another. Each video format (also called a container) uses different codecs to store video and audio data. MP4 uses H.264 video and AAC audio, WebM uses VP8/VP9 video and Opus/Vorbis audio, and MOV is Apple\'s QuickTime format. VidTweak uses FFmpeg WebAssembly to decode your source video and re-encode it in the target format, preserving quality while ensuring broad compatibility.',
+          whyItMatters: 'Why Video Format Conversion Matters',
+          whyItMattersContent: 'Different platforms, devices, and software require specific video formats. iOS devices prefer MOV, while Android and web browsers work best with MP4 or WebM. Some video editors only accept certain formats. Email clients and messaging apps may reject unsupported file types. Converting your videos ensures they play correctly everywhere — on any phone, tablet, computer, smart TV, or web platform.',
+          privacyTitle: 'Private, Browser-Based Conversion',
+          privacyContent: 'Traditional video converters either require software installation or force you to upload your files to a server. VidTweak processes everything in your browser using WebAssembly, so your videos never leave your device. This is especially important for personal or confidential content — there is zero risk of your files being intercepted, stored, or accessed by third parties.',
+          useCases: 'Common Use Cases',
+          useCasesContent: 'Convert MOV files from your iPhone to MP4 for universal compatibility. Convert MP4 to WebM for embedding on websites (WebM offers better compression for web delivery). Convert AVI legacy files to modern formats. Prepare videos in the exact format required by a video editor, presentation software, or online platform. Convert recordings from screen capture tools into a format suitable for sharing.',
+          tips: 'Tips for Best Results',
+          tipsContent: 'MP4 (H.264) is the most universally compatible format — choose it when in doubt. WebM offers excellent quality-to-size ratio and is ideal for web embedding. MOV is preferred for Apple ecosystem workflows (Final Cut Pro, iMovie). If your converted video appears to have quality issues, the source video may have been heavily compressed already — conversion cannot add quality that was not in the original.',
+          faqTitle: 'Frequently Asked Questions',
+          faqs: [
+            { q: 'Does converting a video reduce its quality?', a: 'There is always a small quality loss when re-encoding video (this is called generation loss). However, with modern codecs like H.264, the quality difference is typically imperceptible. For the best results, avoid converting a video multiple times.' },
+            { q: 'Which format should I choose?', a: 'MP4 is the safest choice for general use — it works on virtually every device and platform. WebM is excellent for web embedding. MOV is best if you are working in the Apple ecosystem.' },
+            { q: 'Can I convert audio-only files?', a: 'This tool is designed for video files. For audio extraction, use our "Extract Audio" or "Video to MP3" tools instead.' },
+            { q: 'How long does conversion take?', a: 'Conversion time depends on the video length, resolution, and your device\'s processing power. Short clips convert in seconds, while longer videos may take a few minutes. Processing happens on your device, so faster hardware means faster conversion.' },
+          ],
+        },
       },
       merge: {
         title: 'Merge Videos',
@@ -135,6 +220,24 @@ const dictionaries: Record<Locale, SiteTranslations> = {
         errorFailed: 'Failed to merge videos. Please try again.',
         complete: 'Merge Complete!',
         startOver: 'Start Over',
+        editorial: {
+          howItWorks: 'How Video Merging Works',
+          howItWorksContent: 'Video merging (also called concatenation or joining) combines multiple video clips into a single continuous file. VidTweak uses FFmpeg to decode each video, align their streams, and re-encode them into one seamless output file. The tool handles differences in resolution and codec by re-encoding all clips to a common format, ensuring smooth transitions between segments.',
+          whyItMatters: 'Why Merging Videos is Useful',
+          whyItMattersContent: 'Many situations call for combining video clips: assembling footage from multiple takes into a single video, creating compilations of highlights, combining chapters of a presentation, or stitching together clips from different camera angles. Merging videos saves time for viewers who would otherwise need to open multiple files and eliminates the need for complex video editing software.',
+          privacyTitle: 'Secure, Local Processing',
+          privacyContent: 'All video merging is performed locally in your browser. Your video clips are never uploaded to any server, making VidTweak the safest option for combining confidential, personal, or sensitive video content. No registration required, no data stored.',
+          useCases: 'Common Use Cases',
+          useCasesContent: 'Combine multiple clips from a vacation or event into one video. Join parts of a presentation or tutorial recorded in separate sessions. Create highlight reels from sports footage. Merge story segments for social media. Assemble a portfolio reel from individual project clips.',
+          tips: 'Tips for Best Results',
+          tipsContent: 'For the smoothest results, use clips with the same resolution and frame rate. If your clips have different dimensions, VidTweak will re-encode them to match, but starting with consistent settings produces the best output. Order your clips before merging — they will be joined in the sequence you add them. Keep total combined duration reasonable for browser-based processing.',
+          faqTitle: 'Frequently Asked Questions',
+          faqs: [
+            { q: 'Can I merge videos with different resolutions?', a: 'Yes, VidTweak will re-encode the clips to produce a unified output. The output resolution matches the first clip by default. For best quality, use clips with the same resolution.' },
+            { q: 'Is there a limit on how many videos I can merge?', a: 'There is no hard limit on the number of clips, but since processing happens in your browser, very long combined videos may take more time and memory. For best performance, keep total duration under 30 minutes.' },
+            { q: 'Will there be visible transitions between clips?', a: 'Clips are joined with a hard cut — there are no crossfade or transition effects. The result is a seamless continuous video file.' },
+          ],
+        },
       },
       trim: {
         title: 'Trim Video',
@@ -160,6 +263,25 @@ const dictionaries: Record<Locale, SiteTranslations> = {
         errorFailed: 'Failed to trim video. Please try again.',
         complete: 'Trim Complete!',
         startOver: 'Start Over',
+        editorial: {
+          howItWorks: 'How Video Trimming Works',
+          howItWorksContent: 'Video trimming allows you to select a specific portion of a video by setting start and end timestamps. VidTweak uses FFmpeg to extract the selected segment, re-encoding only the portion you want to keep. This produces a clean cut at the exact timestamps you specify, resulting in a new video file containing only the content you need.',
+          whyItMatters: 'Why Trimming Videos is Important',
+          whyItMattersContent: 'Raw video recordings often contain unwanted sections — long introductions, pauses, mistakes, or irrelevant footage at the beginning or end. Trimming lets you remove these parts to create focused, professional-looking content. Shorter, trimmed videos also have smaller file sizes, making them easier to share, upload, and stream. Social media platforms often have duration limits, so trimming helps you fit within those constraints.',
+          privacyTitle: 'Private Trimming in Your Browser',
+          privacyContent: 'Your video is trimmed entirely within your browser. The file is never uploaded to any server, ensuring complete privacy. This is especially important when working with personal recordings, business presentations, or any content you do not want exposed to third-party services.',
+          useCases: 'Common Use Cases',
+          useCasesContent: 'Remove the first few seconds of "dead air" from a recording. Cut out the end of a meeting recording where people are saying goodbye. Extract a specific highlight from a longer video. Trim a clip to meet social media duration requirements (Instagram Reels, TikTok, YouTube Shorts). Remove mistakes from a tutorial or presentation recording.',
+          tips: 'Tips for Best Results',
+          tipsContent: 'Preview your video before trimming to identify the exact start and end points you want. For the cleanest cuts, try to trim at natural pauses in the audio or between scenes. If you need to remove a section from the middle of a video, trim the two halves separately and then use the Merge tool to combine them. Remember that the output is a new file — your original video remains untouched.',
+          faqTitle: 'Frequently Asked Questions',
+          faqs: [
+            { q: 'Can I trim the middle of a video?', a: 'The trim tool extracts a continuous segment between a start and end time. To remove a middle section, trim the first and last parts separately, then use the Merge tool to join them.' },
+            { q: 'Will trimming reduce video quality?', a: 'There may be a negligible quality change due to re-encoding, but it is imperceptible in practice. The output uses high-quality H.264 encoding to preserve the original visual quality.' },
+            { q: 'What is the maximum video length I can trim?', a: 'There is no strict time limit. Processing time depends on the video duration and your device\'s capabilities. Most videos up to 30-60 minutes trim without issues.' },
+            { q: 'Does trimming modify my original file?', a: 'No. Trimming creates a new file with only the selected segment. Your original video remains completely unchanged on your device.' },
+          ],
+        },
       },
       resize: {
         title: 'Resize Video',
@@ -419,6 +541,133 @@ const dictionaries: Record<Locale, SiteTranslations> = {
         errorFailed: 'Failed to convert to MP3. Please try again.',
         complete: 'Conversion Complete!',
         startOver: 'Start Over',
+        editorial: {
+          howItWorks: 'How Video to MP3 Conversion Works',
+          howItWorksContent: 'The Video to MP3 tool extracts the audio stream from your video file and saves it as an MP3 file. VidTweak uses FFmpeg to decode the video container, isolate the audio track, and re-encode it as a high-quality MP3 file. The video frames are discarded, leaving you with a compact audio file that can be played on any device or music player.',
+          whyItMatters: 'Why Convert Video to MP3?',
+          whyItMattersContent: 'Videos contain both visual and audio information, but sometimes you only need the audio. Music videos, podcasts published as video, lectures, interviews, and conference talks often contain valuable audio content that is much more convenient to consume in audio-only format. MP3 files are dramatically smaller than video files, making them easier to store, share, and listen to on the go.',
+          privacyTitle: 'Your Files Stay Private',
+          privacyContent: 'VidTweak converts your video to MP3 entirely within your browser. No files are uploaded to any server. This is crucial for converting private recordings, confidential meetings, or any personal content where privacy matters. The conversion happens instantly on your device.',
+          useCases: 'Common Use Cases',
+          useCasesContent: 'Extract music from music videos to listen offline. Save the audio from a lecture or webinar recording. Convert podcast video episodes to audio for your music player. Create audio versions of presentations for listening during commutes. Extract dialogue or voiceover from video projects for repurposing.',
+          tips: 'Tips for Best Results',
+          tipsContent: 'The quality of the MP3 output depends on the audio quality in the original video. Videos with high-quality audio produce excellent MP3 files. If the original video has low audio bitrate, the MP3 will reflect that limitation. For music, ensure the source video has decent audio quality (128 kbps or higher). The resulting MP3 is encoded at 128 kbps, which provides a good balance between quality and file size for most content.',
+          faqTitle: 'Frequently Asked Questions',
+          faqs: [
+            { q: 'What audio quality does the MP3 have?', a: 'The output MP3 is encoded at 128 kbps, which provides good quality suitable for music, speech, and general audio content. This is the same bitrate used by many streaming services.' },
+            { q: 'Can I convert long videos to MP3?', a: 'Yes, you can convert videos of any duration. Longer videos take more processing time since the conversion happens in your browser. For very long recordings, allow a few minutes for the process to complete.' },
+            { q: 'What video formats can I convert to MP3?', a: 'VidTweak accepts MP4, WebM, MOV, and AVI video files. Any video with an audio track can be converted to MP3.' },
+            { q: 'What if my video has no audio?', a: 'If the video file does not contain an audio track, the conversion will produce an empty or very short MP3 file. Ensure your video has audio before converting.' },
+          ],
+        },
+      },
+    },
+    pages: {
+      privacy: {
+        title: 'Privacy Policy',
+        metaTitle: 'Privacy Policy | VidTweak',
+        metaDescription: 'VidTweak privacy policy. Learn how we protect your data and privacy. All video processing happens in your browser — no files are ever uploaded.',
+        content: `<h2>Privacy Policy</h2>
+<p><strong>Last updated:</strong> March 15, 2026</p>
+<p>VidTweak ("we", "us", or "our") operates the website vidtweak.com. This Privacy Policy explains how we collect, use, and protect information when you use our service.</p>
+
+<h3>1. How VidTweak Works</h3>
+<p>VidTweak provides free online video editing tools that run entirely in your web browser. All video and audio processing is performed locally on your device using WebAssembly technology (FFmpeg WASM). <strong>Your files are never uploaded to any server.</strong> We do not have access to, store, or process any of your video or audio files.</p>
+
+<h3>2. Information We Collect</h3>
+<p><strong>Files:</strong> We do NOT collect, upload, store, or access any video, audio, or other files you process using VidTweak. All file processing occurs entirely within your browser.</p>
+<p><strong>Analytics:</strong> We may use privacy-respecting analytics to understand general usage patterns (such as which tools are most popular and which countries visitors come from). This data is aggregated and anonymized — we do not track individual users.</p>
+<p><strong>Cookies:</strong> We use minimal cookies for essential functionality (such as storing your dark mode preference). Third-party advertising services (Google AdSense) may place cookies to serve relevant ads.</p>
+
+<h3>3. Third-Party Services</h3>
+<p><strong>Google AdSense:</strong> We display ads through Google AdSense to support the free operation of VidTweak. Google may use cookies and similar technologies to serve ads based on your browsing activity. You can learn more about Google's advertising practices at <a href="https://policies.google.com/technologies/ads">https://policies.google.com/technologies/ads</a>.</p>
+<p><strong>Cloudflare:</strong> Our site is hosted on Cloudflare Pages, which may collect basic access logs (IP addresses, request timestamps) for security and performance purposes.</p>
+
+<h3>4. Data Security</h3>
+<p>Since we do not collect or store your files, there is no risk of your video or audio content being compromised through our service. Your files remain on your device at all times during processing.</p>
+
+<h3>5. Children's Privacy</h3>
+<p>VidTweak is not directed at children under the age of 13. We do not knowingly collect personal information from children.</p>
+
+<h3>6. Changes to This Policy</h3>
+<p>We may update this Privacy Policy from time to time. Changes will be posted on this page with an updated "Last updated" date.</p>
+
+<h3>7. Contact Us</h3>
+<p>If you have questions about this Privacy Policy, please contact us at <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a>.</p>`,
+      },
+      terms: {
+        title: 'Terms of Use',
+        metaTitle: 'Terms of Use | VidTweak',
+        metaDescription: 'VidTweak terms of use. Read the terms and conditions for using our free online video editing tools.',
+        content: `<h2>Terms of Use</h2>
+<p><strong>Last updated:</strong> March 15, 2026</p>
+<p>By using VidTweak ("the Service"), you agree to the following terms and conditions. Please read them carefully.</p>
+
+<h3>1. Description of Service</h3>
+<p>VidTweak provides free, browser-based video editing tools. All processing occurs locally on your device. We do not upload, store, or have access to any files you process.</p>
+
+<h3>2. Acceptable Use</h3>
+<p>You agree to use VidTweak only for lawful purposes. You are solely responsible for the content you process using our tools. You must not use VidTweak to process content that infringes on intellectual property rights, contains illegal material, or violates any applicable laws.</p>
+
+<h3>3. Intellectual Property</h3>
+<p>VidTweak and its original content, features, and functionality are owned by VidTweak and are protected by international copyright and other intellectual property laws. You retain full ownership and rights to any files you process using our tools.</p>
+
+<h3>4. Disclaimer of Warranties</h3>
+<p>VidTweak is provided "as is" and "as available" without warranties of any kind, either express or implied. We do not guarantee that the Service will be uninterrupted, error-free, or that results will meet your specific requirements. Processing capabilities depend on your device's hardware and browser capabilities.</p>
+
+<h3>5. Limitation of Liability</h3>
+<p>To the fullest extent permitted by law, VidTweak shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of the Service. Since all processing occurs on your device, we are not responsible for any data loss, file corruption, or device issues that may occur during processing.</p>
+
+<h3>6. Third-Party Content</h3>
+<p>VidTweak may display advertisements provided by third-party services (Google AdSense). We are not responsible for the content of these advertisements. Interaction with advertisers is solely between you and the advertiser.</p>
+
+<h3>7. Modifications</h3>
+<p>We reserve the right to modify or discontinue the Service at any time without notice. We may also update these Terms of Use from time to time. Continued use of the Service after changes constitutes acceptance of the new terms.</p>
+
+<h3>8. Governing Law</h3>
+<p>These terms shall be governed by and construed in accordance with the laws of Brazil, without regard to conflict of law principles.</p>
+
+<h3>9. Contact</h3>
+<p>For questions about these Terms, contact us at <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a>.</p>`,
+      },
+      about: {
+        title: 'About VidTweak',
+        metaTitle: 'About VidTweak — Free Private Video Tools',
+        metaDescription: 'Learn about VidTweak, a suite of free online video editing tools that process everything in your browser. No uploads, no accounts, 100% private.',
+        content: `<h2>About VidTweak</h2>
+<p>VidTweak is a free suite of online video editing tools built with one core principle: <strong>your files should never leave your device</strong>.</p>
+
+<h3>Our Mission</h3>
+<p>We believe video editing should be accessible to everyone — without expensive software, without creating accounts, and most importantly, without sacrificing your privacy. VidTweak was created to provide professional-grade video tools that anyone can use directly in their web browser.</p>
+
+<h3>How It Works</h3>
+<p>VidTweak uses cutting-edge WebAssembly (WASM) technology to run FFmpeg — the industry-standard video processing library — directly in your browser. This means all video compression, conversion, trimming, merging, and editing happens on your device. Your files are never uploaded to any server, ensuring complete privacy and security.</p>
+
+<h3>What We Offer</h3>
+<p>Our suite includes 14 free video tools:</p>
+<ul>
+<li><strong>Compress Video</strong> — Reduce file size while maintaining quality</li>
+<li><strong>Convert Video</strong> — Switch between MP4, WebM, MOV, and AVI formats</li>
+<li><strong>Trim Video</strong> — Cut clips to the exact length you need</li>
+<li><strong>Merge Videos</strong> — Combine multiple clips into one file</li>
+<li><strong>Resize Video</strong> — Change resolution for any platform</li>
+<li><strong>Crop Video</strong> — Remove unwanted areas from your video</li>
+<li><strong>Change Speed</strong> — Speed up or slow down playback</li>
+<li><strong>Rotate Video</strong> — Fix orientation or create effects</li>
+<li><strong>Video to GIF</strong> — Create animated GIFs from video clips</li>
+<li><strong>Extract Audio</strong> — Pull the audio track from any video</li>
+<li><strong>Remove Audio</strong> — Create silent video clips</li>
+<li><strong>Add Music</strong> — Overlay background audio on your videos</li>
+<li><strong>Video Filters</strong> — Apply brightness, contrast, and color adjustments</li>
+<li><strong>Video to MP3</strong> — Convert any video to MP3 audio</li>
+</ul>
+
+<h3>Privacy First</h3>
+<p>Unlike most online video tools, VidTweak does not require you to upload your files. There are no accounts to create, no data collected, and no files stored on any server. Your content stays on your device — always.</p>
+
+<h3>Contact</h3>
+<p>Have questions, feedback, or suggestions? We would love to hear from you.</p>
+<p>Email: <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a></p>`,
       },
     },
   },
@@ -443,6 +692,18 @@ const dictionaries: Record<Locale, SiteTranslations> = {
       editTools: 'Ferramentas de Edição',
       convertTools: 'Conversão e Extração',
       audioTools: 'Ferramentas de Áudio',
+      footerAbout: 'Sobre',
+      footerPrivacy: 'Política de Privacidade',
+      footerTerms: 'Termos de Uso',
+      footerLegal: 'Legal',
+      homeWhatTitle: 'O que é o VidTweak?',
+      homeWhatContent: 'O VidTweak é um conjunto completo de ferramentas gratuitas de edição de vídeo online que funcionam inteiramente no seu navegador. Seja para comprimir um vídeo grande para enviar por e-mail, converter entre formatos, cortar clipes para redes sociais ou extrair áudio de uma gravação, o VidTweak tem a solução. Nossas ferramentas suportam os principais formatos de vídeo, incluindo MP4, WebM, MOV e AVI.',
+      homePrivacyTitle: 'Sua Privacidade em Primeiro Lugar',
+      homePrivacyContent: 'Diferente da maioria das ferramentas de vídeo online que exigem o upload dos seus arquivos para servidores remotos, o VidTweak processa tudo localmente no seu navegador usando tecnologia WebAssembly. Seus arquivos de vídeo e áudio nunca saem do seu dispositivo — jamais são enviados, armazenados ou acessados por qualquer pessoa. Sem contas, sem armazenamento em nuvem, sem coleta de dados.',
+      homeFormatsTitle: 'Formatos e Recursos Suportados',
+      homeFormatsContent: 'O VidTweak suporta uma ampla gama de formatos de vídeo: MP4 (H.264), WebM (VP8/VP9), MOV (QuickTime) e AVI. Você pode comprimir vídeos, converter entre formatos, cortar e aparar clipes, juntar vários vídeos, redimensionar para diferentes plataformas como Instagram, TikTok e YouTube, recortar áreas indesejadas, ajustar velocidade de reprodução, girar e espelhar, aplicar filtros visuais, extrair faixas de áudio, remover áudio, adicionar música de fundo e converter vídeos para GIF ou MP3.',
+      homeWhyTitle: 'Por que Escolher o VidTweak?',
+      homeWhyContent: 'O VidTweak é 100% gratuito, sem custos ocultos, marcas d\'água ou limites de tamanho de arquivo. Não há software para instalar — tudo funciona no seu navegador em qualquer dispositivo. O processamento é rápido graças ao FFmpeg WebAssembly, e seus arquivos permanecem completamente privados, pois nada é enviado para nenhum servidor.',
     },
     tools: {
       compress: {
@@ -825,6 +1086,98 @@ const dictionaries: Record<Locale, SiteTranslations> = {
         startOver: 'Começar de Novo',
       },
     },
+    pages: {
+      privacy: {
+        title: 'Política de Privacidade',
+        metaTitle: 'Política de Privacidade | VidTweak',
+        metaDescription: 'Política de privacidade do VidTweak. Saiba como protegemos seus dados. Todo o processamento de vídeo acontece no seu navegador — nenhum arquivo é enviado.',
+        content: `<h2>Política de Privacidade</h2>
+<p><strong>Última atualização:</strong> 15 de março de 2026</p>
+<p>O VidTweak ("nós") opera o site vidtweak.com. Esta Política de Privacidade explica como coletamos, usamos e protegemos informações quando você utiliza nosso serviço.</p>
+
+<h3>1. Como o VidTweak Funciona</h3>
+<p>O VidTweak oferece ferramentas gratuitas de edição de vídeo online que funcionam inteiramente no seu navegador. Todo o processamento de vídeo e áudio é realizado localmente no seu dispositivo usando tecnologia WebAssembly (FFmpeg WASM). <strong>Seus arquivos nunca são enviados para nenhum servidor.</strong></p>
+
+<h3>2. Informações que Coletamos</h3>
+<p><strong>Arquivos:</strong> NÃO coletamos, enviamos, armazenamos ou acessamos nenhum arquivo de vídeo, áudio ou outro que você processe usando o VidTweak.</p>
+<p><strong>Análises:</strong> Podemos usar análises que respeitam a privacidade para entender padrões gerais de uso. Esses dados são agregados e anônimos.</p>
+<p><strong>Cookies:</strong> Usamos cookies mínimos para funcionalidade essencial. Serviços de publicidade de terceiros (Google AdSense) podem utilizar cookies para exibir anúncios relevantes.</p>
+
+<h3>3. Serviços de Terceiros</h3>
+<p><strong>Google AdSense:</strong> Exibimos anúncios através do Google AdSense para manter o VidTweak gratuito. O Google pode usar cookies para exibir anúncios com base na sua atividade de navegação.</p>
+<p><strong>Cloudflare:</strong> Nosso site é hospedado no Cloudflare Pages, que pode coletar registros básicos de acesso para fins de segurança e desempenho.</p>
+
+<h3>4. Segurança dos Dados</h3>
+<p>Como não coletamos nem armazenamos seus arquivos, não há risco de seu conteúdo ser comprometido através do nosso serviço.</p>
+
+<h3>5. Privacidade de Crianças</h3>
+<p>O VidTweak não é direcionado a crianças menores de 13 anos. Não coletamos intencionalmente informações pessoais de crianças.</p>
+
+<h3>6. Alterações nesta Política</h3>
+<p>Podemos atualizar esta Política de Privacidade periodicamente. As alterações serão publicadas nesta página.</p>
+
+<h3>7. Contato</h3>
+<p>Em caso de dúvidas, entre em contato pelo e-mail <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a>.</p>`,
+      },
+      terms: {
+        title: 'Termos de Uso',
+        metaTitle: 'Termos de Uso | VidTweak',
+        metaDescription: 'Termos de uso do VidTweak. Leia os termos e condições para o uso das nossas ferramentas gratuitas de edição de vídeo.',
+        content: `<h2>Termos de Uso</h2>
+<p><strong>Última atualização:</strong> 15 de março de 2026</p>
+<p>Ao usar o VidTweak ("o Serviço"), você concorda com os seguintes termos e condições.</p>
+
+<h3>1. Descrição do Serviço</h3>
+<p>O VidTweak oferece ferramentas gratuitas de edição de vídeo baseadas no navegador. Todo o processamento ocorre localmente no seu dispositivo. Não enviamos, armazenamos ou temos acesso a nenhum arquivo que você processe.</p>
+
+<h3>2. Uso Aceitável</h3>
+<p>Você concorda em usar o VidTweak apenas para fins legais. Você é o único responsável pelo conteúdo que processa usando nossas ferramentas.</p>
+
+<h3>3. Propriedade Intelectual</h3>
+<p>O VidTweak e seu conteúdo original são de propriedade do VidTweak e protegidos por leis de direitos autorais. Você mantém a propriedade total dos arquivos que processa.</p>
+
+<h3>4. Isenção de Garantias</h3>
+<p>O VidTweak é fornecido "como está" sem garantias de qualquer tipo. Não garantimos que o Serviço será ininterrupto ou livre de erros.</p>
+
+<h3>5. Limitação de Responsabilidade</h3>
+<p>Na extensão máxima permitida por lei, o VidTweak não será responsável por danos indiretos, incidentais ou consequenciais decorrentes do uso do Serviço.</p>
+
+<h3>6. Conteúdo de Terceiros</h3>
+<p>O VidTweak pode exibir anúncios de serviços de terceiros (Google AdSense). Não somos responsáveis pelo conteúdo desses anúncios.</p>
+
+<h3>7. Modificações</h3>
+<p>Reservamo-nos o direito de modificar ou descontinuar o Serviço a qualquer momento. O uso continuado após alterações constitui aceitação dos novos termos.</p>
+
+<h3>8. Lei Aplicável</h3>
+<p>Estes termos são regidos pelas leis do Brasil.</p>
+
+<h3>9. Contato</h3>
+<p>Para dúvidas sobre estes Termos, entre em contato pelo e-mail <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a>.</p>`,
+      },
+      about: {
+        title: 'Sobre o VidTweak',
+        metaTitle: 'Sobre o VidTweak — Ferramentas de Vídeo Gratuitas e Privadas',
+        metaDescription: 'Conheça o VidTweak, um conjunto de ferramentas gratuitas de edição de vídeo que processam tudo no seu navegador. Sem uploads, sem contas, 100% privado.',
+        content: `<h2>Sobre o VidTweak</h2>
+<p>O VidTweak é um conjunto gratuito de ferramentas de edição de vídeo online construído com um princípio central: <strong>seus arquivos nunca devem sair do seu dispositivo</strong>.</p>
+
+<h3>Nossa Missão</h3>
+<p>Acreditamos que a edição de vídeo deve ser acessível a todos — sem software caro, sem criar contas e, acima de tudo, sem sacrificar sua privacidade. O VidTweak foi criado para oferecer ferramentas de vídeo de nível profissional que qualquer pessoa pode usar direto no navegador.</p>
+
+<h3>Como Funciona</h3>
+<p>O VidTweak usa tecnologia WebAssembly (WASM) de ponta para executar o FFmpeg — a biblioteca padrão da indústria para processamento de vídeo — diretamente no seu navegador. Isso significa que toda compressão, conversão, corte, junção e edição de vídeo acontece no seu dispositivo. Seus arquivos nunca são enviados para nenhum servidor.</p>
+
+<h3>O que Oferecemos</h3>
+<p>Nosso conjunto inclui 14 ferramentas de vídeo gratuitas: Comprimir Vídeo, Converter Vídeo, Cortar Vídeo, Unir Vídeos, Redimensionar Vídeo, Recortar Vídeo, Alterar Velocidade, Girar Vídeo, Vídeo para GIF, Extrair Áudio, Remover Áudio, Adicionar Música, Filtros de Vídeo e Vídeo para MP3.</p>
+
+<h3>Privacidade em Primeiro Lugar</h3>
+<p>Diferente da maioria das ferramentas de vídeo online, o VidTweak não exige que você envie seus arquivos. Não há contas para criar, dados coletados ou arquivos armazenados em servidores. Seu conteúdo permanece no seu dispositivo — sempre.</p>
+
+<h3>Contato</h3>
+<p>Tem perguntas, feedback ou sugestões? Adoraríamos ouvir de você.</p>
+<p>E-mail: <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a></p>`,
+      },
+    },
   },
 
   // ---------------------------------------------------------------------------
@@ -847,6 +1200,18 @@ const dictionaries: Record<Locale, SiteTranslations> = {
       editTools: 'Herramientas de Edicion',
       convertTools: 'Conversion y Extraccion',
       audioTools: 'Herramientas de Audio',
+      footerAbout: 'Acerca de',
+      footerPrivacy: 'Política de Privacidad',
+      footerTerms: 'Términos de Uso',
+      footerLegal: 'Legal',
+      homeWhatTitle: '¿Qué es VidTweak?',
+      homeWhatContent: 'VidTweak es un conjunto completo de herramientas gratuitas de edición de vídeo en línea que funcionan completamente en tu navegador. Ya sea que necesites comprimir un vídeo grande para enviar por correo electrónico, convertir entre formatos, recortar clips para redes sociales o extraer audio de una grabación, VidTweak tiene la solución. Nuestras herramientas soportan los principales formatos de vídeo, incluyendo MP4, WebM, MOV y AVI.',
+      homePrivacyTitle: 'Tu Privacidad es lo Primero',
+      homePrivacyContent: 'A diferencia de la mayoría de herramientas de vídeo en línea que requieren subir archivos a servidores remotos, VidTweak procesa todo localmente en tu navegador usando tecnología WebAssembly. Tus archivos de vídeo y audio nunca salen de tu dispositivo — nunca se suben, almacenan ni acceden por terceros. Sin cuentas, sin almacenamiento en la nube, sin recolección de datos.',
+      homeFormatsTitle: 'Formatos y Funciones Compatibles',
+      homeFormatsContent: 'VidTweak soporta una amplia gama de formatos de vídeo: MP4 (H.264), WebM (VP8/VP9), MOV (QuickTime) y AVI. Puedes comprimir vídeos, convertir entre formatos, cortar y recortar clips, unir varios vídeos, redimensionar para diferentes plataformas como Instagram, TikTok y YouTube, recortar áreas no deseadas, ajustar la velocidad de reproducción, girar y voltear, aplicar filtros visuales, extraer pistas de audio, eliminar audio, agregar música de fondo y convertir vídeos a GIF o MP3.',
+      homeWhyTitle: '¿Por qué Elegir VidTweak?',
+      homeWhyContent: 'VidTweak es 100% gratuito, sin costos ocultos, marcas de agua ni límites de tamaño de archivo. No hay software que instalar — todo funciona en tu navegador en cualquier dispositivo. El procesamiento es rápido gracias a FFmpeg WebAssembly, y tus archivos permanecen completamente privados ya que nada se sube a ningún servidor.',
     },
     tools: {
       compress: {
@@ -1229,6 +1594,95 @@ const dictionaries: Record<Locale, SiteTranslations> = {
         startOver: 'Empezar de Nuevo',
       },
     },
+    pages: {
+      privacy: {
+        title: 'Política de Privacidad',
+        metaTitle: 'Política de Privacidad | VidTweak',
+        metaDescription: 'Política de privacidad de VidTweak. Descubre cómo protegemos tus datos. Todo el procesamiento de vídeo ocurre en tu navegador — ningún archivo se sube.',
+        content: `<h2>Política de Privacidad</h2>
+<p><strong>Última actualización:</strong> 15 de marzo de 2026</p>
+<p>VidTweak ("nosotros") opera el sitio web vidtweak.com. Esta Política de Privacidad explica cómo recopilamos, usamos y protegemos la información cuando utilizas nuestro servicio.</p>
+
+<h3>1. Cómo Funciona VidTweak</h3>
+<p>VidTweak ofrece herramientas gratuitas de edición de vídeo en línea que funcionan completamente en tu navegador. Todo el procesamiento se realiza localmente en tu dispositivo usando tecnología WebAssembly. <strong>Tus archivos nunca se suben a ningún servidor.</strong></p>
+
+<h3>2. Información que Recopilamos</h3>
+<p><strong>Archivos:</strong> NO recopilamos, subimos, almacenamos ni accedemos a ningún archivo que proceses con VidTweak.</p>
+<p><strong>Análisis:</strong> Podemos usar análisis que respeten la privacidad para comprender patrones generales de uso.</p>
+<p><strong>Cookies:</strong> Usamos cookies mínimas para funcionalidad esencial. Servicios de publicidad de terceros (Google AdSense) pueden usar cookies para mostrar anuncios relevantes.</p>
+
+<h3>3. Servicios de Terceros</h3>
+<p><strong>Google AdSense:</strong> Mostramos anuncios a través de Google AdSense. Google puede usar cookies para mostrar anuncios basados en tu actividad de navegación.</p>
+<p><strong>Cloudflare:</strong> Nuestro sitio está alojado en Cloudflare Pages, que puede recopilar registros básicos de acceso para fines de seguridad.</p>
+
+<h3>4. Seguridad de Datos</h3>
+<p>Como no recopilamos ni almacenamos tus archivos, no existe riesgo de que tu contenido se vea comprometido a través de nuestro servicio.</p>
+
+<h3>5. Privacidad de Menores</h3>
+<p>VidTweak no está dirigido a menores de 13 años.</p>
+
+<h3>6. Cambios en esta Política</h3>
+<p>Podemos actualizar esta Política de Privacidad periódicamente.</p>
+
+<h3>7. Contacto</h3>
+<p>Para preguntas, contáctanos en <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a>.</p>`,
+      },
+      terms: {
+        title: 'Términos de Uso',
+        metaTitle: 'Términos de Uso | VidTweak',
+        metaDescription: 'Términos de uso de VidTweak. Lee los términos y condiciones para usar nuestras herramientas gratuitas de edición de vídeo.',
+        content: `<h2>Términos de Uso</h2>
+<p><strong>Última actualización:</strong> 15 de marzo de 2026</p>
+<p>Al usar VidTweak ("el Servicio"), aceptas los siguientes términos y condiciones.</p>
+
+<h3>1. Descripción del Servicio</h3>
+<p>VidTweak ofrece herramientas gratuitas de edición de vídeo basadas en el navegador. Todo el procesamiento ocurre localmente en tu dispositivo.</p>
+
+<h3>2. Uso Aceptable</h3>
+<p>Aceptas usar VidTweak solo para fines legales. Eres el único responsable del contenido que proceses usando nuestras herramientas.</p>
+
+<h3>3. Propiedad Intelectual</h3>
+<p>VidTweak y su contenido original son propiedad de VidTweak. Mantienes la propiedad total de los archivos que proceses.</p>
+
+<h3>4. Exención de Garantías</h3>
+<p>VidTweak se proporciona "tal cual" sin garantías de ningún tipo.</p>
+
+<h3>5. Limitación de Responsabilidad</h3>
+<p>VidTweak no será responsable por daños indirectos, incidentales o consecuentes derivados del uso del Servicio.</p>
+
+<h3>6. Contenido de Terceros</h3>
+<p>VidTweak puede mostrar anuncios de servicios de terceros (Google AdSense).</p>
+
+<h3>7. Modificaciones</h3>
+<p>Nos reservamos el derecho de modificar o discontinuar el Servicio en cualquier momento.</p>
+
+<h3>8. Ley Aplicable</h3>
+<p>Estos términos se rigen por las leyes de Brasil.</p>
+
+<h3>9. Contacto</h3>
+<p>Para preguntas, contáctanos en <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a>.</p>`,
+      },
+      about: {
+        title: 'Acerca de VidTweak',
+        metaTitle: 'Acerca de VidTweak — Herramientas de Vídeo Gratuitas y Privadas',
+        metaDescription: 'Conoce VidTweak, un conjunto de herramientas gratuitas de edición de vídeo que procesan todo en tu navegador. Sin subidas, sin cuentas, 100% privado.',
+        content: `<h2>Acerca de VidTweak</h2>
+<p>VidTweak es un conjunto gratuito de herramientas de edición de vídeo en línea construido con un principio central: <strong>tus archivos nunca deben salir de tu dispositivo</strong>.</p>
+
+<h3>Nuestra Misión</h3>
+<p>Creemos que la edición de vídeo debe ser accesible para todos — sin software costoso, sin crear cuentas y, lo más importante, sin sacrificar tu privacidad.</p>
+
+<h3>Cómo Funciona</h3>
+<p>VidTweak usa tecnología WebAssembly (WASM) para ejecutar FFmpeg directamente en tu navegador. Todo el procesamiento ocurre en tu dispositivo. Tus archivos nunca se suben a ningún servidor.</p>
+
+<h3>Privacidad Primero</h3>
+<p>No hay cuentas que crear, datos recopilados ni archivos almacenados en servidores. Tu contenido permanece en tu dispositivo — siempre.</p>
+
+<h3>Contacto</h3>
+<p>¿Tienes preguntas o sugerencias? Nos encantaría escucharte.</p>
+<p>Correo: <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a></p>`,
+      },
+    },
   },
 
   // ---------------------------------------------------------------------------
@@ -1251,6 +1705,18 @@ const dictionaries: Record<Locale, SiteTranslations> = {
       editTools: 'Bearbeitungswerkzeuge',
       convertTools: 'Konvertierung & Extraktion',
       audioTools: 'Audio-Werkzeuge',
+      footerAbout: 'Über uns',
+      footerPrivacy: 'Datenschutz',
+      footerTerms: 'Nutzungsbedingungen',
+      footerLegal: 'Rechtliches',
+      homeWhatTitle: 'Was ist VidTweak?',
+      homeWhatContent: 'VidTweak ist eine umfassende Suite kostenloser Online-Videobearbeitungstools, die vollständig in Ihrem Webbrowser laufen. Ob Sie ein großes Video für E-Mail komprimieren, zwischen Formaten konvertieren, Clips für soziale Medien schneiden oder Audio aus einer Aufnahme extrahieren möchten — VidTweak bietet die Lösung. Unsere Tools unterstützen alle gängigen Videoformate einschließlich MP4, WebM, MOV und AVI.',
+      homePrivacyTitle: 'Ihre Privatsphäre steht an erster Stelle',
+      homePrivacyContent: 'Im Gegensatz zu den meisten Online-Videotools, die das Hochladen Ihrer Dateien auf externe Server erfordern, verarbeitet VidTweak alles lokal in Ihrem Browser mithilfe von WebAssembly-Technologie. Ihre Video- und Audiodateien verlassen Ihr Gerät nie — sie werden weder hochgeladen, noch gespeichert oder von Dritten abgerufen. Keine Konten, kein Cloud-Speicher, keine Datenerfassung.',
+      homeFormatsTitle: 'Unterstützte Formate und Funktionen',
+      homeFormatsContent: 'VidTweak unterstützt eine breite Palette von Videoformaten: MP4 (H.264), WebM (VP8/VP9), MOV (QuickTime) und AVI. Sie können Videos komprimieren, zwischen Formaten konvertieren, Clips schneiden und trimmen, mehrere Videos zusammenfügen, für verschiedene Plattformen wie Instagram, TikTok und YouTube skalieren, unerwünschte Bereiche zuschneiden, die Wiedergabegeschwindigkeit anpassen, drehen und spiegeln, visuelle Filter anwenden, Audiospuren extrahieren, Audio entfernen, Hintergrundmusik hinzufügen und Videos in GIF oder MP3 konvertieren.',
+      homeWhyTitle: 'Warum VidTweak wählen?',
+      homeWhyContent: 'VidTweak ist zu 100% kostenlos — ohne versteckte Kosten, Wasserzeichen oder Dateigrößenbeschränkungen. Es muss keine Software installiert werden — alles funktioniert in Ihrem Browser auf jedem Gerät. Die Verarbeitung ist dank FFmpeg WebAssembly schnell, und Ihre Dateien bleiben vollständig privat, da nichts auf einen Server hochgeladen wird.',
     },
     tools: {
       compress: {
@@ -1646,6 +2112,95 @@ const dictionaries: Record<Locale, SiteTranslations> = {
         startOver: 'Neu beginnen',
       },
     },
+    pages: {
+      privacy: {
+        title: 'Datenschutzerklärung',
+        metaTitle: 'Datenschutzerklärung | VidTweak',
+        metaDescription: 'VidTweak Datenschutzerklärung. Erfahren Sie, wie wir Ihre Daten und Privatsphäre schützen. Alle Videoverarbeitung erfolgt in Ihrem Browser.',
+        content: `<h2>Datenschutzerklärung</h2>
+<p><strong>Letzte Aktualisierung:</strong> 15. März 2026</p>
+<p>VidTweak ("wir") betreibt die Website vidtweak.com. Diese Datenschutzerklärung erläutert, wie wir Informationen erfassen, verwenden und schützen.</p>
+
+<h3>1. Wie VidTweak funktioniert</h3>
+<p>VidTweak bietet kostenlose Online-Videobearbeitungstools, die vollständig in Ihrem Browser ausgeführt werden. Die gesamte Video- und Audioverarbeitung erfolgt lokal auf Ihrem Gerät mithilfe der WebAssembly-Technologie. <strong>Ihre Dateien werden niemals auf einen Server hochgeladen.</strong></p>
+
+<h3>2. Informationen, die wir erfassen</h3>
+<p><strong>Dateien:</strong> Wir erfassen, laden, speichern oder greifen NICHT auf Dateien zu, die Sie mit VidTweak verarbeiten.</p>
+<p><strong>Analysen:</strong> Wir verwenden möglicherweise datenschutzfreundliche Analysen, um allgemeine Nutzungsmuster zu verstehen.</p>
+<p><strong>Cookies:</strong> Wir verwenden minimale Cookies für wesentliche Funktionen. Werbedienste von Drittanbietern (Google AdSense) können Cookies verwenden.</p>
+
+<h3>3. Dienste Dritter</h3>
+<p><strong>Google AdSense:</strong> Wir zeigen Werbung über Google AdSense an. Google kann Cookies verwenden, um Anzeigen basierend auf Ihrer Browsing-Aktivität zu schalten.</p>
+<p><strong>Cloudflare:</strong> Unsere Website wird auf Cloudflare Pages gehostet.</p>
+
+<h3>4. Datensicherheit</h3>
+<p>Da wir Ihre Dateien nicht erfassen oder speichern, besteht kein Risiko, dass Ihre Inhalte über unseren Dienst kompromittiert werden.</p>
+
+<h3>5. Datenschutz für Kinder</h3>
+<p>VidTweak richtet sich nicht an Kinder unter 13 Jahren.</p>
+
+<h3>6. Änderungen dieser Erklärung</h3>
+<p>Wir können diese Datenschutzerklärung von Zeit zu Zeit aktualisieren.</p>
+
+<h3>7. Kontakt</h3>
+<p>Bei Fragen kontaktieren Sie uns unter <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a>.</p>`,
+      },
+      terms: {
+        title: 'Nutzungsbedingungen',
+        metaTitle: 'Nutzungsbedingungen | VidTweak',
+        metaDescription: 'VidTweak Nutzungsbedingungen. Lesen Sie die Bedingungen für die Nutzung unserer kostenlosen Online-Videobearbeitungstools.',
+        content: `<h2>Nutzungsbedingungen</h2>
+<p><strong>Letzte Aktualisierung:</strong> 15. März 2026</p>
+<p>Durch die Nutzung von VidTweak ("der Dienst") stimmen Sie den folgenden Bedingungen zu.</p>
+
+<h3>1. Beschreibung des Dienstes</h3>
+<p>VidTweak bietet kostenlose, browserbasierte Videobearbeitungstools. Die gesamte Verarbeitung erfolgt lokal auf Ihrem Gerät.</p>
+
+<h3>2. Akzeptable Nutzung</h3>
+<p>Sie stimmen zu, VidTweak nur für rechtmäßige Zwecke zu verwenden. Sie sind allein verantwortlich für die Inhalte, die Sie verarbeiten.</p>
+
+<h3>3. Geistiges Eigentum</h3>
+<p>VidTweak und seine Originalinhalte sind Eigentum von VidTweak. Sie behalten das volle Eigentum an Ihren verarbeiteten Dateien.</p>
+
+<h3>4. Gewährleistungsausschluss</h3>
+<p>VidTweak wird "wie besehen" ohne jegliche Gewährleistung bereitgestellt.</p>
+
+<h3>5. Haftungsbeschränkung</h3>
+<p>VidTweak haftet nicht für indirekte, zufällige oder Folgeschäden.</p>
+
+<h3>6. Inhalte Dritter</h3>
+<p>VidTweak kann Werbung von Drittanbietern (Google AdSense) anzeigen.</p>
+
+<h3>7. Änderungen</h3>
+<p>Wir behalten uns das Recht vor, den Dienst jederzeit zu ändern oder einzustellen.</p>
+
+<h3>8. Anwendbares Recht</h3>
+<p>Diese Bedingungen unterliegen dem brasilianischen Recht.</p>
+
+<h3>9. Kontakt</h3>
+<p>Bei Fragen kontaktieren Sie uns unter <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a>.</p>`,
+      },
+      about: {
+        title: 'Über VidTweak',
+        metaTitle: 'Über VidTweak — Kostenlose private Video-Tools',
+        metaDescription: 'Erfahren Sie mehr über VidTweak, eine Suite kostenloser Online-Videobearbeitungstools, die alles in Ihrem Browser verarbeiten. Keine Uploads, keine Konten, 100% privat.',
+        content: `<h2>Über VidTweak</h2>
+<p>VidTweak ist eine kostenlose Suite von Online-Videobearbeitungstools, die auf einem Kernprinzip basiert: <strong>Ihre Dateien sollten Ihr Gerät niemals verlassen</strong>.</p>
+
+<h3>Unsere Mission</h3>
+<p>Wir glauben, dass Videobearbeitung für jeden zugänglich sein sollte — ohne teure Software, ohne Kontoerstellung und vor allem ohne Kompromisse bei der Privatsphäre.</p>
+
+<h3>Wie es funktioniert</h3>
+<p>VidTweak nutzt modernste WebAssembly-Technologie (WASM), um FFmpeg direkt in Ihrem Browser auszuführen. Die gesamte Verarbeitung erfolgt auf Ihrem Gerät. Ihre Dateien werden niemals auf einen Server hochgeladen.</p>
+
+<h3>Datenschutz zuerst</h3>
+<p>Keine Konten, keine Datenerfassung, keine Dateien auf Servern gespeichert. Ihre Inhalte bleiben auf Ihrem Gerät — immer.</p>
+
+<h3>Kontakt</h3>
+<p>Haben Sie Fragen oder Vorschläge? Wir freuen uns von Ihnen zu hören.</p>
+<p>E-Mail: <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a></p>`,
+      },
+    },
   },
 
   // ---------------------------------------------------------------------------
@@ -1668,6 +2223,18 @@ const dictionaries: Record<Locale, SiteTranslations> = {
       editTools: 'Outils d\'Edition',
       convertTools: 'Conversion et Extraction',
       audioTools: 'Outils Audio',
+      footerAbout: 'À propos',
+      footerPrivacy: 'Politique de confidentialité',
+      footerTerms: 'Conditions d\'utilisation',
+      footerLegal: 'Mentions légales',
+      homeWhatTitle: 'Qu\'est-ce que VidTweak ?',
+      homeWhatContent: 'VidTweak est une suite complète d\'outils gratuits de montage vidéo en ligne qui fonctionnent entièrement dans votre navigateur. Que vous ayez besoin de compresser une vidéo volumineuse pour l\'envoyer par e-mail, de convertir entre formats, de couper des clips pour les réseaux sociaux ou d\'extraire l\'audio d\'un enregistrement, VidTweak a la solution. Nos outils prennent en charge tous les formats vidéo courants, notamment MP4, WebM, MOV et AVI.',
+      homePrivacyTitle: 'Votre vie privée en priorité',
+      homePrivacyContent: 'Contrairement à la plupart des outils vidéo en ligne qui exigent de téléverser vos fichiers sur des serveurs distants, VidTweak traite tout localement dans votre navigateur grâce à la technologie WebAssembly. Vos fichiers vidéo et audio ne quittent jamais votre appareil — ils ne sont jamais téléversés, stockés ni accessibles par quiconque. Pas de comptes, pas de stockage cloud, pas de collecte de données.',
+      homeFormatsTitle: 'Formats et fonctionnalités pris en charge',
+      homeFormatsContent: 'VidTweak prend en charge une large gamme de formats vidéo : MP4 (H.264), WebM (VP8/VP9), MOV (QuickTime) et AVI. Vous pouvez compresser des vidéos, convertir entre formats, couper et découper des clips, fusionner plusieurs vidéos, redimensionner pour différentes plateformes comme Instagram, TikTok et YouTube, recadrer les zones indésirables, ajuster la vitesse de lecture, pivoter et retourner, appliquer des filtres visuels, extraire des pistes audio, supprimer l\'audio, ajouter de la musique de fond et convertir des vidéos en GIF ou MP3.',
+      homeWhyTitle: 'Pourquoi choisir VidTweak ?',
+      homeWhyContent: 'VidTweak est 100% gratuit — sans coûts cachés, filigranes ni limites de taille de fichier. Aucun logiciel à installer — tout fonctionne dans votre navigateur sur n\'importe quel appareil. Le traitement est rapide grâce à FFmpeg WebAssembly, et vos fichiers restent entièrement privés puisque rien n\'est téléversé sur aucun serveur.',
     },
     tools: {
       compress: {
@@ -2061,6 +2628,95 @@ const dictionaries: Record<Locale, SiteTranslations> = {
           'Echec de la conversion en MP3. Veuillez reessayer.',
         complete: 'Conversion terminee !',
         startOver: 'Recommencer',
+      },
+    },
+    pages: {
+      privacy: {
+        title: 'Politique de confidentialité',
+        metaTitle: 'Politique de confidentialité | VidTweak',
+        metaDescription: 'Politique de confidentialité de VidTweak. Découvrez comment nous protégeons vos données. Tout le traitement vidéo se fait dans votre navigateur.',
+        content: `<h2>Politique de confidentialité</h2>
+<p><strong>Dernière mise à jour :</strong> 15 mars 2026</p>
+<p>VidTweak ("nous") exploite le site vidtweak.com. Cette politique explique comment nous collectons, utilisons et protégeons les informations.</p>
+
+<h3>1. Fonctionnement de VidTweak</h3>
+<p>VidTweak propose des outils gratuits de montage vidéo en ligne qui fonctionnent entièrement dans votre navigateur. Tout le traitement est effectué localement sur votre appareil grâce à la technologie WebAssembly. <strong>Vos fichiers ne sont jamais téléversés sur aucun serveur.</strong></p>
+
+<h3>2. Informations collectées</h3>
+<p><strong>Fichiers :</strong> Nous ne collectons, téléversons, stockons ni accédons à AUCUN fichier que vous traitez avec VidTweak.</p>
+<p><strong>Analyses :</strong> Nous pouvons utiliser des analyses respectueuses de la vie privée pour comprendre les tendances d'utilisation.</p>
+<p><strong>Cookies :</strong> Nous utilisons des cookies minimaux. Les services publicitaires tiers (Google AdSense) peuvent utiliser des cookies.</p>
+
+<h3>3. Services tiers</h3>
+<p><strong>Google AdSense :</strong> Nous affichons des publicités via Google AdSense. Google peut utiliser des cookies pour diffuser des annonces basées sur votre activité de navigation.</p>
+<p><strong>Cloudflare :</strong> Notre site est hébergé sur Cloudflare Pages.</p>
+
+<h3>4. Sécurité des données</h3>
+<p>Puisque nous ne collectons ni ne stockons vos fichiers, il n'y a aucun risque de compromission de votre contenu via notre service.</p>
+
+<h3>5. Vie privée des enfants</h3>
+<p>VidTweak ne s'adresse pas aux enfants de moins de 13 ans.</p>
+
+<h3>6. Modifications</h3>
+<p>Nous pouvons mettre à jour cette politique périodiquement.</p>
+
+<h3>7. Contact</h3>
+<p>Pour toute question, contactez-nous à <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a>.</p>`,
+      },
+      terms: {
+        title: 'Conditions d\'utilisation',
+        metaTitle: 'Conditions d\'utilisation | VidTweak',
+        metaDescription: 'Conditions d\'utilisation de VidTweak. Lisez les termes et conditions pour l\'utilisation de nos outils gratuits de montage vidéo.',
+        content: `<h2>Conditions d'utilisation</h2>
+<p><strong>Dernière mise à jour :</strong> 15 mars 2026</p>
+<p>En utilisant VidTweak ("le Service"), vous acceptez les conditions suivantes.</p>
+
+<h3>1. Description du Service</h3>
+<p>VidTweak propose des outils gratuits de montage vidéo basés sur le navigateur. Tout le traitement se fait localement sur votre appareil.</p>
+
+<h3>2. Utilisation acceptable</h3>
+<p>Vous acceptez d'utiliser VidTweak uniquement à des fins légales. Vous êtes seul responsable du contenu que vous traitez.</p>
+
+<h3>3. Propriété intellectuelle</h3>
+<p>VidTweak et son contenu original sont la propriété de VidTweak. Vous conservez la pleine propriété de vos fichiers traités.</p>
+
+<h3>4. Exclusion de garanties</h3>
+<p>VidTweak est fourni "tel quel" sans aucune garantie.</p>
+
+<h3>5. Limitation de responsabilité</h3>
+<p>VidTweak ne sera pas responsable des dommages indirects, accessoires ou consécutifs.</p>
+
+<h3>6. Contenu tiers</h3>
+<p>VidTweak peut afficher des publicités de services tiers (Google AdSense).</p>
+
+<h3>7. Modifications</h3>
+<p>Nous nous réservons le droit de modifier ou d'interrompre le Service à tout moment.</p>
+
+<h3>8. Droit applicable</h3>
+<p>Ces conditions sont régies par le droit brésilien.</p>
+
+<h3>9. Contact</h3>
+<p>Pour toute question, contactez-nous à <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a>.</p>`,
+      },
+      about: {
+        title: 'À propos de VidTweak',
+        metaTitle: 'À propos de VidTweak — Outils vidéo gratuits et privés',
+        metaDescription: 'Découvrez VidTweak, une suite d\'outils gratuits de montage vidéo qui traitent tout dans votre navigateur. Aucun téléversement, aucun compte, 100% privé.',
+        content: `<h2>À propos de VidTweak</h2>
+<p>VidTweak est une suite gratuite d'outils de montage vidéo en ligne construite sur un principe fondamental : <strong>vos fichiers ne doivent jamais quitter votre appareil</strong>.</p>
+
+<h3>Notre mission</h3>
+<p>Nous croyons que le montage vidéo doit être accessible à tous — sans logiciel coûteux, sans création de compte et surtout sans compromettre votre vie privée.</p>
+
+<h3>Comment ça marche</h3>
+<p>VidTweak utilise la technologie WebAssembly (WASM) pour exécuter FFmpeg directement dans votre navigateur. Tout le traitement se fait sur votre appareil. Vos fichiers ne sont jamais téléversés sur aucun serveur.</p>
+
+<h3>Confidentialité d'abord</h3>
+<p>Pas de comptes à créer, pas de données collectées, pas de fichiers stockés sur des serveurs. Votre contenu reste sur votre appareil — toujours.</p>
+
+<h3>Contact</h3>
+<p>Des questions ou des suggestions ? Nous serions ravis de vous entendre.</p>
+<p>E-mail : <a href="mailto:contato@vidtweak.com">contato@vidtweak.com</a></p>`,
       },
     },
   },

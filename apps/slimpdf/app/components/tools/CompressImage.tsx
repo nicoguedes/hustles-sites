@@ -5,7 +5,7 @@ import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import { formatFileSize, generateId, percentReduction } from '../../utils/format';
 import type { Locale } from '../../i18n/config';
-import type { CompressImageTranslations } from '../../i18n/dictionaries';
+import type { CompressImageTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
 interface ImageItem {
   id: string;
@@ -18,9 +18,10 @@ interface ImageItem {
 interface Props {
   locale: Locale;
   t: CompressImageTranslations;
+  editorial: ToolEditorialContent;
 }
 
-export default function CompressImage({ locale, t }: Props) {
+export default function CompressImage({ locale, t, editorial }: Props) {
   const [images, setImages] = useState<ImageItem[]>([]);
   const [quality, setQuality] = useState(75);
   const [processing, setProcessing] = useState(false);
@@ -267,61 +268,42 @@ export default function CompressImage({ locale, t }: Props) {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'How does image compression work?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'SlimPDF uses your browser\'s built-in Canvas API to re-encode images at your chosen quality level. Lowering the quality percentage removes more visual data, resulting in smaller files. Everything is processed locally — your images never leave your device.',
-                },
+            mainEntity: editorial.faq.map((item) => ({
+              '@type': 'Question',
+              name: item.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.answer,
               },
-              {
-                '@type': 'Question',
-                name: 'What image formats can I compress?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'You can compress JPEG, PNG, and WebP images. PNG images at high quality settings are kept as PNG; otherwise they are converted to JPEG for maximum compression.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Are my images uploaded to a server?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'No. All image compression happens entirely in your browser. Your files are never sent to any server, making SlimPDF 100% private and secure. It even works offline after the page loads.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Can I compress multiple images at once?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Yes. You can add multiple images and compress them all in one batch. After compression, download each image individually or all at once. The tool is completely free with no sign-up required.',
-                },
-              },
-            ],
+            })),
           }),
         }}
       />
 
-      <div className="mt-10 max-w-3xl mx-auto prose prose-gray dark:prose-invert max-w-none">
-        <h2>Compress Images Online for Free</h2>
-        <p>
-          Oversized images slow down websites, clog email attachments, and waste storage space. SlimPDF&apos;s free
-          image compressor lets you reduce file sizes quickly by adjusting the quality slider to find the perfect
-          balance between visual quality and file size. Supports JPEG, PNG, and WebP formats.
-        </p>
-        <p>
-          Privacy is built in: all compression is performed entirely in your browser using the Canvas API. Your images
-          are never uploaded to any server, so sensitive photos and graphics stay on your device. The tool also works
-          offline once the page has loaded — no internet connection needed.
-        </p>
-        <p>
-          Batch processing makes it easy to compress multiple images at once. Simply drag and drop your files, set your
-          desired quality, and download the optimized versions. No sign-up, no watermarks, no limits — just fast,
-          free image compression.
-        </p>
+      <div className="mt-16 max-w-3xl mx-auto">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mb-8">
+          {editorial.heading}
+        </h2>
+        <div className="space-y-8">
+          {editorial.sections.map((section, i) => (
+            <div key={i}>
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">{section.heading}</h3>
+              <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{section.text}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-12">
+          <h2 className="text-2xl font-extrabold text-gray-900 dark:text-white mb-6">FAQ</h2>
+          <div className="space-y-6">
+            {editorial.faq.map((item, i) => (
+              <div key={i} className="border-b border-gray-200 dark:border-gray-700 pb-6 last:border-0">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{item.question}</h3>
+                <p className="text-gray-600 dark:text-gray-400">{item.answer}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

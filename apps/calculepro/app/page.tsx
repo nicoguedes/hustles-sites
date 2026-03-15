@@ -258,6 +258,79 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Editorial Content */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="prose prose-gray dark:prose-invert max-w-none">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-8">
+            Por que usar o CalculePro?
+          </h2>
+
+          <p className="text-gray-600 dark:text-gray-400">
+            Entender quanto você realmente recebe, quanto vale sua rescisão ou como funcionam os descontos
+            no seu contracheque não deveria ser complicado. O CalculePro foi criado para democratizar o
+            acesso à informação financeira e trabalhista, oferecendo ferramentas simples e precisas para
+            todos os trabalhadores brasileiros. Nossas calculadoras utilizam as tabelas oficiais de INSS e
+            IRRF atualizadas e são baseadas na CLT (Consolidação das Leis do Trabalho).
+          </p>
+
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-8">
+            Calculadoras trabalhistas baseadas na CLT
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            A legislação trabalhista brasileira garante diversos direitos aos trabalhadores com carteira
+            assinada, mas os cálculos envolvidos podem ser complexos. O INSS utiliza tabela progressiva com
+            alíquotas de 7,5% a 14%, o IRRF tem cinco faixas de tributação, e a rescisão trabalhista envolve
+            múltiplas variáveis como saldo de salário, 13º proporcional, férias + 1/3, aviso prévio e FGTS.
+            O CalculePro automatiza todos esses cálculos para que você tenha resultados confiáveis em segundos.
+          </p>
+
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-8">
+            Para quem é o CalculePro?
+          </h3>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-2">
+            <li>
+              <strong>Trabalhadores CLT</strong> que querem entender seus contracheques, simular rescisões
+              ou calcular o valor das férias antes de planejar uma viagem.
+            </li>
+            <li>
+              <strong>Motoristas de aplicativo</strong> (Uber, 99, iFood) que precisam calcular o custo
+              real por km rodado e o lucro líquido por corrida para tomar decisões mais inteligentes.
+            </li>
+            <li>
+              <strong>Profissionais de RH e contabilidade</strong> que precisam de uma ferramenta rápida
+              para conferir cálculos trabalhistas ou explicar descontos aos colaboradores.
+            </li>
+            <li>
+              <strong>Estudantes e concurseiros</strong> que estão aprendendo sobre legislação trabalhista,
+              cálculos financeiros ou preparando-se para provas que exigem esse conhecimento.
+            </li>
+            <li>
+              <strong>Qualquer pessoa</strong> que precise calcular porcentagem para descontos, reajustes,
+              comparações de preço ou planejamento financeiro pessoal.
+            </li>
+          </ul>
+
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-8">
+            Privacidade e segurança
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Todas as calculadoras do CalculePro funcionam 100% no seu navegador. Nenhum dado salarial,
+            financeiro ou pessoal é enviado para nossos servidores. Não exigimos cadastro, login ou
+            qualquer informação pessoal. Seus dados são seus e permanecem exclusivamente no seu dispositivo.
+          </p>
+
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-8">
+            Aviso importante
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            As calculadoras do CalculePro fornecem estimativas com base nas tabelas e regras vigentes.
+            Os resultados podem não contemplar todas as particularidades do seu caso, como convenções
+            coletivas, acordos sindicais ou situações específicas. Para decisões financeiras ou
+            trabalhistas importantes, recomendamos sempre consultar um contador ou advogado trabalhista.
+          </p>
+        </div>
+      </section>
     </>
   );
 }

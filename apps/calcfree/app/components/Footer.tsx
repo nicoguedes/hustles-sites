@@ -53,8 +53,21 @@ export function Footer() {
             </p>
           </div>
         </div>
-        <div className="mt-8 border-t border-gray-200 pt-6 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-          &copy; {new Date().getFullYear()} CalcFree. All rights reserved.
+        <div className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-700">
+          <div className="mb-4 flex flex-wrap justify-center gap-4 text-sm">
+            <Link href="/en/about" className="text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+              About Us
+            </Link>
+            <Link href="/en/privacy" className="text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+              Privacy Policy
+            </Link>
+            <Link href="/en/terms" className="text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+              Terms of Use
+            </Link>
+          </div>
+          <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+            &copy; {new Date().getFullYear()} CalcFree. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>

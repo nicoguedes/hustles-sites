@@ -229,18 +229,59 @@ export default function GeradorQRCodePage() {
             O que é um QR Code?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            QR Code (Quick Response Code) é um tipo de código de barras bidimensional que pode ser lido por câmeras de smartphones. Ele pode armazenar URLs, textos, informações de contato e muito mais. Nosso gerador permite criar QR Codes personalizados com cores e tamanhos customizáveis.
+            QR Code (Quick Response Code) é um tipo de código de barras bidimensional inventado em 1994 pela empresa japonesa Denso Wave. Diferente dos códigos de barras tradicionais que armazenam dados apenas na horizontal, o QR Code utiliza um padrão de pontos em duas dimensões, permitindo armazenar muito mais informação — até 4.296 caracteres alfanuméricos ou 7.089 dígitos numéricos.
           </p>
+          <p className="text-gray-600 dark:text-gray-400">
+            O QR Code pode ser lido instantaneamente pela câmera de qualquer smartphone moderno, sem necessidade de aplicativos especiais. Ao escanear o código, o dispositivo decodifica a informação e executa a ação correspondente — seja abrir um site, salvar um contato, conectar ao Wi-Fi ou realizar um pagamento.
+          </p>
+
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
-            Usos comuns
+            Como usar nosso Gerador de QR Code
           </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            Nosso gerador permite criar QR Codes personalizados de forma rápida e gratuita. Basta digitar o conteúdo desejado (URL, texto, dados de contato) e personalizar as opções:
+          </p>
           <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
-            <li>Links para sites e redes sociais</li>
-            <li>Cardápios digitais para restaurantes</li>
-            <li>Informações de contato (vCard)</li>
-            <li>Links para download de aplicativos</li>
-            <li>Pagamentos via Pix</li>
+            <li><strong>Tamanho:</strong> De 128px a 512px — escolha tamanhos maiores para impressão e menores para uso digital</li>
+            <li><strong>Cor do QR Code:</strong> Personalize a cor dos módulos (pontos) para combinar com sua marca</li>
+            <li><strong>Cor de fundo:</strong> Altere a cor de fundo para criar QR Codes com identidade visual única</li>
+            <li><strong>Download em PNG:</strong> Baixe o QR Code em formato PNG de alta qualidade, pronto para uso</li>
           </ul>
+          <p className="text-gray-600 dark:text-gray-400">
+            O QR Code é gerado em tempo real conforme você digita, permitindo visualizar o resultado antes de baixar. Todo o processamento acontece localmente no seu navegador — nenhum dado é enviado para servidores.
+          </p>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Usos Comuns do QR Code
+          </h2>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-2">
+            <li><strong>Marketing e publicidade:</strong> Direcione clientes para seu site, landing page ou perfil de rede social com um simples scan</li>
+            <li><strong>Cardápios digitais:</strong> Restaurantes e bares podem oferecer cardápios atualizáveis sem necessidade de impressão</li>
+            <li><strong>Cartões de visita:</strong> Adicione um QR Code ao seu cartão para que contatos salvem suas informações automaticamente</li>
+            <li><strong>Pagamentos via Pix:</strong> Gere QR Codes para receber pagamentos instantâneos (para QR Codes Pix oficiais, use o app do seu banco)</li>
+            <li><strong>Eventos e ingressos:</strong> Use QR Codes como tickets digitais para controle de acesso</li>
+            <li><strong>Embalagens de produtos:</strong> Direcione consumidores para informações nutricionais, manuais ou vídeos explicativos</li>
+            <li><strong>Educação:</strong> Professores podem criar QR Codes que direcionam alunos para materiais complementares</li>
+            <li><strong>Wi-Fi:</strong> Compartilhe dados de conexão Wi-Fi para que visitantes se conectem automaticamente</li>
+          </ul>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Dicas para QR Codes Eficientes
+          </h2>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-2">
+            <li><strong>Mantenha o conteúdo curto:</strong> URLs mais curtas geram QR Codes menos densos e mais fáceis de escanear. Use encurtadores de URL quando necessário</li>
+            <li><strong>Contraste é essencial:</strong> Mantenha bom contraste entre a cor do QR Code e o fundo. Cores escuras sobre fundo claro funcionam melhor</li>
+            <li><strong>Teste antes de imprimir:</strong> Sempre escaneie o QR Code com diferentes dispositivos antes de mandá-lo para impressão</li>
+            <li><strong>Tamanho mínimo:</strong> Para impressão, o QR Code deve ter pelo menos 2×2 cm. Para outdoors e banners, aumente proporcionalmente à distância de leitura</li>
+            <li><strong>Área de silêncio:</strong> Mantenha uma margem branca ao redor do QR Code para facilitar a leitura</li>
+          </ul>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            QR Code Estático vs Dinâmico
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            Os QR Codes gerados pelo GeradorFacil são <strong>estáticos</strong>: a informação é codificada diretamente no padrão visual e não pode ser alterada depois da criação. Eles não expiram e funcionam para sempre, desde que o conteúdo de destino (como um site) continue disponível. QR Codes dinâmicos, por outro lado, utilizam um serviço de redirecionamento que permite alterar o destino após a criação, mas geralmente exigem assinatura paga.
+          </p>
         </div>
 
       </div>

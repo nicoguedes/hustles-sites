@@ -246,6 +246,187 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* How It Works */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">
+            Como Funciona
+          </h2>
+          <p className="mt-3 text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">
+            Nossas ferramentas são simples de usar e não exigem instalação, cadastro ou download.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="text-center">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center">
+              <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">1</span>
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Escolha a Ferramenta</h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Navegue pela nossa coleção de geradores e ferramentas. Temos opções para desenvolvedores,
+              designers, profissionais de marketing e uso pessoal.
+            </p>
+          </div>
+          <div className="text-center">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center">
+              <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">2</span>
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Configure e Gere</h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Ajuste as opções conforme sua necessidade — formatação, quantidade, tamanho, tipos de caracteres
+              — e clique para gerar. Tudo acontece instantaneamente.
+            </p>
+          </div>
+          <div className="text-center">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center">
+              <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">3</span>
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Copie e Use</h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Copie o resultado com um clique ou baixe o arquivo gerado. Sem limites de uso — gere
+              quantas vezes precisar, totalmente grátis.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* SEO Content */}
+      <section className="bg-gray-50 dark:bg-gray-900/50 py-16">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="prose prose-gray dark:prose-invert max-w-none">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Ferramentas Online Gratuitas para Desenvolvedores e Profissionais
+            </h2>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+              O GeradorFacil reúne as ferramentas online mais úteis para o dia a dia de quem trabalha com
+              tecnologia, desenvolvimento de software, design e marketing digital. Todas as nossas
+              ferramentas são 100% gratuitas, funcionam diretamente no navegador e não exigem cadastro
+              ou instalação de software.
+            </p>
+
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+              Geradores para Desenvolvimento de Software
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+              Desenvolvedores de software frequentemente precisam de dados fictícios para testar seus
+              sistemas. Nossos <a href="/geradores/cpf" className="text-emerald-600 dark:text-emerald-400 hover:underline">geradores de CPF</a> e{' '}
+              <a href="/geradores/cnpj" className="text-emerald-600 dark:text-emerald-400 hover:underline">CNPJ</a> criam números
+              matematicamente válidos usando os algoritmos oficiais da Receita Federal, perfeitos para
+              testar validações de formulários e cadastros em ambientes de desenvolvimento. Já o{' '}
+              <a href="/geradores/uuid" className="text-emerald-600 dark:text-emerald-400 hover:underline">gerador de UUID</a> produz
+              identificadores únicos universais no padrão v4, amplamente utilizados em bancos de dados,
+              APIs REST e sistemas distribuídos.
+            </p>
+
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+              Segurança Digital com Senhas Fortes
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+              A segurança online começa com senhas fortes. Nosso{' '}
+              <a href="/geradores/senha" className="text-emerald-600 dark:text-emerald-400 hover:underline">gerador de senhas</a> permite criar
+              senhas aleatórias e seguras de até 128 caracteres, combinando letras maiúsculas, minúsculas,
+              números e caracteres especiais. O medidor de força integrado ajuda você a avaliar a
+              robustez da senha gerada. Especialistas em segurança recomendam senhas com pelo menos
+              12 caracteres e o uso de um gerenciador de senhas para armazená-las com segurança.
+            </p>
+
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+              Ferramentas para Marketing e Conteúdo
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+              Profissionais de marketing e criadores de conteúdo encontram no GeradorFacil ferramentas
+              essenciais para o trabalho diário. O{' '}
+              <a href="/geradores/qr-code" className="text-emerald-600 dark:text-emerald-400 hover:underline">gerador de QR Code</a> permite
+              criar códigos QR personalizados com cores e tamanhos customizáveis, ideais para campanhas
+              de marketing, cartões de visita e materiais impressos. O{' '}
+              <a href="/ferramentas/contador-caracteres" className="text-emerald-600 dark:text-emerald-400 hover:underline">contador de caracteres</a> é
+              indispensável para quem publica em redes sociais como Twitter (280 caracteres), Instagram
+              (2.200 caracteres) e LinkedIn (3.000 caracteres), garantindo que seus textos respeitem
+              os limites de cada plataforma.
+            </p>
+
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+              Ferramentas para Design e Desenvolvimento Web
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+              O{' '}
+              <a href="/geradores/lorem-ipsum" className="text-emerald-600 dark:text-emerald-400 hover:underline">gerador de Lorem Ipsum</a> é
+              uma ferramenta clássica para designers e desenvolvedores web que precisam de texto
+              placeholder para preencher layouts e protótipos. Gere parágrafos, frases ou palavras
+              conforme sua necessidade, sem perder tempo criando conteúdo temporário manualmente.
+            </p>
+
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+              Calculadora Financeira PJ vs CLT
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+              Para profissionais brasileiros que estão decidindo entre trabalhar como PJ (Pessoa Jurídica)
+              ou CLT (Consolidação das Leis do Trabalho), nossa{' '}
+              <a href="/ferramentas/pj-vs-clt" className="text-emerald-600 dark:text-emerald-400 hover:underline">calculadora PJ vs CLT</a> oferece
+              uma comparação detalhada dos custos e benefícios de cada regime. A ferramenta considera
+              impostos, benefícios trabalhistas, FGTS, férias e 13º salário para ajudar você a tomar
+              uma decisão informada.
+            </p>
+
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+              Privacidade e Segurança dos Seus Dados
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+              A privacidade é um valor fundamental do GeradorFacil. Diferente de muitos serviços online,
+              nossas ferramentas processam tudo localmente no seu navegador usando JavaScript. Isso
+              significa que nenhum dado é enviado para servidores, nenhuma informação é armazenada e
+              você não precisa criar uma conta ou fornecer dados pessoais. Seu navegador é o único
+              processador — rápido, seguro e privado.
+            </p>
+
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+              Perguntas Frequentes
+            </h3>
+            <div className="space-y-4 mt-4">
+              <div>
+                <h4 className="font-semibold text-gray-900 dark:text-white">O GeradorFacil é realmente gratuito?</h4>
+                <p className="text-gray-600 dark:text-gray-400 text-sm mt-1">
+                  Sim, todas as ferramentas são 100% gratuitas e sem limites de uso. O site é mantido
+                  através de publicidade, o que nos permite oferecer as ferramentas sem cobrar nada dos usuários.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-gray-900 dark:text-white">Preciso criar uma conta para usar as ferramentas?</h4>
+                <p className="text-gray-600 dark:text-gray-400 text-sm mt-1">
+                  Não. Nenhuma das nossas ferramentas exige cadastro, login ou qualquer informação pessoal.
+                  Basta acessar a ferramenta e começar a usar imediatamente.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-gray-900 dark:text-white">Meus dados estão seguros?</h4>
+                <p className="text-gray-600 dark:text-gray-400 text-sm mt-1">
+                  Absolutamente. Todas as ferramentas funcionam localmente no seu navegador. Nenhum dado
+                  que você insere ou gera é enviado para nossos servidores. Consulte nossa{' '}
+                  <a href="/privacidade" className="text-emerald-600 dark:text-emerald-400 hover:underline">Política de Privacidade</a> para
+                  mais detalhes.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-gray-900 dark:text-white">Posso usar as ferramentas no celular?</h4>
+                <p className="text-gray-600 dark:text-gray-400 text-sm mt-1">
+                  Sim. O GeradorFacil é totalmente responsivo e funciona em qualquer dispositivo com
+                  navegador — computadores, tablets e smartphones. Também oferecemos modo escuro para
+                  maior conforto visual.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-gray-900 dark:text-white">Os CPFs e CNPJs gerados são de pessoas reais?</h4>
+                <p className="text-gray-600 dark:text-gray-400 text-sm mt-1">
+                  Não. Os números são gerados aleatoriamente usando os algoritmos de validação da Receita Federal.
+                  Eles são matematicamente válidos, mas não correspondem a documentos cadastrados. Devem ser
+                  usados exclusivamente para fins de teste e desenvolvimento de software.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </>
   );
 }

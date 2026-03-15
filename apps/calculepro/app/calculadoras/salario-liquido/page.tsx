@@ -245,9 +245,19 @@ export default function SalarioLiquidoPage() {
             Como calcular o salário líquido?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            O salário líquido é o valor que você recebe após os descontos obrigatórios de INSS
-            (Instituto Nacional do Seguro Social) e IRRF (Imposto de Renda Retido na Fonte).
-            O cálculo segue as tabelas progressivas atualizadas para {TAX_VERSION}.
+            O salário líquido é o valor que efetivamente cai na conta do trabalhador após todos os
+            descontos obrigatórios. A diferença entre o salário bruto (registrado na carteira de trabalho)
+            e o líquido pode surpreender muita gente: dependendo da faixa salarial, os descontos podem
+            representar de 8% a mais de 27% do salário bruto. Entender como esse cálculo funciona é
+            essencial para planejar seu orçamento mensal e negociar melhor o seu salário.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400">
+            Os dois principais descontos são o INSS (Instituto Nacional do Seguro Social) e o IRRF
+            (Imposto de Renda Retido na Fonte). Ambos utilizam tabelas progressivas, ou seja, as
+            alíquotas aumentam conforme o valor do salário. Isso significa que quem ganha mais paga
+            proporcionalmente mais impostos. Além desses, podem existir outros descontos como
+            vale-transporte (até 6% do salário bruto), plano de saúde, contribuição sindical e
+            previdência complementar.
           </p>
 
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">
@@ -262,17 +272,132 @@ export default function SalarioLiquidoPage() {
           </ol>
 
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">
+            Como funciona o INSS progressivo?
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Desde 2020, o desconto do INSS é calculado de forma progressiva, semelhante ao Imposto de
+            Renda. Isso significa que cada faixa salarial tem uma alíquota diferente, e o desconto é
+            calculado faixa por faixa. Por exemplo, um trabalhador que ganha R$ 5.000,00 não paga 14%
+            sobre o total — paga 7,5% sobre a primeira faixa, 9% sobre a segunda, 12% sobre a terceira
+            e 14% apenas sobre o valor que excede o limite da terceira faixa. Esse método garante que
+            o desconto seja mais justo e proporcional à renda.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">
+            O que é a base de cálculo do IRRF?
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            A base de cálculo do Imposto de Renda Retido na Fonte é o salário bruto menos o desconto
+            do INSS e menos as deduções legais, como o valor por dependente (R$ {IR_DEDUCAO_DEPENDENTE.toFixed(2).replace('.', ',')} por
+            dependente) e pensão alimentícia. Se a base de cálculo ficar dentro da faixa de isenção,
+            o trabalhador não pagará IRRF. Quanto mais dependentes, menor a base de cálculo e,
+            consequentemente, menor o imposto a pagar.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">
+            Exemplo prático
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Considere um trabalhador com salário bruto de R$ 5.000,00, sem dependentes e sem outros
+            descontos. Primeiro, calcula-se o INSS progressivo sobre cada faixa, resultando em
+            aproximadamente R$ 522,00 de INSS. A base de cálculo do IR será R$ 5.000 - R$ 522 =
+            R$ 4.478. Aplicando a tabela do IRRF, o imposto será de aproximadamente R$ 207. O salário
+            líquido será: R$ 5.000 - R$ 522 - R$ 207 = R$ 4.271, ou seja, cerca de 14,6% de descontos.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">
+            Dicas e considerações importantes
+          </h3>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
+            <li>O 13º salário tem tabelas de INSS e IRRF separadas — não é acumulado com o salário mensal para fins de desconto</li>
+            <li>Horas extras, comissões e gratificações integram o salário bruto para fins de INSS e IRRF</li>
+            <li>O desconto de vale-transporte é de até 6% do salário bruto, mas o benefício pode ser maior que esse valor</li>
+            <li>Planos de previdência complementar (PGBL) podem ser deduzidos da base de cálculo do IR</li>
+            <li>Convenções coletivas podem prever descontos adicionais, como contribuição assistencial</li>
+          </ul>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">
             O que mudou em {TAX_VERSION}?
           </h3>
           <p className="text-gray-600 dark:text-gray-400">
-            As tabelas do INSS e IRRF são atualizadas anualmente pelo governo federal.
-            Fique atento às mudanças nas faixas de isenção e nas alíquotas progressivas
-            que podem impactar diretamente o valor do seu salário líquido.
+            As tabelas do INSS e IRRF são atualizadas anualmente pelo governo federal. A faixa de
+            isenção do Imposto de Renda é um dos pontos mais observados, pois define o limite a
+            partir do qual o trabalhador começa a pagar IR. Fique atento às mudanças nas faixas
+            e alíquotas que podem impactar diretamente o valor do seu salário líquido.
           </p>
 
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-8">
+            Perguntas Frequentes
+          </h3>
+
+          <div className="space-y-4 mt-4">
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                Qual a diferença entre salário bruto e líquido?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                O salário bruto é o valor total acordado no contrato de trabalho, sem nenhum desconto.
+                É o valor que aparece na carteira de trabalho e no holerite como &quot;salário base&quot;.
+                O salário líquido é o valor que efetivamente cai na conta do trabalhador, após os
+                descontos obrigatórios de INSS, IRRF e outros descontos como vale-transporte, plano
+                de saúde ou contribuição sindical.
+              </p>
+            </details>
+
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                Quem tem direito à isenção do Imposto de Renda?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Ficam isentos do IRRF os trabalhadores cuja base de cálculo (salário bruto menos
+                INSS e deduções por dependentes) fique dentro da faixa de isenção da tabela do
+                Imposto de Renda. Portadores de doenças graves listadas na legislação e pessoas com
+                mais de 65 anos que recebam aposentadoria também possuem isenções adicionais.
+              </p>
+            </details>
+
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                O INSS é calculado sobre o salário bruto total?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Sim, o INSS incide sobre o salário bruto total, incluindo horas extras, comissões e
+                gratificações habituais. Porém, existe um teto máximo de contribuição: acima desse
+                valor, o INSS não aumenta mais. O cálculo é progressivo, com alíquotas de 7,5% a 14%
+                aplicadas sobre cada faixa salarial.
+              </p>
+            </details>
+
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                Dependentes reduzem o desconto de Imposto de Renda?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Sim. Cada dependente (filhos, cônjuge ou companheiro, pais que dependem financeiramente)
+                permite deduzir R$ {IR_DEDUCAO_DEPENDENTE.toFixed(2).replace('.', ',')} da base de cálculo do IRRF. Isso pode reduzir a
+                alíquota efetiva ou até mesmo tornar o trabalhador isento do imposto, dependendo da
+                faixa salarial.
+              </p>
+            </details>
+
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                O que são &quot;outros descontos&quot; no salário?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Além do INSS e IRRF, o empregador pode descontar do salário: vale-transporte (até 6%
+                do bruto), plano de saúde e odontológico (parte do empregado), contribuição sindical,
+                previdência complementar, empréstimo consignado e adiantamento salarial. Todos os
+                descontos devem estar previstos em lei, acordo coletivo ou com autorização do trabalhador.
+              </p>
+            </details>
+          </div>
+
           <p className="text-xs text-gray-400 dark:text-gray-600 mt-8">
-            <strong>Aviso:</strong> Esta calculadora tem fins informativos. Para cálculos oficiais,
-            consulte um contador ou o portal do eSocial.
+            <strong>Aviso:</strong> Esta calculadora tem fins informativos e educacionais. Os resultados
+            são estimativas baseadas nas tabelas vigentes. Para cálculos oficiais, consulte um contador
+            registrado ou o portal do eSocial. Os valores podem variar conforme convenções coletivas e
+            situações específicas.
           </p>
         </div>
       </div>

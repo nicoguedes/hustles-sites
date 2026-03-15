@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { locales, localeConfig, findToolBySlug, getAllStaticParams, type Locale } from '../../i18n/config';
+import { locales, localeConfig, findToolBySlug, findPageBySlug, getAllStaticParams, type Locale } from '../../i18n/config';
 import { getDictionary } from '../../i18n/dictionaries';
 
 const CompressVideo = dynamic(() => import('../../components/tools/CompressVideo'), { ssr: false });
@@ -31,10 +31,41 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const locale = params.locale as Locale;
   if (!locales.includes(locale)) return {};
 
+  const dict = getDictionary(locale);
+
+  // Check if this is a static page (privacy, terms, about)
+  const page = findPageBySlug(locale, params.slug);
+  if (page) {
+    const pageT = dict.pages[page.id];
+    if (!pageT) return {};
+
+    const alternates: Record<string, string> = {};
+    for (const loc of locales) {
+      alternates[localeConfig[loc].lang] = `https://vidtweak.com/${loc}/${page.slugs[loc]}`;
+    }
+
+    return {
+      title: pageT.metaTitle,
+      description: pageT.metaDescription,
+      openGraph: {
+        title: pageT.metaTitle,
+        description: pageT.metaDescription,
+        url: `https://vidtweak.com/${locale}/${page.slugs[locale]}`,
+        siteName: 'VidTweak',
+        type: 'website',
+        locale: localeConfig[locale].lang.replace('-', '_'),
+        images: [{ url: '/og-image.jpg' }],
+      },
+      alternates: {
+        languages: alternates,
+      },
+    };
+  }
+
+  // Otherwise it's a tool page
   const tool = findToolBySlug(locale, params.slug);
   if (!tool) return {};
 
-  const dict = getDictionary(locale);
   const toolT = dict.tools[tool.id];
   if (!toolT) return {};
 
@@ -85,14 +116,31 @@ const toolComponentMap: Record<string, React.ComponentType<{ locale: string; t: 
   'video-to-mp3': VideoToMp3,
 };
 
-export default function ToolPage({ params }: PageProps) {
+export default function SlugPage({ params }: PageProps) {
   const locale = params.locale as Locale;
   if (!locales.includes(locale)) notFound();
 
+  const dict = getDictionary(locale);
+
+  // Check if this is a static page
+  const page = findPageBySlug(locale, params.slug);
+  if (page) {
+    const pageT = dict.pages[page.id];
+    if (!pageT) notFound();
+
+    return (
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="prose prose-gray dark:prose-invert max-w-none prose-headings:font-display prose-h2:text-2xl prose-h2:mt-0 prose-h3:text-lg prose-a:text-brand-600 dark:prose-a:text-brand-400 prose-p:text-gray-600 dark:prose-p:text-gray-400 prose-strong:text-gray-900 dark:prose-strong:text-gray-100 prose-li:text-gray-600 dark:prose-li:text-gray-400">
+          <div dangerouslySetInnerHTML={{ __html: pageT.content }} />
+        </div>
+      </div>
+    );
+  }
+
+  // Otherwise it's a tool page
   const tool = findToolBySlug(locale, params.slug);
   if (!tool) notFound();
 
-  const dict = getDictionary(locale);
   const t = dict.tools[tool.id];
   if (!t) notFound();
 
@@ -128,6 +176,48 @@ export default function ToolPage({ params }: PageProps) {
       <div className="max-w-3xl mx-auto">
         <ToolComponent locale={locale} t={t} />
       </div>
+
+      {/* Editorial SEO content */}
+      {t.editorial && (
+        <div className="max-w-3xl mx-auto mt-16 space-y-12">
+          <section>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">{t.editorial.howItWorks}</h2>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{t.editorial.howItWorksContent}</p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">{t.editorial.whyItMatters}</h2>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{t.editorial.whyItMattersContent}</p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">{t.editorial.privacyTitle}</h2>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{t.editorial.privacyContent}</p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">{t.editorial.useCases}</h2>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{t.editorial.useCasesContent}</p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">{t.editorial.tips}</h2>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{t.editorial.tipsContent}</p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">{t.editorial.faqTitle}</h2>
+            <div className="space-y-6">
+              {t.editorial.faqs.map((faq, i) => (
+                <div key={i} className="border border-gray-200 dark:border-gray-800 rounded-xl p-6">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{faq.q}</h3>
+                  <p className="text-gray-600 dark:text-gray-400">{faq.a}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

@@ -350,27 +350,141 @@ export default function RescisaoPage() {
             Como funciona a rescisão trabalhista?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            A rescisão trabalhista é o encerramento do contrato de trabalho CLT. Os valores
-            que o trabalhador recebe dependem do tipo de demissão e do tempo de serviço.
+            A rescisão trabalhista é o encerramento formal do contrato de trabalho regido pela CLT
+            (Consolidação das Leis do Trabalho). É um dos momentos mais importantes da relação
+            empregatícia, pois envolve o pagamento de diversas verbas rescisórias que variam conforme
+            o tipo de desligamento. Conhecer seus direitos é fundamental para garantir que todos os
+            valores devidos sejam pagos corretamente.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400">
+            O cálculo da rescisão pode ser complexo porque envolve múltiplas variáveis: saldo de
+            salário proporcional aos dias trabalhados no último mês, 13º salário proporcional,
+            férias proporcionais com o adicional de 1/3, aviso prévio (que pode ser trabalhado ou
+            indenizado), multa sobre o FGTS e o saque do fundo de garantia. Cada tipo de rescisão
+            tem regras diferentes sobre quais verbas são devidas.
           </p>
 
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Tipos de rescisão</h3>
-          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
-            <li><strong>Sem justa causa:</strong> O empregador demite sem motivo. O trabalhador recebe todos os direitos: saldo salarial, 13º e férias proporcionais, aviso prévio, multa de 40% do FGTS e pode sacar o FGTS.</li>
-            <li><strong>Pedido de demissão:</strong> O trabalhador pede para sair. Recebe saldo salarial, 13º e férias proporcionais, mas sem multa FGTS ou saque do fundo.</li>
-            <li><strong>Acordo:</strong> Desde a reforma trabalhista de 2017, empregado e empregador podem fazer acordo. A multa FGTS é de 20%, o saque do FGTS é de 80% e o aviso prévio é 50%.</li>
-            <li><strong>Justa causa:</strong> O trabalhador cometeu falta grave. Recebe apenas saldo de salário e férias vencidas (se houver).</li>
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Tipos de rescisão e seus direitos</h3>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-2">
+            <li><strong>Demissão sem justa causa:</strong> O empregador demite o trabalhador sem motivo específico. É o tipo de rescisão com mais direitos: saldo salarial, 13º proporcional, férias proporcionais + 1/3, aviso prévio indenizado (se não cumprido), multa de 40% sobre todo o saldo do FGTS, saque integral do FGTS e direito ao seguro-desemprego (se cumprir os requisitos).</li>
+            <li><strong>Pedido de demissão:</strong> O trabalhador decide sair da empresa por vontade própria. Recebe saldo salarial, 13º proporcional e férias proporcionais + 1/3, porém não tem direito à multa do FGTS, ao saque do fundo nem ao seguro-desemprego. O trabalhador deve cumprir o aviso prévio ou ter o valor descontado da rescisão.</li>
+            <li><strong>Acordo mútuo (art. 484-A da CLT):</strong> Desde a reforma trabalhista de novembro de 2017, empregado e empregador podem encerrar o contrato de comum acordo. Nesse caso, a multa FGTS é de 20% (metade dos 40%), o saque do FGTS é limitado a 80% do saldo, o aviso prévio indenizado é pago pela metade e não há direito ao seguro-desemprego.</li>
+            <li><strong>Demissão por justa causa:</strong> Ocorre quando o trabalhador comete falta grave prevista no art. 482 da CLT, como desonestidade, insubordinação ou abandono de emprego. O trabalhador recebe apenas o saldo de salário e eventuais férias vencidas + 1/3. Perde o direito ao 13º proporcional, férias proporcionais, aviso prévio, multa FGTS e seguro-desemprego.</li>
           </ul>
 
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Aviso prévio proporcional</h3>
           <p className="text-gray-600 dark:text-gray-400">
-            O aviso prévio é de no mínimo 30 dias, acrescido de 3 dias por ano trabalhado na mesma empresa,
-            até o máximo de 90 dias. Se não for cumprido, o empregador deve pagar o valor correspondente (aviso prévio indenizado).
+            O aviso prévio é de no mínimo 30 dias, acrescido de 3 dias por ano completo trabalhado
+            na mesma empresa, até o máximo de 90 dias (Lei nº 12.506/2011). Por exemplo, um
+            trabalhador com 5 anos de empresa tem direito a 30 + (5 x 3) = 45 dias de aviso prévio.
+            Se o empregador optar por não exigir o cumprimento do aviso, deve pagar o valor
+            correspondente como aviso prévio indenizado, que integra o tempo de serviço para todos
+            os fins (férias, 13º, FGTS).
           </p>
 
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">FGTS na rescisão</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            O FGTS (Fundo de Garantia do Tempo de Serviço) é depositado mensalmente pelo empregador
+            em uma conta vinculada na Caixa Econômica Federal, no valor de 8% do salário bruto. Na
+            demissão sem justa causa, o empregador paga uma multa de 40% sobre o saldo total do FGTS
+            (incluindo depósitos anteriores, rendimentos e correção monetária), e o trabalhador pode
+            sacar todo o saldo. No acordo, a multa é de 20% e o saque é limitado a 80%. No pedido de
+            demissão e na justa causa, o FGTS permanece na conta vinculada.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Exemplo prático: rescisão sem justa causa</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Um trabalhador com salário de R$ 5.000, 24 meses de empresa, 15 dias trabalhados no
+            último mês, 8 meses de férias proporcionais e R$ 10.000 de saldo FGTS teria direito a:
+            saldo de salário (R$ 2.500), 13º proporcional de 12/12 (R$ 5.000, pois completou o ciclo),
+            férias proporcionais de 8/12 (R$ 3.333 + R$ 1.111 de 1/3), aviso prévio indenizado de
+            36 dias (R$ 6.000), multa de 40% do FGTS (R$ 4.000) e saque integral do FGTS (R$ 10.000).
+            O total bruto seria de aproximadamente R$ 21.944, sujeito a descontos de INSS e IRRF.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Prazos para pagamento</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Conforme o art. 477 da CLT (alterado pela reforma trabalhista), o empregador tem até
+            10 dias corridos a partir do término do contrato para efetuar o pagamento das verbas
+            rescisórias, independentemente do tipo de rescisão. O descumprimento desse prazo gera
+            multa equivalente a um salário do trabalhador, além de possíveis consequências judiciais.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-8">
+            Perguntas Frequentes
+          </h3>
+
+          <div className="space-y-4 mt-4">
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                O que eu recebo na rescisão sem justa causa?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Na demissão sem justa causa, você recebe saldo de salário dos dias trabalhados no mês,
+                13º salário proporcional, férias proporcionais + 1/3, férias vencidas + 1/3 (se houver),
+                aviso prévio indenizado (se não cumprido), multa de 40% sobre o saldo do FGTS, e pode
+                sacar 100% do FGTS. Também tem direito a solicitar o seguro-desemprego se cumprir os
+                requisitos de tempo de trabalho.
+              </p>
+            </details>
+
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                Quem pede demissão perde o FGTS?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Não perde. O saldo do FGTS continua na sua conta vinculada e rende juros e correção
+                monetária. Porém, o trabalhador que pede demissão não pode sacar o FGTS imediatamente.
+                O saque só será possível em situações previstas em lei, como compra de imóvel,
+                aposentadoria, doença grave, ou após 3 anos sem registro em carteira.
+              </p>
+            </details>
+
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                Como funciona o acordo por comum acordo?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                O acordo mútuo (art. 484-A da CLT) é uma modalidade criada pela reforma trabalhista
+                de 2017. As regras são: aviso prévio indenizado é pago pela metade (50%), a multa
+                do FGTS é de 20% (em vez de 40%), o trabalhador pode sacar 80% do saldo do FGTS,
+                mas não tem direito ao seguro-desemprego. As demais verbas (saldo de salário, 13º e
+                férias proporcionais) são pagas integralmente.
+              </p>
+            </details>
+
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                O aviso prévio conta como tempo de serviço?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Sim. O período de aviso prévio, seja trabalhado ou indenizado, integra o tempo de
+                serviço para todos os fins. Isso significa que durante o aviso prévio continuam
+                sendo devidos depósitos de FGTS, e o período é contado para cálculo de férias
+                proporcionais e 13º salário.
+              </p>
+            </details>
+
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">
+                Quais são as hipóteses de justa causa?
+              </summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                O art. 482 da CLT lista as hipóteses de demissão por justa causa, entre elas:
+                improbidade (desonestidade), incontinência de conduta, negociação habitual sem
+                permissão, condenação criminal, desídia (negligência), embriaguez habitual,
+                violação de segredo da empresa, indisciplina, insubordinação, abandono de emprego
+                (mais de 30 dias consecutivos) e prática de jogos de azar. O ônus da prova é do
+                empregador.
+              </p>
+            </details>
+          </div>
+
           <p className="text-xs text-gray-400 dark:text-gray-600 mt-8">
-            <strong>Aviso:</strong> Esta calculadora é uma estimativa. Os valores reais podem variar
-            conforme convenção coletiva e outros fatores. Consulte um advogado trabalhista para casos específicos.
+            <strong>Aviso:</strong> Esta calculadora fornece estimativas com base na legislação
+            trabalhista vigente. Os valores reais podem variar conforme convenções coletivas,
+            acordos sindicais e situações específicas. Para casos complexos, consulte um advogado
+            trabalhista ou o sindicato da sua categoria.
           </p>
         </div>
       </div>

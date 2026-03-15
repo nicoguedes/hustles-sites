@@ -74,6 +74,57 @@ export default function HomePage() {
           })}
         </div>
       </section>
+
+      {/* Editorial Content */}
+      <section className="border-t border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900/50">
+        <div className="mx-auto max-w-4xl px-4 py-16">
+          <h2 className="mb-4 text-2xl font-bold text-gray-900 dark:text-white">
+            Your Go-To Suite of Free Calculators
+          </h2>
+          <p className="mb-8 text-gray-600 dark:text-gray-300 leading-relaxed">
+            CalcFree is a collection of free, browser-based calculators designed for everyday financial, mathematical, and health calculations. Whether you need to estimate compound interest on your savings, calculate a loan payment, convert your salary between different pay periods, or check your BMI, CalcFree has you covered. All our tools run entirely in your browser, which means your data never leaves your device.
+          </p>
+
+          <div className="grid gap-8 md:grid-cols-2">
+            <div>
+              <h3 className="mb-3 text-lg font-semibold text-gray-900 dark:text-white">
+                Why Is CalcFree Free?
+              </h3>
+              <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+                We believe essential calculation tools should be accessible to everyone. CalcFree is supported by non-intrusive advertising, which allows us to keep every calculator free to use, with no sign-up, no subscriptions, and no hidden fees. We are committed to providing accurate, reliable tools that you can trust for personal and professional use.
+              </p>
+            </div>
+            <div>
+              <h3 className="mb-3 text-lg font-semibold text-gray-900 dark:text-white">
+                Who Is CalcFree For?
+              </h3>
+              <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+                CalcFree is for anyone who needs quick, reliable calculations. Students use our percentage and BMI calculators for schoolwork. Professionals rely on our salary converter and loan calculators for financial planning. Investors use the compound interest calculator to project long-term growth. Whatever your need, CalcFree provides instant, accurate results.
+              </p>
+            </div>
+          </div>
+
+          {/* Privacy banner */}
+          <div className="mt-10 rounded-xl bg-primary-50 p-6 dark:bg-primary-900/20">
+            <div className="flex items-start gap-4">
+              <div className="mt-0.5 flex-shrink-0 rounded-lg bg-primary-100 p-2 dark:bg-primary-800/40">
+                <svg className="h-6 w-6 text-primary-600 dark:text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900 dark:text-white">
+                  Your Privacy Matters
+                </h3>
+                <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                  All calculations happen in your browser. We never collect, store, or transmit your personal data. Your numbers stay on your device.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <Footer />
     </>
   );

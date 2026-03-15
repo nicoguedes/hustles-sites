@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { locales, tools } from './i18n/config';
+import { locales, tools, pages } from './i18n/config';
 
 const BASE_URL = 'https://slimpdf.org';
 
@@ -32,6 +32,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
         lastModified: new Date(),
         changeFrequency: 'monthly',
         priority: locale === 'en' ? 0.9 : 0.8,
+      });
+    }
+  }
+
+  // Policy/About pages per locale
+  for (const page of pages) {
+    for (const locale of locales) {
+      entries.push({
+        url: `${BASE_URL}/${locale}/${page.slugs[locale]}`,
+        lastModified: new Date(),
+        changeFrequency: 'monthly',
+        priority: 0.5,
       });
     }
   }

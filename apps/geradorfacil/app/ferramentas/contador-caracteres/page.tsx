@@ -178,16 +178,74 @@ export default function ContadorCaracteresPage() {
 
         <div className="mt-10 prose prose-gray dark:prose-invert max-w-none">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-            Contador de Caracteres Online
+            Contador de Caracteres e Palavras Online
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Nosso contador de caracteres e palavras online é perfeito para escritores, estudantes, profissionais de marketing e qualquer pessoa que precise contar caracteres rapidamente. A ferramenta analisa seu texto em tempo real, mostrando estatísticas detalhadas.
+            Nosso contador de caracteres e palavras online é uma ferramenta essencial para escritores, estudantes, jornalistas, profissionais de marketing digital e qualquer pessoa que trabalhe com texto. A ferramenta analisa seu texto em tempo real, fornecendo estatísticas detalhadas sobre caracteres (com e sem espaços), palavras, frases, parágrafos e tempo estimado de leitura.
           </p>
+          <p className="text-gray-600 dark:text-gray-400">
+            Diferente de contadores básicos, nossa ferramenta também inclui barras de progresso para os limites de caracteres das principais redes sociais, permitindo que você saiba instantaneamente se seu texto cabe nos limites de cada plataforma.
+          </p>
+
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
-            Por que contar caracteres?
+            Por que Contar Caracteres é Importante?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Redes sociais possuem limites de caracteres para postagens. Saber exatamente quantos caracteres seu texto possui ajuda a otimizar suas publicações no Twitter, Instagram, LinkedIn e outras plataformas.
+            A contagem de caracteres é fundamental em diversas situações profissionais e pessoais:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-2">
+            <li><strong>Redes sociais:</strong> Cada plataforma tem limites diferentes — Twitter/X (280 caracteres), Instagram (2.200 na legenda), LinkedIn (3.000 em posts). Respeitar esses limites garante que seu conteúdo seja publicado completo</li>
+            <li><strong>SEO e meta descriptions:</strong> A meta description ideal para Google tem entre 150 e 160 caracteres. Títulos de páginas devem ter até 60 caracteres para serem exibidos corretamente nos resultados de busca</li>
+            <li><strong>Trabalhos acadêmicos:</strong> Muitos trabalhos universitários e concursos exigem um número mínimo ou máximo de palavras. Nosso contador calcula palavras automaticamente</li>
+            <li><strong>Publicidade e copywriting:</strong> Anúncios no Google Ads, Facebook Ads e outras plataformas têm limites rígidos de caracteres para títulos e descrições</li>
+            <li><strong>Mensagens SMS:</strong> SMS padrão suporta 160 caracteres. Ultrapassar esse limite pode dividir a mensagem em múltiplas partes</li>
+            <li><strong>E-mail marketing:</strong> Linhas de assunto de e-mail devem ter entre 30 e 50 caracteres para melhor taxa de abertura</li>
+          </ul>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Limites de Caracteres por Plataforma
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            Cada rede social e plataforma digital possui seus próprios limites de caracteres. Aqui estão os principais:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
+            <li><strong>Twitter/X:</strong> 280 caracteres por tweet (contas premium podem ter limite maior)</li>
+            <li><strong>Instagram:</strong> 2.200 caracteres na legenda, mas apenas 125 aparecem antes do &quot;mais&quot;</li>
+            <li><strong>Facebook:</strong> 63.206 caracteres em posts, mas posts mais curtos têm melhor engajamento</li>
+            <li><strong>LinkedIn:</strong> 3.000 caracteres em posts regulares, 120 caracteres no título do perfil</li>
+            <li><strong>YouTube:</strong> 100 caracteres no título, 5.000 na descrição</li>
+            <li><strong>TikTok:</strong> 2.200 caracteres na legenda</li>
+            <li><strong>WhatsApp:</strong> 700 caracteres no status, sem limite prático em mensagens</li>
+            <li><strong>Pinterest:</strong> 100 caracteres no título do pin, 500 na descrição</li>
+          </ul>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Tempo de Leitura
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            Nosso contador estima automaticamente o tempo de leitura do seu texto, baseado na velocidade média de leitura de um adulto em português: aproximadamente 200 palavras por minuto. Essa métrica é útil para:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
+            <li>Estimar a duração de apresentações e discursos</li>
+            <li>Calcular o tempo que leitores passarão em artigos de blog</li>
+            <li>Planejar conteúdo para vídeos e podcasts (roteiros)</li>
+            <li>Ajustar a extensão de e-mails e newsletters</li>
+          </ul>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Perguntas Frequentes
+          </h2>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">Espaços contam como caracteres?</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Depende da plataforma. No Twitter/X e na maioria das redes sociais, sim — espaços contam como caracteres. Por isso, nosso contador mostra tanto a contagem com espaços quanto sem espaços, para que você tenha total controle.
+          </p>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">Emojis contam como quantos caracteres?</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Emojis podem contar como 1 ou 2 caracteres dependendo da plataforma e do emoji específico. No Twitter, a maioria dos emojis conta como 2 caracteres. Nosso contador mostra a contagem de caracteres JavaScript padrão, que pode variar ligeiramente do comportamento de cada plataforma para emojis complexos.
+          </p>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">Quantas palavras tem uma página A4?</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Uma página A4 com fonte tamanho 12 e espaçamento simples comporta aproximadamente 500 palavras. Com espaçamento duplo (padrão em trabalhos acadêmicos), esse número cai para cerca de 250 palavras. Use nosso contador para acompanhar sua contagem em tempo real.
           </p>
         </div>
 

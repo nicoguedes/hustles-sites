@@ -17,6 +17,40 @@ export interface ToolDef {
   bgDark: string;
 }
 
+export interface PageDef {
+  id: string;
+  slugs: Record<Locale, string>;
+}
+
+export const pages: PageDef[] = [
+  {
+    id: 'privacy',
+    slugs: { en: 'privacy', 'pt-br': 'privacidade', es: 'privacidad', de: 'datenschutz', fr: 'confidentialite' },
+  },
+  {
+    id: 'terms',
+    slugs: { en: 'terms', 'pt-br': 'termos', es: 'terminos', de: 'nutzungsbedingungen', fr: 'conditions' },
+  },
+  {
+    id: 'about',
+    slugs: { en: 'about', 'pt-br': 'sobre', es: 'acerca', de: 'ueber-uns', fr: 'a-propos' },
+  },
+];
+
+export function findPageBySlug(locale: Locale, slug: string) {
+  return pages.find((p) => p.slugs[locale] === slug);
+}
+
+export function getAllPageStaticParams() {
+  const params: { locale: string; slug: string }[] = [];
+  for (const page of pages) {
+    for (const locale of locales) {
+      params.push({ locale, slug: page.slugs[locale] });
+    }
+  }
+  return params;
+}
+
 export const tools: ToolDef[] = [
   {
     id: 'compress',
@@ -127,6 +161,11 @@ export function getAllStaticParams() {
   for (const tool of tools) {
     for (const locale of locales) {
       params.push({ locale, slug: tool.slugs[locale] });
+    }
+  }
+  for (const page of pages) {
+    for (const locale of locales) {
+      params.push({ locale, slug: page.slugs[locale] });
     }
   }
   return params;

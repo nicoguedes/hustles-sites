@@ -138,6 +138,20 @@ export default function RootLayout({
                   </a>
                 ))}
               </div>
+              <div className="mt-4 flex flex-wrap justify-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+                <a href="/sobre" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                  Sobre
+                </a>
+                <a href="/privacidade" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                  Privacidade
+                </a>
+                <a href="/termos" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                  Termos de Uso
+                </a>
+                <a href="mailto:contato@calculepro.com.br" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                  Contato
+                </a>
+              </div>
               <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-800">
                 <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-3">
                   Nossos Sites

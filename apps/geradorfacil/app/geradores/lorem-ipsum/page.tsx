@@ -284,13 +284,60 @@ export default function GeradorLoremIpsumPage() {
             O que é Lorem Ipsum?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Lorem Ipsum é um texto padrão usado pela indústria gráfica e de design desde o século XVI. Ele é utilizado como texto placeholder (provisório) em layouts e projetos visuais, permitindo que designers e desenvolvedores foquem no design sem se distrair com o conteúdo.
+            Lorem Ipsum é um texto de preenchimento (placeholder) utilizado pela indústria gráfica, editorial e de design desde o século XVI. Ele tem origem em um trecho da obra &quot;De Finibus Bonorum et Malorum&quot; (Sobre os Extremos do Bem e do Mal), escrita pelo filósofo romano Cícero em 45 a.C. O texto original em latim foi adaptado e embaralhado ao longo dos séculos, criando o texto que conhecemos hoje.
           </p>
+          <p className="text-gray-600 dark:text-gray-400">
+            O trecho original de Cícero discute a teoria do hedonismo e da ética, mas a versão Lorem Ipsum foi intencionalmente modificada para que o texto não tenha significado coerente em latim. Isso é proposital: o objetivo do Lorem Ipsum é servir como texto provisório sem distrair o leitor com conteúdo significativo, permitindo que a atenção se concentre no design visual.
+          </p>
+
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
-            Quando usar?
+            Por que usar Lorem Ipsum?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Use Lorem Ipsum em protótipos, wireframes, mockups e qualquer projeto onde o conteúdo final ainda não esteja disponível. É uma prática comum em web design, design gráfico e desenvolvimento de software.
+            O Lorem Ipsum é preferido em relação a textos aleatórios ou repetitivos por vários motivos:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-2">
+            <li><strong>Distribuição natural de letras:</strong> O Lorem Ipsum tem uma distribuição de caracteres e comprimento de palavras semelhante ao texto real em idiomas latinos, proporcionando uma aparência mais realista nos layouts</li>
+            <li><strong>Não distrai:</strong> Ao contrário de texto em português ou inglês, o Lorem Ipsum não prende a atenção do leitor, permitindo que designers e clientes foquem na estrutura visual</li>
+            <li><strong>Padrão da indústria:</strong> É universalmente reconhecido por designers, desenvolvedores e clientes como texto provisório, evitando confusões sobre se o conteúdo é final</li>
+            <li><strong>Preenchimento consistente:</strong> Garante que protótipos tenham volume de texto realista para avaliar o espaçamento, a tipografia e a hierarquia visual</li>
+          </ul>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Quando usar Lorem Ipsum?
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            O Lorem Ipsum é útil em diversas situações de design e desenvolvimento:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
+            <li><strong>Wireframes e protótipos:</strong> Preencher áreas de conteúdo em fases iniciais de design</li>
+            <li><strong>Mockups de sites e aplicativos:</strong> Simular como o texto real ficará no layout</li>
+            <li><strong>Design gráfico:</strong> Testar fontes, tamanhos, espaçamento e alinhamento</li>
+            <li><strong>Apresentações para clientes:</strong> Mostrar propostas de layout antes do conteúdo final estar pronto</li>
+            <li><strong>Testes de responsividade:</strong> Avaliar como diferentes quantidades de texto afetam o layout em telas variadas</li>
+            <li><strong>Templates e temas:</strong> Preencher modelos de sites, newsletters e materiais impressos</li>
+          </ul>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Lorem Ipsum e SEO
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            Um ponto importante: Lorem Ipsum <strong>nunca deve ser publicado em páginas de produção</strong>. Motores de busca como Google podem penalizar sites que contenham texto placeholder, considerando-os como conteúdo de baixa qualidade ou páginas inacabadas. Sempre substitua todo o Lorem Ipsum por conteúdo real, relevante e otimizado para SEO antes de publicar seu site.
+          </p>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Alternativas ao Lorem Ipsum
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            Embora o Lorem Ipsum seja o padrão mais comum, existem alternativas criativas que podem ser mais adequadas em certos contextos:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
+            <li><strong>Texto real aproximado:</strong> Usar conteúdo similar ao esperado para melhor avaliar o design</li>
+            <li><strong>Hipster Ipsum:</strong> Versões temáticas com vocabulário moderno ou humorístico</li>
+            <li><strong>Texto no idioma alvo:</strong> Usar Lorem Ipsum no idioma do projeto pode ser mais representativo para espaçamento e formatação</li>
+          </ul>
+          <p className="text-gray-600 dark:text-gray-400">
+            Nosso gerador permite configurar a quantidade exata de parágrafos, frases ou palavras que você precisa, com a opção de começar com o clássico &quot;Lorem ipsum dolor sit amet...&quot; ou com texto totalmente aleatório.
           </p>
         </div>
 

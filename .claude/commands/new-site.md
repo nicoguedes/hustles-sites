@@ -138,13 +138,33 @@ Every tool page MUST include a `FAQPage` JSON-LD block in addition to the `WebAp
 - Answers should be concise but informative (2-3 sentences)
 - Use the page's language (PT-BR for Brazilian sites, English for multi-language)
 
-#### SEO content sections
-Every tool page MUST have an educational content section below the tool UI. This is critical for ranking — pages with only a tool and no text rarely rank well. Each section should have:
-- 2-3 `<h2>` headings with keyword-rich titles
-- 150-300 words of genuinely useful explanatory content
+#### SEO content sections (Critical for AdSense Approval)
+Every tool page MUST have a substantial editorial content section below the tool UI. This is critical for both ranking AND AdSense approval — Google rejects sites with "screens without publisher content" (i.e., pages that are mostly just a widget). Each section should have:
+- **400-800+ words** of genuinely useful, educational content (NOT 150-300 — that's too thin for AdSense)
+- Multiple `<h2>` and `<h3>` headings with keyword-rich titles
+- Detailed explanation of the algorithm/methodology behind the tool
+- Real-world use cases and practical examples
+- Tips, best practices, and important considerations
+- FAQ sub-section with 3-5 questions and detailed answers
 - Use `prose prose-gray dark:prose-invert max-w-none` styling
-- Content should answer: what is this tool, how does it work, when to use it
+- Content must be unique per page — no copy-paste across tools
 - Include relevant keywords naturally (don't keyword-stuff)
+
+#### Required Policy Pages
+Every new site MUST include these pages from day one:
+- **About page** (`/sobre` or `/{locale}/about`): Site mission, tools overview, technology, privacy commitment, contact email
+- **Privacy Policy** (`/privacidade` or `/{locale}/privacy`): Client-side processing, AdSense cookies, no data collection, HTTPS, user rights
+- **Terms of Use** (`/termos` or `/{locale}/terms`): Permitted/prohibited use, disclaimers, IP, ads, applicable law
+- Link all three from the footer on every page
+- Contact email format: `contato@<domain>`
+- Include these pages in the sitemap
+
+#### Homepage Content Requirements
+The homepage must have more than just a tool grid:
+- "How it Works" section explaining the 3-step process
+- Editorial section (400+ words) explaining what the site offers, who it's for, privacy benefits
+- FAQ section with 4-5 common questions
+- Internal links to key tool pages
 
 #### Cross-site footer links
 Every new site's footer MUST include a "Nossos Sites" / "Our Sites" section linking to all other sites in the network:
@@ -191,6 +211,7 @@ git add -A && git commit && git push
 - Remind user to add the site in Google AdSense
 - Remind user to add the site in Google Search Console and submit sitemap
 - Update GitHub Issue #1 with the new site status
+- **Verify AdSense readiness**: Confirm all policy pages exist (about, privacy, terms), all tool pages have 400+ words of editorial content, homepage has substantial content beyond just a tool grid
 
 ## Key References
 - AdSense Publisher ID: `ca-pub-5145090180776915`

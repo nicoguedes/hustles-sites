@@ -225,23 +225,64 @@ export default function GeradorUUIDPage() {
             O que é UUID?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            UUID (Universally Unique Identifier) é um identificador de 128 bits usado para identificar informações em sistemas computacionais. A versão 4 (v4) gera UUIDs aleatórios, sendo a mais utilizada em desenvolvimento de software. A probabilidade de colisão é extremamente baixa, tornando-os ideais para uso como chaves primárias em bancos de dados, IDs de sessão e identificadores de recursos.
+            UUID (Universally Unique Identifier), também conhecido como GUID (Globally Unique Identifier), é um identificador de 128 bits padronizado pela RFC 4122 usado para identificar informações de forma única em sistemas computacionais. Diferente de IDs sequenciais (como auto-incremento em bancos de dados), UUIDs podem ser gerados independentemente por qualquer sistema sem risco significativo de duplicação, tornando-os ideais para arquiteturas distribuídas.
           </p>
+
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
-            Formato do UUID v4
+            UUID v4: A Versão mais Popular
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Um UUID v4 segue o formato <code>xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx</code>, onde cada <code>x</code> é um dígito hexadecimal aleatório, o <code>4</code> indica a versão, e <code>y</code> é um dos valores 8, 9, a ou b. O resultado é uma string de 36 caracteres (32 hexadecimais + 4 hífens).
+            Nosso gerador cria UUIDs na versão 4 (v4), que é baseada em números aleatórios e é a versão mais utilizada em desenvolvimento de software moderno. Um UUID v4 segue o formato <code className="text-sm">xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx</code>, onde:
           </p>
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
-            Quando usar?
-          </h2>
           <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
-            <li>Chaves primárias em bancos de dados distribuídos</li>
-            <li>Identificadores de sessão e tokens</li>
-            <li>IDs de recursos em APIs REST</li>
-            <li>Rastreamento de eventos e logs</li>
-            <li>Nomes únicos para arquivos e recursos</li>
+            <li>Cada <code className="text-sm">x</code> é um dígito hexadecimal aleatório (0-9, a-f)</li>
+            <li>O <code className="text-sm">4</code> fixo indica que é versão 4</li>
+            <li>O <code className="text-sm">y</code> é um dos valores 8, 9, a ou b (indica a variante)</li>
+            <li>O resultado é uma string de 36 caracteres (32 hexadecimais + 4 hífens)</li>
+          </ul>
+          <p className="text-gray-600 dark:text-gray-400">
+            A probabilidade de colisão (dois UUIDs v4 serem iguais) é astronomicamente baixa. Para ter 50% de chance de gerar dois UUIDs idênticos, seria necessário gerar aproximadamente 2,71 × 10¹⁸ (2,71 quintilhões) de UUIDs. Na prática, isso torna colisões virtualmente impossíveis.
+          </p>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Versões de UUID
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            Existem cinco versões principais de UUID, cada uma com características distintas:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-2">
+            <li><strong>UUID v1:</strong> Baseado em timestamp e endereço MAC. Garante unicidade temporal, mas pode expor informações do dispositivo</li>
+            <li><strong>UUID v2:</strong> Similar ao v1, mas incorpora identificadores de domínio POSIX. Raramente usado</li>
+            <li><strong>UUID v3:</strong> Gerado a partir de um namespace e um nome usando hash MD5. Determinístico — o mesmo input sempre gera o mesmo UUID</li>
+            <li><strong>UUID v4:</strong> Totalmente aleatório. A versão mais popular por sua simplicidade e segurança. É a versão que nosso gerador utiliza</li>
+            <li><strong>UUID v5:</strong> Similar ao v3, mas usando hash SHA-1 em vez de MD5. Mais seguro que v3</li>
+          </ul>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            Quando usar UUID?
+          </h2>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-2">
+            <li><strong>Chaves primárias em bancos de dados:</strong> Especialmente útil em sistemas distribuídos onde múltiplos servidores precisam gerar IDs sem coordenação central</li>
+            <li><strong>APIs REST:</strong> Identificar recursos de forma segura em URLs públicas, sem expor IDs sequenciais que poderiam ser adivinhados</li>
+            <li><strong>Sessões e tokens:</strong> Criar identificadores de sessão e tokens de autenticação temporários</li>
+            <li><strong>Rastreamento de eventos:</strong> Correlacionar logs e eventos em sistemas de microsserviços</li>
+            <li><strong>Upload de arquivos:</strong> Gerar nomes únicos para arquivos evitando conflitos</li>
+            <li><strong>Integração entre sistemas:</strong> Quando dois sistemas precisam criar referências cruzadas sem compartilhar uma sequência</li>
+          </ul>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            UUID vs Auto-Incremento: Vantagens e Desvantagens
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            UUIDs oferecem vantagens significativas em arquiteturas distribuídas, mas também têm desvantagens comparados a IDs numéricos sequenciais:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
+            <li><strong>Vantagem:</strong> Podem ser gerados em qualquer lugar sem coordenação central</li>
+            <li><strong>Vantagem:</strong> Não expõem informações sobre a quantidade de registros</li>
+            <li><strong>Vantagem:</strong> Ideais para merge de bancos de dados e sincronização</li>
+            <li><strong>Desvantagem:</strong> Ocupam 16 bytes vs 4-8 bytes de um inteiro</li>
+            <li><strong>Desvantagem:</strong> Podem ser menos eficientes em índices de banco de dados</li>
+            <li><strong>Desvantagem:</strong> Menos legíveis para humanos durante debugging</li>
           </ul>
         </div>
       </div>
