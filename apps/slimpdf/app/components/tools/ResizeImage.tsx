@@ -4,7 +4,7 @@ import { useState, useCallback, useRef } from 'react';
 import FileDropZone from '../FileDropZone';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize } from '../../utils/format';
-import type { Locale } from '../../i18n/config';
+import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { ResizeImageTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
 type OutputFormat = 'image/jpeg' | 'image/png' | 'image/webp';
@@ -125,6 +125,8 @@ export default function ResizeImage({ locale, t, editorial }: Props) {
     'image/webp': 'webp',
   };
 
+  const toolSlug = toolDefs.find((td) => td.id === 'resize-image')!.slugs[locale];
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <script
@@ -135,7 +137,7 @@ export default function ResizeImage({ locale, t, editorial }: Props) {
             '@type': 'WebApplication',
             name: t.title,
             description: t.description,
-            url: `https://slimpdf.org/${locale}`,
+            url: `https://slimpdf.org/${locale}/${toolSlug}`,
             applicationCategory: 'UtilityApplication',
             operatingSystem: 'Any',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

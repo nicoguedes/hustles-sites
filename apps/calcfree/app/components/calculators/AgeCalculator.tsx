@@ -1,0 +1,101 @@
+'use client';
+
+import { useState } from 'react';
+import { type Locale, localeConfig } from '../../i18n/config';
+import { type Dictionary } from '../../i18n/dictionaries';
+
+export function AgeCalculator({ locale, t }: { locale: Locale; t: Dictionary['ageCalculator'] }) {
+  const cfg = localeConfig[locale];
+  const today = new Date();
+  const [birthDate, setBirthDate] = useState('1990-01-15');
+
+  const birth = new Date(birthDate);
+  const isValid = birthDate && !isNaN(birth.getTime()) && birth <= today;
+
+  let years = 0, months = 0, days = 0;
+  let totalDays = 0, totalWeeks = 0, totalMonths = 0;
+  let nextBirthdayDays = 0;
+
+  if (isValid) {
+    let y = today.getFullYear() - birth.getFullYear();
+    let m = today.getMonth() - birth.getMonth();
+    let d = today.getDate() - birth.getDate();
+
+    if (d < 0) {
+      m--;
+      const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+      d += prevMonth.getDate();
+    }
+    if (m < 0) {
+      y--;
+      m += 12;
+    }
+
+    years = y;
+    months = m;
+    days = d;
+
+    totalDays = Math.floor((today.getTime() - birth.getTime()) / (1000 * 60 * 60 * 24));
+    totalWeeks = Math.floor(totalDays / 7);
+    totalMonths = years * 12 + months;
+
+    const nextBirthday = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
+    if (nextBirthday <= today) {
+      nextBirthday.setFullYear(nextBirthday.getFullYear() + 1);
+    }
+    nextBirthdayDays = Math.ceil((nextBirthday.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: t.title, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', inLanguage: cfg.lang, offers: { '@type': 'Offer', price: '0', priceCurrency: cfg.currency } }) }} />
+
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{t.title}</h1>
+        <p className="mt-2 text-gray-600 dark:text-gray-400">{t.subtitle}</p>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
+        <div className="space-y-8">
+          <div className="calc-card">
+            <div>
+              <label htmlFor="birthDate" className="calc-label">{t.birthDate}</label>
+              <input id="birthDate" type="date" className="calc-input" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} max={today.toISOString().split('T')[0]} />
+            </div>
+
+            {isValid && (
+              <>
+                <div className="mt-6 rounded-lg bg-primary-50 p-6 dark:bg-primary-900/20">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{t.yourAge}</p>
+                  <p className="mt-1 text-3xl font-bold text-primary-600 dark:text-primary-400">
+                    {years} {t.years}, {months} {t.months}, {days} {t.days}
+                  </p>
+                </div>
+
+                <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  <div className="rounded-lg border border-gray-200 p-4 text-center dark:border-gray-700">
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white">{totalMonths.toLocaleString(cfg.currencyLocale)}</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">{t.totalMonths}</p>
+                  </div>
+                  <div className="rounded-lg border border-gray-200 p-4 text-center dark:border-gray-700">
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white">{totalWeeks.toLocaleString(cfg.currencyLocale)}</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">{t.totalWeeks}</p>
+                  </div>
+                  <div className="rounded-lg border border-gray-200 p-4 text-center dark:border-gray-700">
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white">{totalDays.toLocaleString(cfg.currencyLocale)}</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">{t.totalDays}</p>
+                  </div>
+                  <div className="rounded-lg border border-gray-200 p-4 text-center dark:border-gray-700">
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white">{nextBirthdayDays}</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">{t.nextBirthday}</p>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+        <aside className="hidden lg:block" />
+      </div>
+    </div>
+  );
+}

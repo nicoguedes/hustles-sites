@@ -125,6 +125,62 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* How it Works */}
+      <section className="mx-auto max-w-5xl px-4 py-16">
+        <h2 className="mb-10 text-center text-2xl font-bold text-gray-900 dark:text-white">
+          How It Works
+        </h2>
+        <div className="grid gap-8 md:grid-cols-3">
+          {[
+            { title: 'Choose a Calculator', description: 'Browse our collection of free calculators and select the one that fits your needs.' },
+            { title: 'Enter Your Values', description: 'Fill in the required fields with your numbers. Each calculator provides clear labels and guidance.' },
+            { title: 'Get Instant Results', description: 'Results are calculated instantly in your browser. Copy, share, or adjust your inputs to explore different scenarios.' },
+          ].map((step, i) => (
+            <div key={i} className="text-center">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-700 text-xl font-bold dark:bg-primary-900/30 dark:text-primary-400">
+                {i + 1}
+              </div>
+              <h3 className="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
+                {step.title}
+              </h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                {step.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="border-t border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900/50">
+        <div className="mx-auto max-w-3xl px-4 py-16">
+          <h2 className="mb-8 text-center text-2xl font-bold text-gray-900 dark:text-white">
+            Frequently Asked Questions
+          </h2>
+          <div className="space-y-6">
+            {[
+              { q: 'Is CalcFree really free?', a: 'Yes, CalcFree is 100% free to use. We are supported by non-intrusive advertising, so you never have to pay, sign up, or create an account.' },
+              { q: 'Are the calculations accurate?', a: 'Yes. Our calculators use standard mathematical formulas and are regularly tested for accuracy. However, results are for informational purposes and should not replace professional financial or medical advice.' },
+              { q: 'Do you store my data?', a: 'No. All calculations happen entirely in your browser. We never collect, store, or transmit any of your personal data or calculation inputs.' },
+              { q: 'What calculators are available?', a: 'CalcFree offers calculators for compound interest, loans, percentages, salary conversions, BMI, and more. We are constantly adding new tools to help with everyday calculations.' },
+              { q: 'Do I need to install anything?', a: 'No. CalcFree works directly in your web browser on any device. There is nothing to download or install.' },
+            ].map((faq, i) => (
+              <details key={i} className="group rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <summary className="flex cursor-pointer items-center justify-between font-semibold text-gray-900 dark:text-white">
+                  {faq.q}
+                  <svg className="h-5 w-5 shrink-0 text-gray-500 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </summary>
+                <p className="mt-3 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                  {faq.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <Footer />
     </>
   );

@@ -4,7 +4,7 @@ import { useState, useCallback } from 'react';
 import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import { formatFileSize, generateId } from '../../utils/format';
-import type { Locale } from '../../i18n/config';
+import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { ConvertImageTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
 type TargetFormat = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/bmp';
@@ -149,6 +149,7 @@ export default function ConvertImage({ locale, t, editorial }: Props) {
 
   const allDone = images.length > 0 && images.every((i) => i.converted);
   const isLossy = targetFormat === 'image/jpeg' || targetFormat === 'image/webp';
+  const toolSlug = toolDefs.find((td) => td.id === 'convert-image')!.slugs[locale];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -160,7 +161,7 @@ export default function ConvertImage({ locale, t, editorial }: Props) {
             '@type': 'WebApplication',
             name: t.title,
             description: t.description,
-            url: `https://slimpdf.org/${locale}`,
+            url: `https://slimpdf.org/${locale}/${toolSlug}`,
             applicationCategory: 'UtilityApplication',
             operatingSystem: 'Any',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

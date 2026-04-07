@@ -6,7 +6,7 @@ import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize, percentReduction } from '../../utils/format';
-import type { Locale } from '../../i18n/config';
+import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { ToolTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
 type CompressionLevel = 'low' | 'medium' | 'high';
@@ -99,7 +99,8 @@ export default function CompressPDF({ locale, t, editorial }: Props) {
     setPageCount(0);
   }
 
-  const baseUrl = `https://slimpdf.org/${locale === 'en' ? '' : locale + '/'}${locale === 'en' ? 'compress-pdf' : ''}`;
+  const toolSlug = toolDefs.find((t) => t.id === 'compress-pdf')!.slugs[locale];
+  const baseUrl = `https://slimpdf.org/${locale}/${toolSlug}`;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -111,7 +112,7 @@ export default function CompressPDF({ locale, t, editorial }: Props) {
             '@type': 'WebApplication',
             name: t.title,
             description: t.description,
-            url: `https://slimpdf.org/${locale}/${locale === 'en' ? 'compress-pdf' : ''}`,
+            url: baseUrl,
             applicationCategory: 'UtilityApplication',
             operatingSystem: 'Any',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

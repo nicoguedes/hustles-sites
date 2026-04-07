@@ -7,7 +7,7 @@ import FileList from '../FileList';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize, generateId } from '../../utils/format';
-import type { Locale } from '../../i18n/config';
+import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { MergeToolTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
 interface FileItem {
@@ -106,6 +106,7 @@ export default function MergePDF({ locale, t, editorial }: Props) {
   }
 
   const totalSize = files.reduce((sum, f) => sum + f.file.size, 0);
+  const toolSlug = toolDefs.find((td) => td.id === 'merge-pdf')!.slugs[locale];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -117,7 +118,7 @@ export default function MergePDF({ locale, t, editorial }: Props) {
             '@type': 'WebApplication',
             name: t.title,
             description: t.description,
-            url: `https://slimpdf.org/${locale}`,
+            url: `https://slimpdf.org/${locale}/${toolSlug}`,
             applicationCategory: 'UtilityApplication',
             operatingSystem: 'Any',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

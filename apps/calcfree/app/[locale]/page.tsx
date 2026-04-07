@@ -131,6 +131,52 @@ export default async function LocaleHomePage({
           </div>
         </div>
       </section>
+
+      {/* How it Works */}
+      <section className="mx-auto max-w-5xl px-4 py-16">
+        <h2 className="mb-10 text-center text-2xl font-bold text-gray-900 dark:text-white">
+          {dict.home.howItWorksTitle}
+        </h2>
+        <div className="grid gap-8 md:grid-cols-3">
+          {dict.home.howItWorksSteps.map((step, i) => (
+            <div key={i} className="text-center">
+              <div className={`mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-${cfg.accentColor}-100 text-${cfg.accentColor}-700 text-xl font-bold dark:bg-${cfg.accentColor}-900/30 dark:text-${cfg.accentColor}-400`}>
+                {i + 1}
+              </div>
+              <h3 className="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
+                {step.title}
+              </h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                {step.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="border-t border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900/50">
+        <div className="mx-auto max-w-3xl px-4 py-16">
+          <h2 className="mb-8 text-center text-2xl font-bold text-gray-900 dark:text-white">
+            {dict.home.faqTitle}
+          </h2>
+          <div className="space-y-6">
+            {dict.home.faqs.map((faq, i) => (
+              <details key={i} className="group rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <summary className="flex cursor-pointer items-center justify-between font-semibold text-gray-900 dark:text-white">
+                  {faq.q}
+                  <svg className="h-5 w-5 shrink-0 text-gray-500 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </summary>
+                <p className="mt-3 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                  {faq.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
     </>
   );
 }

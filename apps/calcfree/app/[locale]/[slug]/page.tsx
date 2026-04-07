@@ -8,6 +8,16 @@ import { Percentage } from '../../components/calculators/Percentage';
 import { Salary } from '../../components/calculators/Salary';
 import { BMI } from '../../components/calculators/BMI';
 import { Mortgage } from '../../components/calculators/Mortgage';
+import { AgeCalculator } from '../../components/calculators/AgeCalculator';
+import { DateDifference } from '../../components/calculators/DateDifference';
+import { TipCalculator } from '../../components/calculators/TipCalculator';
+import { DiscountCalculator } from '../../components/calculators/DiscountCalculator';
+import { UnitConverter } from '../../components/calculators/UnitConverter';
+import { FuelCost } from '../../components/calculators/FuelCost';
+import { CurrencyConverter } from '../../components/calculators/CurrencyConverter';
+import { TimezoneConverter } from '../../components/calculators/TimezoneConverter';
+import { RetirementCalculator } from '../../components/calculators/RetirementCalculator';
+import { CalorieCalculator } from '../../components/calculators/CalorieCalculator';
 import { SEOContentSection } from '../../components/SEOContent';
 
 // PT-BR specific — dynamic imports
@@ -37,19 +47,23 @@ export async function generateMetadata({
   const cfg = localeConfig[locale];
 
   // Get SEO data from dictionary based on component name
-  const seoKey = tool.component === 'CompoundInterest' ? 'compoundInterest'
-    : tool.component === 'Loan' ? 'loan'
-    : tool.component === 'Percentage' ? 'percentage'
-    : tool.component === 'Salary' ? 'salary'
-    : tool.component === 'BMI' ? 'bmi'
-    : tool.component === 'Mortgage' ? 'mortgage'
-    : null;
+  const componentToKey: Record<string, string> = {
+    CompoundInterest: 'compoundInterest', Loan: 'loan', Percentage: 'percentage',
+    Salary: 'salary', BMI: 'bmi', Mortgage: 'mortgage',
+    AgeCalculator: 'ageCalculator', DateDifference: 'dateDifference',
+    TipCalculator: 'tipCalculator', DiscountCalculator: 'discountCalculator',
+    UnitConverter: 'unitConverter', FuelCost: 'fuelCost',
+    CurrencyConverter: 'currencyConverter', TimezoneConverter: 'timezoneConverter',
+    RetirementCalculator: 'retirementCalculator', CalorieCalculator: 'calorieCalculator',
+  };
+  const seoKey = componentToKey[tool.component] || null;
 
   // For PT-BR specific tools, use card titles
   const card = dict.cards.find(c => c.id === tool.id);
-  const title = seoKey ? dict[seoKey].seoTitle : (card?.title || tool.id);
-  const description = seoKey ? dict[seoKey].seoDescription : (card?.description || '');
-  const keywords = seoKey ? dict[seoKey].seoKeywords : [];
+  const dictSection = seoKey ? (dict as Record<string, any>)[seoKey] : null;
+  const title = dictSection?.seoTitle || card?.title || tool.id;
+  const description = dictSection?.seoDescription || card?.description || '';
+  const keywords = dictSection?.seoKeywords || [];
 
   return {
     title,
@@ -122,6 +136,36 @@ export default async function ToolPage({
       break;
     case 'Financiamento':
       calculatorElement = <FinanciamentoComponent />;
+      break;
+    case 'AgeCalculator':
+      calculatorElement = <AgeCalculator locale={locale} t={dict.ageCalculator} />;
+      break;
+    case 'DateDifference':
+      calculatorElement = <DateDifference locale={locale} t={dict.dateDifference} />;
+      break;
+    case 'TipCalculator':
+      calculatorElement = <TipCalculator locale={locale} t={dict.tipCalculator} />;
+      break;
+    case 'DiscountCalculator':
+      calculatorElement = <DiscountCalculator locale={locale} t={dict.discountCalculator} />;
+      break;
+    case 'UnitConverter':
+      calculatorElement = <UnitConverter locale={locale} t={dict.unitConverter} />;
+      break;
+    case 'FuelCost':
+      calculatorElement = <FuelCost locale={locale} t={dict.fuelCost} />;
+      break;
+    case 'CurrencyConverter':
+      calculatorElement = <CurrencyConverter locale={locale} t={dict.currencyConverter} />;
+      break;
+    case 'TimezoneConverter':
+      calculatorElement = <TimezoneConverter locale={locale} t={dict.timezoneConverter} />;
+      break;
+    case 'RetirementCalculator':
+      calculatorElement = <RetirementCalculator locale={locale} t={dict.retirementCalculator} />;
+      break;
+    case 'CalorieCalculator':
+      calculatorElement = <CalorieCalculator locale={locale} t={dict.calorieCalculator} />;
       break;
     default:
       notFound();
