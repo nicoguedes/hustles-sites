@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Ordenar Texto em Ordem Alfabética Online',
+  title: 'Ordem Alfabética Online Grátis - Ordenar Lista de Palavras | GeradorFacil',
   description:
-    'Ordene listas de palavras, nomes ou itens em ordem alfabética online. Opções para crescente, decrescente, remover duplicatas e linhas vazias.',
+    'Ordene listas de palavras, nomes ou itens em ordem alfabética crescente ou decrescente, com remoção de duplicatas. Sem cadastro, 100% local.',
   keywords: [
     'ordem alfabética',
     'ordenar texto online',
@@ -12,10 +12,14 @@ export const metadata: Metadata = {
     'organizar palavras',
     'ordenar nomes',
     'classificar lista',
+    'ordem crescente decrescente',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/ferramentas/ordem-alfabetica',
+  },
   openGraph: {
-    title: 'Ordenar Texto em Ordem Alfabética Online',
-    description: 'Ordene listas de palavras e nomes em ordem alfabética online.',
+    title: 'Ordem Alfabética Online Grátis - Ordenar Lista de Palavras',
+    description: 'Ordene listas em ordem alfabética crescente ou decrescente. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/ferramentas/ordem-alfabetica',
   },
 };

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Sorteador de Números Online',
+  title: 'Sorteador de Números Online Grátis - Rifas e Sorteios | GeradorFacil',
   description:
-    'Sorteie números aleatórios online com animação. Ideal para rifas, bingos, sorteios e loterias. Sem repetição, rápido e gratuito.',
+    'Sorteie números aleatórios sem repetição com animação visual. Ideal para rifas, bingos e loterias, sem cadastro, processamento 100% local.',
   keywords: [
     'sorteador de números',
     'sorteio online',
@@ -12,10 +12,14 @@ export const metadata: Metadata = {
     'sorteio de números aleatórios',
     'rifa online',
     'bingo online',
+    'sorteio sem repetição',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/ferramentas/sorteador',
+  },
   openGraph: {
-    title: 'Sorteador de Números Online',
-    description: 'Sorteie números aleatórios com animação. Ideal para rifas e sorteios.',
+    title: 'Sorteador de Números Online Grátis - Rifas e Sorteios',
+    description: 'Sorteie números aleatórios para rifas e sorteios. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/ferramentas/sorteador',
   },
 };

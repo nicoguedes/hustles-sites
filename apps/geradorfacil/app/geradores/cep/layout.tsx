@@ -1,21 +1,25 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gerador de CEP Válido Online Grátis',
+  title: 'Gerador de CEP Online Grátis - Códigos Postais Válidos | GeradorFacil',
   description:
-    'Gere números de CEP válidos para testes e desenvolvimento. Código postal brasileiro com informação de região. Gerador online e gratuito.',
+    'Gere CEPs válidos pelo padrão dos Correios com identificação de região. Ideal para QA e testes de software, sem cadastro, processamento 100% local.',
   keywords: [
     'gerador de cep',
     'gerar cep válido',
     'cep para teste',
-    'cep falso',
-    'gerar cep online',
+    'cep online',
     'gerador de cep grátis',
     'código postal brasileiro',
+    'cep correios',
+    'cep por região',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/geradores/cep',
+  },
   openGraph: {
-    title: 'Gerador de CEP Válido Online Grátis',
-    description: 'Gere números de CEP válidos para testes e desenvolvimento.',
+    title: 'Gerador de CEP Online Grátis - Códigos Postais Válidos',
+    description: 'Gere CEPs válidos no padrão dos Correios. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/cep',
   },
 };

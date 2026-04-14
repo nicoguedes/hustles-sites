@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Inverter Texto Online - Espelhar Palavras e Frases',
+  title: 'Inverter Texto Online Grátis - Espelhar Palavras e Frases | GeradorFacil',
   description:
-    'Inverta textos online gratuitamente. Inverta caracteres, palavras ou linhas. Ideal para brincadeiras, criptografia simples e desafios.',
+    'Inverta caracteres, palavras ou linhas de qualquer texto instantaneamente. Sem cadastro, processamento 100% local no navegador, 100% grátis.',
   keywords: [
     'inverter texto',
     'texto invertido',
@@ -13,9 +13,12 @@ export const metadata: Metadata = {
     'inverter frases',
     'texto reverso',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/ferramentas/inverter-texto',
+  },
   openGraph: {
-    title: 'Inverter Texto Online - Espelhar Palavras e Frases',
-    description: 'Inverta textos, palavras e linhas online gratuitamente.',
+    title: 'Inverter Texto Online Grátis - Espelhar Palavras e Frases',
+    description: 'Inverta caracteres, palavras ou linhas. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/ferramentas/inverter-texto',
   },
 };

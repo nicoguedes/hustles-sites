@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 function removeAccents(text: string): string {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -72,7 +73,19 @@ export default function RemoverAcentosPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({"@context":"https://schema.org","@type":"HowTo","name":"Como remover acentos de texto","description":"Passo a passo para usar o Remover Acentos.","step":[{"@type":"HowToStep","position":1,"name":"Passo 1","text":"Cole ou digite o texto com acentos"},{"@type":"HowToStep","position":2,"name":"Passo 2","text":"A remoção é instantânea"},{"@type":"HowToStep","position":3,"name":"Passo 3","text":"Visualize o texto sem acentuação"},{"@type":"HowToStep","position":4,"name":"Passo 4","text":"Copie o resultado para usar"}]}),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumbs items={[
+          { name: 'Início', href: '/' },
+          { name: 'Ferramentas', href: '/ferramentas' },
+          { name: "Remover Acentos", href: '/ferramentas/remover-acentos' },
+        ]} />
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
             Remover Acentos de Texto

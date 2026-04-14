@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 function generateUUIDv4(): string {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -105,7 +106,19 @@ export default function GeradorUUIDPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({"@context":"https://schema.org","@type":"HowTo","name":"Como gerar um UUID v4","description":"Passo a passo para usar o Gerador de UUID.","step":[{"@type":"HowToStep","position":1,"name":"Passo 1","text":"Escolha a quantidade de UUIDs"},{"@type":"HowToStep","position":2,"name":"Passo 2","text":"Clique em \"Gerar UUID\""},{"@type":"HowToStep","position":3,"name":"Passo 3","text":"Visualize os identificadores únicos"},{"@type":"HowToStep","position":4,"name":"Passo 4","text":"Copie individualmente ou todos juntos"}]}),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumbs items={[
+          { name: 'Início', href: '/' },
+          { name: 'Geradores', href: '/geradores' },
+          { name: "Gerador de UUID", href: '/geradores/uuid' },
+        ]} />
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
             Gerador de UUID

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gerador de Inscrição Estadual Válida Online Grátis',
+  title: 'Gerador de Inscrição Estadual Online Grátis - Válida por Estado | GeradorFacil',
   description:
-    'Gere números de Inscrição Estadual válidos para testes e desenvolvimento. Gerador online, gratuito e rápido. Suporte ao formato de São Paulo e outros estados.',
+    'Gere inscrições estaduais válidas com dígito verificador por estado (SP, RJ, MG e mais). Sem cadastro, processamento 100% local no navegador.',
   keywords: [
     'gerador de inscrição estadual',
     'gerar inscrição estadual válida',
@@ -12,10 +12,14 @@ export const metadata: Metadata = {
     'gerador ie online',
     'inscrição estadual fictícia',
     'gerador ie grátis',
+    'ie por estado',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/geradores/inscricao-estadual',
+  },
   openGraph: {
-    title: 'Gerador de Inscrição Estadual Válida Online Grátis',
-    description: 'Gere números de Inscrição Estadual válidos para testes e desenvolvimento.',
+    title: 'Gerador de Inscrição Estadual Online Grátis - Válida por Estado',
+    description: 'Gere IEs válidas por estado com dígito verificador. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/inscricao-estadual',
   },
 };

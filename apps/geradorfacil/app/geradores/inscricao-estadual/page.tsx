@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 const estados: Record<string, { nome: string; tamanho: number; formato: string }> = {
   SP: { nome: 'São Paulo', tamanho: 12, formato: 'XXX.XXX.XXX.XXX' },
@@ -181,7 +182,19 @@ export default function GeradorInscricaoEstadualPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({"@context":"https://schema.org","@type":"HowTo","name":"Como gerar uma inscrição estadual válida","description":"Passo a passo para usar o Inscrição Estadual.","step":[{"@type":"HowToStep","position":1,"name":"Passo 1","text":"Selecione o estado (UF)"},{"@type":"HowToStep","position":2,"name":"Passo 2","text":"Escolha a quantidade desejada"},{"@type":"HowToStep","position":3,"name":"Passo 3","text":"Clique em \"Gerar Inscrição Estadual\""},{"@type":"HowToStep","position":4,"name":"Passo 4","text":"Copie a inscrição gerada"}]}),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumbs items={[
+          { name: 'Início', href: '/' },
+          { name: 'Geradores', href: '/geradores' },
+          { name: "Inscrição Estadual", href: '/geradores/inscricao-estadual' },
+        ]} />
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
             Gerador de Inscrição Estadual

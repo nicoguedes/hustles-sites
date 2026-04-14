@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Remover Acentos de Texto Online',
+  title: 'Remover Acentos Online Grátis - Texto sem Acentuação | GeradorFacil',
   description:
-    'Remova acentos e caracteres especiais de textos em português online. Transforme á, é, í, ó, ú, ã, õ, ç em caracteres sem acento.',
+    'Remova acentos, cedilhas e caracteres especiais de textos em português usando normalização Unicode NFD. Sem cadastro, 100% local no navegador.',
   keywords: [
     'remover acentos',
     'tirar acentos online',
@@ -12,10 +12,14 @@ export const metadata: Metadata = {
     'remover cedilha',
     'normalizar texto',
     'remover caracteres especiais',
+    'unicode nfd',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/ferramentas/remover-acentos',
+  },
   openGraph: {
-    title: 'Remover Acentos de Texto Online',
-    description: 'Remova acentos e caracteres especiais de textos em português.',
+    title: 'Remover Acentos Online Grátis - Texto sem Acentuação',
+    description: 'Remova acentos e caracteres especiais via Unicode NFD. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/ferramentas/remover-acentos',
   },
 };

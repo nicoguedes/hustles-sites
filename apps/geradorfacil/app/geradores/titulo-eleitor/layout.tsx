@@ -1,21 +1,24 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gerador de Título de Eleitor Válido Online Grátis',
+  title: 'Gerador de Título de Eleitor Online Grátis - Válidos para Testes | GeradorFacil',
   description:
-    'Gere números de Título de Eleitor válidos para testes e desenvolvimento. Gerador de título eleitoral online, gratuito e rápido.',
+    'Gere títulos de eleitor válidos pelo algoritmo módulo 11 do TSE. Ideal para QA e testes de software, sem cadastro, processamento 100% local.',
   keywords: [
     'gerador de título de eleitor',
-    'gerar título de eleitor válido',
+    'gerar título de eleitor',
     'título de eleitor para teste',
-    'título eleitoral falso',
-    'gerar título de eleitor online',
-    'gerador de título eleitoral grátis',
-    'título de eleitor válido para teste',
+    'título eleitoral online',
+    'gerador título eleitoral',
+    'tse',
+    'algoritmo módulo 11',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/geradores/titulo-eleitor',
+  },
   openGraph: {
-    title: 'Gerador de Título de Eleitor Válido Online Grátis',
-    description: 'Gere números de Título de Eleitor válidos para testes e desenvolvimento.',
+    title: 'Gerador de Título de Eleitor Online Grátis - Válidos para Testes',
+    description: 'Gere títulos de eleitor válidos pelo módulo 11 do TSE. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/titulo-eleitor',
   },
 };

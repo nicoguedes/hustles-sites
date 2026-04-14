@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gerador de Certidão (Nascimento, Casamento, Óbito) Online Grátis',
+  title: 'Gerador de Certidão Online Grátis - Matrícula CNJ Válida | GeradorFacil',
   description:
-    'Gere números de matrícula de certidão de nascimento, casamento ou óbito válidos para testes e desenvolvimento. Gerador online, gratuito e rápido.',
+    'Gere matrículas de certidão de nascimento, casamento e óbito no padrão CNJ de 32 dígitos. Sem cadastro, processamento 100% local no navegador.',
   keywords: [
     'gerador de certidão',
     'gerar certidão de nascimento',
@@ -11,12 +11,15 @@ export const metadata: Metadata = {
     'gerador de certidão de casamento',
     'gerador de certidão de óbito',
     'matrícula de certidão',
-    'gerador de certidão grátis',
-    'número de certidão para teste',
+    'padrão cnj',
+    'provimento 3/2009',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/geradores/certidao',
+  },
   openGraph: {
-    title: 'Gerador de Certidão (Nascimento, Casamento, Óbito) Online Grátis',
-    description: 'Gere números de matrícula de certidão válidos para testes e desenvolvimento.',
+    title: 'Gerador de Certidão Online Grátis - Matrícula CNJ Válida',
+    description: 'Gere matrículas CNJ de 32 dígitos para certidões. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/certidao',
   },
 };

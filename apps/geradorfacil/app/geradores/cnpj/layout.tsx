@@ -1,20 +1,24 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gerador de CNPJ Válido Online Grátis',
+  title: 'Gerador de CNPJ Online Grátis - Números Válidos para Testes | GeradorFacil',
   description:
-    'Gere números de CNPJ válidos para testes e desenvolvimento. Gerador de CNPJ online, gratuito e rápido. Com ou sem formatação.',
+    'Gere CNPJs válidos pelo algoritmo módulo 11 da Receita Federal. Com ou sem formatação, sem cadastro, processamento 100% local no navegador.',
   keywords: [
     'gerador de cnpj',
     'gerar cnpj válido',
     'cnpj para teste',
-    'cnpj falso',
-    'gerar cnpj online',
+    'cnpj online',
     'gerador de cnpj grátis',
+    'algoritmo módulo 11',
+    'receita federal',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/geradores/cnpj',
+  },
   openGraph: {
-    title: 'Gerador de CNPJ Válido Online Grátis',
-    description: 'Gere números de CNPJ válidos para testes e desenvolvimento.',
+    title: 'Gerador de CNPJ Online Grátis - Números Válidos para Testes',
+    description: 'Gere CNPJs válidos pelo algoritmo módulo 11. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/cnpj',
   },
 };

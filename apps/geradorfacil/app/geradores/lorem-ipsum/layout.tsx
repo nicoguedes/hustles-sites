@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gerador de Lorem Ipsum Online Grátis',
+  title: 'Gerador de Texto Lorem Ipsum Online Grátis - Placeholder | GeradorFacil',
   description:
-    'Gere texto Lorem Ipsum para seus projetos de design e desenvolvimento. Escolha entre parágrafos, frases ou palavras.',
+    'Gere texto placeholder Lorem Ipsum por palavras, frases ou parágrafos. Ideal para protótipos e mockups, sem cadastro, 100% local no navegador.',
   keywords: [
     'gerador de lorem ipsum',
     'texto placeholder',
@@ -11,10 +11,15 @@ export const metadata: Metadata = {
     'texto de exemplo',
     'gerar lorem ipsum',
     'texto provisório',
+    'gerador de texto',
+    'mockup texto',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/geradores/lorem-ipsum',
+  },
   openGraph: {
-    title: 'Gerador de Lorem Ipsum Online Grátis',
-    description: 'Gere texto placeholder para seus projetos.',
+    title: 'Gerador de Texto Lorem Ipsum Online Grátis - Placeholder',
+    description: 'Gere texto Lorem Ipsum por palavras, frases ou parágrafos. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/lorem-ipsum',
   },
 };

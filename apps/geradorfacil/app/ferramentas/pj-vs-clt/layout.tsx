@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Calculadora PJ vs CLT 2025 — Compare Salários',
+  title: 'Calculadora PJ vs CLT Online Grátis - Compare Salário Líquido | GeradorFacil',
   description:
-    'Compare o salário líquido entre PJ e CLT. Calcule impostos, INSS, FGTS, férias, 13º e descubra qual compensa mais. Atualizado para 2025.',
+    'Compare salário líquido PJ e CLT com INSS, FGTS, IRRF, férias e 13º. Atualizado para a tabela vigente, sem cadastro, 100% local no navegador.',
   keywords: [
     'calculadora pj vs clt',
     'pj ou clt',
@@ -14,10 +14,13 @@ export const metadata: Metadata = {
     'simples nacional',
     'clt ou pj qual compensa',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/ferramentas/pj-vs-clt',
+  },
   openGraph: {
-    title: 'Calculadora PJ vs CLT 2025 — Compare Salários',
+    title: 'Calculadora PJ vs CLT Online Grátis - Compare Salário Líquido',
     description:
-      'Compare o salário líquido entre PJ e CLT. Impostos, INSS, FGTS, férias, 13º. Gratuito.',
+      'Compare PJ e CLT com INSS, FGTS, IRRF, férias e 13º. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/ferramentas/pj-vs-clt',
   },
 };

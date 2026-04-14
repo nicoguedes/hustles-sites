@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 const regioes: Record<string, string> = {
   '0': 'São Paulo (Grande SP)',
@@ -131,7 +132,19 @@ export default function GeradorCEPPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({"@context":"https://schema.org","@type":"HowTo","name":"Como gerar um CEP válido","description":"Passo a passo para usar o Gerador de CEP.","step":[{"@type":"HowToStep","position":1,"name":"Passo 1","text":"Escolha a região ou estado, se aplicável"},{"@type":"HowToStep","position":2,"name":"Passo 2","text":"Defina a quantidade"},{"@type":"HowToStep","position":3,"name":"Passo 3","text":"Clique em \"Gerar CEP\""},{"@type":"HowToStep","position":4,"name":"Passo 4","text":"Copie o CEP gerado"}]}),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumbs items={[
+          { name: 'Início', href: '/' },
+          { name: 'Geradores', href: '/geradores' },
+          { name: "Gerador de CEP", href: '/geradores/cep' },
+        ]} />
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
             Gerador de CEP

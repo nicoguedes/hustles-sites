@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gerador de Senha Forte e Segura Online',
+  title: 'Gerador de Senha Online Grátis - Senhas Fortes e Seguras | GeradorFacil',
   description:
-    'Gere senhas fortes e seguras online gratuitamente. Escolha o tamanho, tipos de caracteres e veja a força da sua senha.',
+    'Crie senhas fortes e aleatórias com letras, números e símbolos. Sem cadastro, processamento 100% local no navegador, 100% grátis.',
   keywords: [
     'gerador de senha',
     'gerar senha segura',
@@ -11,10 +11,14 @@ export const metadata: Metadata = {
     'gerador de senha online',
     'criar senha segura',
     'senha aleatória',
+    'gerador senha grátis',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/geradores/senha',
+  },
   openGraph: {
-    title: 'Gerador de Senha Forte e Segura Online',
-    description: 'Crie senhas fortes e seguras com opções de personalização.',
+    title: 'Gerador de Senha Online Grátis - Senhas Fortes e Seguras',
+    description: 'Crie senhas fortes e aleatórias. Gratuito, sem cadastro, processamento 100% local.',
     url: 'https://geradorfacil.com/geradores/senha',
   },
 };

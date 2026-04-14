@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 const UNIDADES = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove'];
 const ESPECIAIS = ['dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
@@ -180,7 +181,19 @@ export default function NumeroExtensoPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({"@context":"https://schema.org","@type":"HowTo","name":"Como converter número para extenso","description":"Passo a passo para usar o Número por Extenso.","step":[{"@type":"HowToStep","position":1,"name":"Passo 1","text":"Digite o número no campo"},{"@type":"HowToStep","position":2,"name":"Passo 2","text":"A conversão é feita automaticamente"},{"@type":"HowToStep","position":3,"name":"Passo 3","text":"Veja o número escrito por extenso"},{"@type":"HowToStep","position":4,"name":"Passo 4","text":"Copie o resultado"}]}),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumbs items={[
+          { name: 'Início', href: '/' },
+          { name: 'Ferramentas', href: '/ferramentas' },
+          { name: "Número por Extenso", href: '/ferramentas/numero-extenso' },
+        ]} />
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
             Número por Extenso

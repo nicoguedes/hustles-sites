@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gerador de Números Aleatórios Online',
+  title: 'Gerador de Números Aleatórios Online Grátis - Random com Intervalo | GeradorFacil',
   description:
-    'Gere números aleatórios online gratuitamente. Defina intervalo mínimo e máximo, quantidade, ordene e controle duplicatas.',
+    'Gere números aleatórios online com intervalo mínimo e máximo, ordenação e controle de duplicatas. Sem cadastro, processamento 100% local.',
   keywords: [
     'gerador de números aleatórios',
     'número aleatório online',
@@ -12,10 +12,14 @@ export const metadata: Metadata = {
     'números randômicos',
     'gerador de números',
     'random number generator',
+    'número aleatório com intervalo',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/geradores/numeros',
+  },
   openGraph: {
-    title: 'Gerador de Números Aleatórios Online',
-    description: 'Gere números aleatórios com intervalo, quantidade e opções personalizáveis.',
+    title: 'Gerador de Números Aleatórios Online Grátis - Random com Intervalo',
+    description: 'Gere números aleatórios com intervalo personalizado. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/numeros',
   },
 };

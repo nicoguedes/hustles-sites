@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Conversor de Maiúsculas e Minúsculas Online',
+  title: 'Maiúsculas e Minúsculas Online Grátis - Conversor de Caixa | GeradorFacil',
   description:
-    'Converta textos para MAIÚSCULAS, minúsculas, Título, Primeira Maiúscula e aLtErNaDo online gratuitamente. Ferramenta rápida e fácil.',
+    'Converta textos para MAIÚSCULAS, minúsculas, Título e aLtErNaDo instantaneamente. Sem cadastro, processamento 100% local no navegador.',
   keywords: [
     'conversor maiúsculas minúsculas',
     'converter texto maiúscula',
@@ -13,9 +13,12 @@ export const metadata: Metadata = {
     'case converter português',
     'transformar texto',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/ferramentas/maiusculas-minusculas',
+  },
   openGraph: {
-    title: 'Conversor de Maiúsculas e Minúsculas Online',
-    description: 'Converta textos para MAIÚSCULAS, minúsculas, Título e mais.',
+    title: 'Maiúsculas e Minúsculas Online Grátis - Conversor de Caixa',
+    description: 'Converta textos para MAIÚSCULAS, minúsculas e mais. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/ferramentas/maiusculas-minusculas',
   },
 };

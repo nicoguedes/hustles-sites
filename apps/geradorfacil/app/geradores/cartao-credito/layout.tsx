@@ -1,21 +1,25 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gerador de Cartão de Crédito Válido Online Grátis',
+  title: 'Gerador de Cartão de Crédito Online Grátis - Algoritmo Luhn | GeradorFacil',
   description:
-    'Gere números de cartão de crédito válidos para testes e desenvolvimento. Visa, Mastercard e Amex. Algoritmo de Luhn. Gerador online e gratuito.',
+    'Gere números de cartão de crédito Visa, Mastercard e Amex válidos pelo algoritmo de Luhn. Sem cadastro, processamento 100% local no navegador.',
   keywords: [
     'gerador de cartão de crédito',
     'gerar cartão de crédito válido',
     'cartão de crédito para teste',
     'gerador visa mastercard',
-    'número de cartão falso',
+    'cartão para teste online',
     'gerador cartão grátis',
     'algoritmo de luhn',
+    'cartão amex teste',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/geradores/cartao-credito',
+  },
   openGraph: {
-    title: 'Gerador de Cartão de Crédito Válido Online Grátis',
-    description: 'Gere números de cartão de crédito válidos para testes e desenvolvimento.',
+    title: 'Gerador de Cartão de Crédito Online Grátis - Algoritmo Luhn',
+    description: 'Gere cartões Visa, Mastercard e Amex pelo algoritmo de Luhn. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/cartao-credito',
   },
 };

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 type CertidaoType = 'nascimento' | 'casamento' | 'obito';
 
@@ -163,7 +164,19 @@ export default function GeradorCertidaoPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({"@context":"https://schema.org","@type":"HowTo","name":"Como gerar uma matrícula de certidão CNJ","description":"Passo a passo para usar o Gerador de Certidão.","step":[{"@type":"HowToStep","position":1,"name":"Passo 1","text":"Escolha o tipo (nascimento, casamento ou óbito)"},{"@type":"HowToStep","position":2,"name":"Passo 2","text":"Marque se deseja com formatação"},{"@type":"HowToStep","position":3,"name":"Passo 3","text":"Defina a quantidade"},{"@type":"HowToStep","position":4,"name":"Passo 4","text":"Clique em \"Gerar Certidão\" e copie o resultado"}]}),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumbs items={[
+          { name: 'Início', href: '/' },
+          { name: 'Geradores', href: '/geradores' },
+          { name: "Gerador de Certidão", href: '/geradores/certidao' },
+        ]} />
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
             Gerador de Certidão
@@ -298,6 +311,48 @@ export default function GeradorCertidaoPage() {
                 Para fins de teste e desenvolvimento apenas. Os números gerados são matematicamente válidos, mas não correspondem a certidões reais. A falsificação de certidão de registro civil é crime previsto no Código Penal Brasileiro.
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Specific Type Pages */}
+        <div className="mt-6">
+          <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+            Páginas específicas por tipo de certidão
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <a
+              href="/geradores/certidao-nascimento"
+              className="group p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-md transition-all"
+            >
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
+                Certidão de Nascimento
+              </h3>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Tipo de acervo 01 — formato CNJ
+              </p>
+            </a>
+            <a
+              href="/geradores/certidao-casamento"
+              className="group p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-md transition-all"
+            >
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
+                Certidão de Casamento
+              </h3>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Tipo de acervo 02 — formato CNJ
+              </p>
+            </a>
+            <a
+              href="/geradores/certidao-obito"
+              className="group p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-md transition-all"
+            >
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
+                Certidão de Óbito
+              </h3>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Tipo de acervo 03 — formato CNJ
+              </p>
+            </a>
           </div>
         </div>
 

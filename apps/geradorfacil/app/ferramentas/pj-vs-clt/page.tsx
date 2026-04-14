@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { calcINSS, calcIRRF, calcSimplesNacional, SIMPLES_ANEXO_III, SIMPLES_ANEXO_V, SALARIO_MINIMO, IR_DEDUCAO_DEPENDENTE, MoneyInput } from '@hustles/ui';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 const fmt = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
@@ -118,7 +119,30 @@ export default function PJvsCLTPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'HowTo',
+            name: 'Como comparar PJ e CLT',
+            description: 'Passo a passo para usar a calculadora PJ vs CLT.',
+            step: [
+              { '@type': 'HowToStep', position: 1, name: 'Passo 1', text: 'Insira o salário CLT bruto' },
+              { '@type': 'HowToStep', position: 2, name: 'Passo 2', text: 'Insira o valor da proposta PJ' },
+              { '@type': 'HowToStep', position: 3, name: 'Passo 3', text: 'Configure benefícios e dependentes' },
+              { '@type': 'HowToStep', position: 4, name: 'Passo 4', text: 'Veja a comparação detalhada do líquido' },
+            ],
+          }),
+        }}
+      />
+
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumbs items={[
+          { name: 'Início', href: '/' },
+          { name: 'Calculadoras', href: '/calculadoras' },
+          { name: 'PJ vs CLT', href: '/ferramentas/pj-vs-clt' },
+        ]} />
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
             Calculadora PJ vs CLT

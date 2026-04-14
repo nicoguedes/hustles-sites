@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 function generateNumbers(
   min: number,
@@ -112,7 +113,19 @@ export default function GeradorNumerosPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({"@context":"https://schema.org","@type":"HowTo","name":"Como gerar números aleatórios","description":"Passo a passo para usar o Gerador de Números.","step":[{"@type":"HowToStep","position":1,"name":"Passo 1","text":"Defina o intervalo mínimo e máximo"},{"@type":"HowToStep","position":2,"name":"Passo 2","text":"Escolha a quantidade"},{"@type":"HowToStep","position":3,"name":"Passo 3","text":"Configure ordenação e duplicatas se desejar"},{"@type":"HowToStep","position":4,"name":"Passo 4","text":"Clique em \"Gerar Números\""}]}),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumbs items={[
+          { name: 'Início', href: '/' },
+          { name: 'Geradores', href: '/geradores' },
+          { name: "Gerador de Números", href: '/geradores/numeros' },
+        ]} />
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
             Gerador de Números Aleatórios

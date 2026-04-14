@@ -1,22 +1,25 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gerador de PIS/PASEP Válido Online Grátis',
+  title: 'Gerador de PIS/PASEP Online Grátis - Números Válidos | GeradorFacil',
   description:
-    'Gere números de PIS/PASEP válidos para testes e desenvolvimento. Gerador de PIS/PASEP online, gratuito e rápido. Com ou sem formatação.',
+    'Gere PIS/PASEP/NIT válidos pelo algoritmo módulo 11 da Caixa Econômica. Ideal para testes de software, sem cadastro, processamento 100% local.',
   keywords: [
     'gerador de pis',
     'gerar pis válido',
     'pis para teste',
     'gerador de pasep',
-    'gerar pis online',
-    'gerador de pis grátis',
-    'pis pasep válido para teste',
+    'gerador pis online',
+    'pis pasep válido',
     'nit gerador',
+    'algoritmo módulo 11',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/geradores/pis-pasep',
+  },
   openGraph: {
-    title: 'Gerador de PIS/PASEP Válido Online Grátis',
-    description: 'Gere números de PIS/PASEP válidos para testes e desenvolvimento.',
+    title: 'Gerador de PIS/PASEP Online Grátis - Números Válidos',
+    description: 'Gere PIS/PASEP/NIT válidos pelo módulo 11. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/pis-pasep',
   },
 };

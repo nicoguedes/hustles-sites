@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import QRCode from 'qrcode';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 export default function GeradorQRCodePage() {
   const [text, setText] = useState('https://geradorfacil.com');
@@ -107,7 +108,19 @@ export default function GeradorQRCodePage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({"@context":"https://schema.org","@type":"HowTo","name":"Como criar um QR Code","description":"Passo a passo para usar o Gerador de QR Code.","step":[{"@type":"HowToStep","position":1,"name":"Passo 1","text":"Digite o texto ou URL desejado"},{"@type":"HowToStep","position":2,"name":"Passo 2","text":"Personalize as cores e o tamanho"},{"@type":"HowToStep","position":3,"name":"Passo 3","text":"Aguarde a pré-visualização do QR Code"},{"@type":"HowToStep","position":4,"name":"Passo 4","text":"Clique em \"Baixar PNG\" para salvar"}]}),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumbs items={[
+          { name: 'Início', href: '/' },
+          { name: 'Geradores', href: '/geradores' },
+          { name: "Gerador de QR Code", href: '/geradores/qr-code' },
+        ]} />
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
             Gerador de QR Code

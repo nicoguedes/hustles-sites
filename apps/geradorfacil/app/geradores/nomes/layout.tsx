@@ -1,21 +1,24 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gerador de Nomes Brasileiros Aleatórios Online',
+  title: 'Gerador de Nomes Brasileiros Online Grátis - Aleatórios para Personagens | GeradorFacil',
   description:
-    'Gere nomes brasileiros aleatórios para personagens, jogos, testes e projetos. Escolha gênero, quantidade e gere nomes completos com sobrenomes realistas.',
+    'Gere nomes brasileiros aleatórios completos com sobrenome, masculinos ou femininos. Sem cadastro, processamento 100% local, 100% grátis.',
   keywords: [
     'gerador de nomes',
     'nomes brasileiros aleatórios',
     'gerador de nomes fictícios',
     'nomes aleatórios brasileiros',
     'gerar nomes para personagens',
-    'nomes falsos brasileiros',
+    'nomes brasileiros completos',
     'gerador de nomes completos',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/geradores/nomes',
+  },
   openGraph: {
-    title: 'Gerador de Nomes Brasileiros Aleatórios Online',
-    description: 'Gere nomes brasileiros aleatórios para personagens, jogos e projetos.',
+    title: 'Gerador de Nomes Brasileiros Online Grátis - Aleatórios para Personagens',
+    description: 'Gere nomes brasileiros aleatórios para personagens, jogos e testes. Gratuito, sem cadastro.',
     url: 'https://geradorfacil.com/geradores/nomes',
   },
 };

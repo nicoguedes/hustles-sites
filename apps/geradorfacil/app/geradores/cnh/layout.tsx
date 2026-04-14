@@ -1,22 +1,25 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Gerador de CNH Válida Online Grátis',
+  title: 'Gerador de CNH Online Grátis - Números Válidos para Testes | GeradorFacil',
   description:
-    'Gere números de CNH (Carteira Nacional de Habilitação) válidos para testes e desenvolvimento. Gerador de CNH online, gratuito e rápido.',
+    'Gere CNHs válidas com dígito verificador oficial do Denatran. Ideal para QA e testes, sem cadastro, processamento 100% local no navegador.',
   keywords: [
     'gerador de cnh',
     'gerar cnh válida',
     'cnh para teste',
-    'cnh falsa',
-    'gerar cnh online',
+    'cnh online',
     'gerador de cnh grátis',
     'cnh válida para teste',
     'carteira de habilitação gerador',
+    'denatran',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com/geradores/cnh',
+  },
   openGraph: {
-    title: 'Gerador de CNH Válida Online Grátis',
-    description: 'Gere números de CNH válidos para testes e desenvolvimento.',
+    title: 'Gerador de CNH Online Grátis - Números Válidos para Testes',
+    description: 'Gere CNHs válidas com dígito verificador do Denatran. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/cnh',
   },
 };

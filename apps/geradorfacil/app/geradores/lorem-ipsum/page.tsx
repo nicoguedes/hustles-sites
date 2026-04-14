@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 const LOREM_WORDS = [
   'lorem', 'ipsum', 'dolor', 'sit', 'amet', 'consectetur', 'adipiscing', 'elit',
@@ -172,7 +173,19 @@ export default function GeradorLoremIpsumPage() {
         }}
       />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({"@context":"https://schema.org","@type":"HowTo","name":"Como gerar texto Lorem Ipsum","description":"Passo a passo para usar o Gerador de Texto.","step":[{"@type":"HowToStep","position":1,"name":"Passo 1","text":"Selecione o tipo (palavras, frases ou parágrafos)"},{"@type":"HowToStep","position":2,"name":"Passo 2","text":"Defina a quantidade desejada"},{"@type":"HowToStep","position":3,"name":"Passo 3","text":"Clique em \"Gerar Texto\""},{"@type":"HowToStep","position":4,"name":"Passo 4","text":"Copie e use no seu projeto"}]}),
+        }}
+      />
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumbs items={[
+          { name: 'Início', href: '/' },
+          { name: 'Geradores', href: '/geradores' },
+          { name: "Gerador de Texto", href: '/geradores/lorem-ipsum' },
+        ]} />
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
             Gerador de Lorem Ipsum

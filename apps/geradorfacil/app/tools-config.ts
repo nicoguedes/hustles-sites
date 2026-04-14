@@ -32,6 +32,7 @@ export const categories: ToolCategory[] = [
       { id: 'cartao-credito', title: 'Gerador de Cartão de Crédito', shortTitle: 'Cartão Crédito', description: 'Gere números de cartão de crédito para testes.', href: '/geradores/cartao-credito' },
       { id: 'conta-bancaria', title: 'Gerador de Conta Bancária', shortTitle: 'Conta Bancária', description: 'Gere números de conta bancária para testes.', href: '/geradores/conta-bancaria' },
       { id: 'cep', title: 'Gerador de CEP', shortTitle: 'CEP', description: 'Gere números de CEP válidos para testes.', href: '/geradores/cep' },
+      { id: 'recibo', title: 'Gerador de Recibo', shortTitle: 'Recibo', description: 'Crie recibos profissionais com valor por extenso e baixe em PDF.', href: '/geradores/recibo', badge: 'Novo' },
     ],
   },
   {
@@ -75,6 +76,8 @@ export const categories: ToolCategory[] = [
     title: 'Calculadoras',
     icon: 'calc',
     tools: [
+      { id: 'juros-compostos', title: 'Calculadora de Juros Compostos', shortTitle: 'Juros Compostos', description: 'Simule rendimentos com fórmula M = C(1+i)^t e aportes mensais.', href: '/calculadoras/juros-compostos', badge: 'Novo' },
+      { id: 'imc', title: 'Calculadora de IMC', shortTitle: 'IMC', description: 'Calcule o IMC e veja a classificação oficial da OMS.', href: '/calculadoras/imc' },
       { id: 'pj-vs-clt', title: 'Calculadora PJ vs CLT', shortTitle: 'PJ vs CLT', description: 'Compare os regimes PJ e CLT e descubra qual compensa mais.', href: '/ferramentas/pj-vs-clt' },
     ],
   },
