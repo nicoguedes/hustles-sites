@@ -15,12 +15,15 @@
     "build:custokm": "pnpm --filter @hustles/custokm build",
     "dev:vidtweak": "pnpm --filter vidtweak dev",
     "build:vidtweak": "pnpm --filter vidtweak build",
+    "dev:docsmei": "pnpm --filter @hustles/docsmei dev",
+    "build:docsmei": "pnpm --filter @hustles/docsmei build",
     "deploy:calcfree": "pnpm build:calcfree && wrangler pages deploy apps/calcfree/out --project-name calcfree --branch main --commit-dirty=true",
     "deploy:slimpdf": "pnpm build:slimpdf && wrangler pages deploy apps/slimpdf/out --project-name slimpdf --branch main --commit-dirty=true",
     "deploy:geradorfacil": "pnpm build:geradorfacil && wrangler pages deploy apps/geradorfacil/out --project-name geradorfacil --branch main --commit-dirty=true",
     "deploy:calculepro": "pnpm build:calculepro && wrangler pages deploy apps/calculepro/out --project-name calculepro --branch main --commit-dirty=true",
     "deploy:custokm": "pnpm build:custokm && wrangler pages deploy apps/custokm/out --project-name custokm --branch main --commit-dirty=true",
     "deploy:vidtweak": "pnpm build:vidtweak && wrangler pages deploy apps/vidtweak/out --project-name vidtweak --branch main --commit-dirty=true",
+    "deploy:docsmei": "pnpm build:docsmei && wrangler pages deploy apps/docsmei/out --project-name docsmei --branch main --commit-dirty=true",
     "lint": "turbo lint"
   },
   "devDependencies": {
