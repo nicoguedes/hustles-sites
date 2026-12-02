@@ -14,13 +14,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 1,
   });
 
-  // Locale homepages
+  // Locale homepages (/en is a duplicate of / and canonicalizes to it, so it is omitted)
   for (const locale of locales) {
+    if (locale === 'en') continue;
     entries.push({
       url: `${BASE_URL}/${locale}`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
-      priority: locale === 'en' ? 1 : 0.9,
+      priority: 0.9,
     });
   }
 

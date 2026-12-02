@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
-import { locales, localeConfig, tools as toolDefs, type Locale } from '../i18n/config';
+import type { Metadata } from 'next';
+import { locales, tools as toolDefs, ogLocale, localeHomeUrl, homeLanguageAlternates, type Locale } from '../i18n/config';
 import { getDictionary, type HomeEditorialContent } from '../i18n/dictionaries';
 
 const toolIcons: Record<string, React.ReactNode> = {
@@ -81,6 +82,38 @@ const toolIcons: Record<string, React.ReactNode> = {
   ),
 };
 
+export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
+  const locale = params.locale as Locale;
+  if (!locales.includes(locale)) return {};
+  const dict = getDictionary(locale);
+  const url = localeHomeUrl(locale);
+
+  return {
+    // Absolute: the layout template would otherwise append a second "| SlimPDF".
+    title: { absolute: dict.site.title },
+    alternates: {
+      // /en duplicates the root homepage; its canonical is https://slimpdf.org
+      canonical: url,
+      languages: homeLanguageAlternates(),
+    },
+    openGraph: {
+      title: dict.site.title,
+      description: dict.site.description,
+      url,
+      siteName: 'SlimPDF',
+      type: 'website',
+      locale: ogLocale[locale],
+      images: [{ url: 'https://slimpdf.org/og-image.jpg', width: 1200, height: 630, alt: dict.site.title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: dict.site.title,
+      description: dict.site.description,
+      images: ['https://slimpdf.org/og-image.jpg'],
+    },
+  };
+}
+
 export default function LocaleHomePage({ params }: { params: { locale: string } }) {
   const locale = params.locale as Locale;
   const dict = getDictionary(locale);
@@ -90,7 +123,7 @@ export default function LocaleHomePage({ params }: { params: { locale: string } 
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'SlimPDF',
-    url: `https://slimpdf.org/${locale}`,
+    url: localeHomeUrl(locale),
     description: dict.site.description,
     applicationCategory: 'UtilityApplication',
     operatingSystem: 'Any',

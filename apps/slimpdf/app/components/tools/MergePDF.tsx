@@ -7,6 +7,7 @@ import FileList from '../FileList';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize, generateId } from '../../utils/format';
+import { isPdfFile, loadPdf } from '../../utils/files';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { MergeToolTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -29,7 +30,7 @@ export default function MergePDF({ locale, t, editorial }: Props) {
   const [error, setError] = useState('');
 
   const handleFiles = useCallback((newFiles: File[]) => {
-    const pdfFiles = newFiles.filter((f) => f.type === 'application/pdf');
+    const pdfFiles = newFiles.filter(isPdfFile);
     if (pdfFiles.length === 0) {
       setError(t.errorInvalid);
       return;
@@ -79,7 +80,7 @@ export default function MergePDF({ locale, t, editorial }: Props) {
 
       for (let i = 0; i < files.length; i++) {
         const arrayBuffer = await files[i].file.arrayBuffer();
-        const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+        const srcDoc = await loadPdf(arrayBuffer);
         const pages = await mergedDoc.copyPages(srcDoc, srcDoc.getPageIndices());
         for (const page of pages) {
           mergedDoc.addPage(page);
@@ -134,6 +135,7 @@ export default function MergePDF({ locale, t, editorial }: Props) {
 
       <div className="max-w-3xl mx-auto space-y-6">
         <FileDropZone
+            locale={locale}
           accept=".pdf,application/pdf"
           multiple
           onFiles={handleFiles}

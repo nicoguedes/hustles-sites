@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { PDFDocument, degrees } from 'pdf-lib';
+import { degrees } from 'pdf-lib';
 import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize } from '../../utils/format';
+import { isPdfFile, loadPdf, normalizeRotation } from '../../utils/files';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -46,7 +47,7 @@ export default function RotatePDF({ locale, t, editorial }: Props) {
   const [error, setError] = useState('');
 
   const handleFiles = useCallback(async (newFiles: File[]) => {
-    const pdfFile = newFiles.find((f) => f.type === 'application/pdf');
+    const pdfFile = newFiles.find(isPdfFile);
     if (!pdfFile) {
       setError(t.errorInvalid);
       return;
@@ -57,7 +58,7 @@ export default function RotatePDF({ locale, t, editorial }: Props) {
 
     try {
       const arrayBuffer = await pdfFile.arrayBuffer();
-      const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const doc = await loadPdf(arrayBuffer);
       setTotalPages(doc.getPageCount());
     } catch {
       setError(t.errorFailed);
@@ -83,14 +84,14 @@ export default function RotatePDF({ locale, t, editorial }: Props) {
 
     try {
       const arrayBuffer = await file.arrayBuffer();
-      const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const doc = await loadPdf(arrayBuffer);
       setProgress(20);
 
       const pages = doc.getPages();
       for (let i = 0; i < pages.length; i++) {
         const page = pages[i];
         const currentRotation = page.getRotation().angle;
-        page.setRotation(degrees(currentRotation + angle));
+        page.setRotation(degrees(normalizeRotation(currentRotation + angle)));
         setProgress(20 + ((i + 1) / pages.length) * 60);
       }
 
@@ -134,6 +135,7 @@ export default function RotatePDF({ locale, t, editorial }: Props) {
       <div className="max-w-3xl mx-auto space-y-6">
         {!file ? (
           <FileDropZone
+            locale={locale}
             accept=".pdf,application/pdf"
             onFiles={handleFiles}
             label={t.dropLabel}

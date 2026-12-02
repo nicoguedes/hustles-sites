@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
+import { StandardFonts, rgb, degrees } from 'pdf-lib';
 import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize } from '../../utils/format';
+import { isPdfFile, loadPdf } from '../../utils/files';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { WatermarkToolTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -40,7 +41,7 @@ export default function WatermarkPDF({ locale, t, editorial }: Props) {
   const [error, setError] = useState('');
 
   const handleFiles = useCallback((newFiles: File[]) => {
-    const pdf = newFiles.find((f) => f.type === 'application/pdf');
+    const pdf = newFiles.find(isPdfFile);
     if (!pdf) {
       setError(t.errorInvalid);
       return;
@@ -63,7 +64,7 @@ export default function WatermarkPDF({ locale, t, editorial }: Props) {
 
     try {
       const arrayBuffer = await file.arrayBuffer();
-      const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const doc = await loadPdf(arrayBuffer);
       const font = await doc.embedFont(StandardFonts.Helvetica);
       setProgress(20);
 
@@ -181,6 +182,7 @@ export default function WatermarkPDF({ locale, t, editorial }: Props) {
       <div className="max-w-3xl mx-auto space-y-6">
         {!file ? (
           <FileDropZone
+            locale={locale}
             accept=".pdf,application/pdf"
             onFiles={handleFiles}
             label={t.dropLabel}

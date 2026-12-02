@@ -6,6 +6,7 @@ import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize } from '../../utils/format';
+import { isPdfFile, loadPdf } from '../../utils/files';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -70,7 +71,7 @@ export default function DeletePages({ locale, t, editorial }: Props) {
   const [error, setError] = useState('');
 
   const handleFiles = useCallback(async (newFiles: File[]) => {
-    const pdfFile = newFiles.find((f) => f.type === 'application/pdf');
+    const pdfFile = newFiles.find(isPdfFile);
     if (!pdfFile) {
       setError(t.errorInvalid);
       return;
@@ -81,7 +82,7 @@ export default function DeletePages({ locale, t, editorial }: Props) {
 
     try {
       const arrayBuffer = await pdfFile.arrayBuffer();
-      const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const doc = await loadPdf(arrayBuffer);
       setTotalPages(doc.getPageCount());
     } catch {
       setError(t.errorFailed);
@@ -117,7 +118,7 @@ export default function DeletePages({ locale, t, editorial }: Props) {
 
     try {
       const arrayBuffer = await file.arrayBuffer();
-      const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const srcDoc = await loadPdf(arrayBuffer);
       setProgress(20);
 
       const newDoc = await PDFDocument.create();
@@ -170,6 +171,7 @@ export default function DeletePages({ locale, t, editorial }: Props) {
       <div className="max-w-3xl mx-auto space-y-6">
         {!file ? (
           <FileDropZone
+            locale={locale}
             accept=".pdf,application/pdf"
             onFiles={handleFiles}
             label={t.dropLabel}

@@ -1,9 +1,19 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
-import { tools as toolDefs } from './i18n/config';
+import type { Metadata } from 'next';
+import { tools as toolDefs, homeLanguageAlternates, BASE_URL } from './i18n/config';
 import { getDictionary, type HomeEditorialContent } from './i18n/dictionaries';
 import Header from './components/Header';
 import Footer from './components/Footer';
+
+// Title/description come from the root layout (unchanged). `/` is the canonical
+// English homepage; /en canonicalizes here.
+export const metadata: Metadata = {
+  alternates: {
+    canonical: BASE_URL,
+    languages: homeLanguageAlternates(),
+  },
+};
 
 const toolIcons: Record<string, React.ReactNode> = {
   'compress-pdf': (

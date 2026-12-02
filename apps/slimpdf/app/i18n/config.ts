@@ -275,3 +275,38 @@ export function getAllStaticParams() {
   }
   return params;
 }
+
+export const BASE_URL = 'https://slimpdf.org';
+
+/**
+ * The root `/` is the canonical English homepage (it is the page that ranks).
+ * `/en` renders the same content and canonicalizes to `/`.
+ */
+export function localeHomeUrl(locale: Locale): string {
+  return locale === 'en' ? BASE_URL : `${BASE_URL}/${locale}`;
+}
+
+/** hreflang map for the homepage, including x-default. */
+export function homeLanguageAlternates(): Record<string, string> {
+  const languages: Record<string, string> = {};
+  for (const loc of locales) languages[localeConfig[loc].lang] = localeHomeUrl(loc);
+  languages['x-default'] = BASE_URL;
+  return languages;
+}
+
+/** hreflang map for a localized tool/page, including x-default (English). */
+export function slugLanguageAlternates(slugs: Record<Locale, string>): Record<string, string> {
+  const languages: Record<string, string> = {};
+  for (const loc of locales) languages[localeConfig[loc].lang] = `${BASE_URL}/${loc}/${slugs[loc]}`;
+  languages['x-default'] = `${BASE_URL}/en/${slugs.en}`;
+  return languages;
+}
+
+/** Open Graph locale (language_TERRITORY). */
+export const ogLocale: Record<Locale, string> = {
+  en: 'en_US',
+  'pt-br': 'pt_BR',
+  es: 'es_ES',
+  de: 'de_DE',
+  fr: 'fr_FR',
+};
