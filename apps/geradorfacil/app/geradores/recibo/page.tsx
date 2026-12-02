@@ -1,75 +1,61 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
+import { reaisPorExtenso } from '../../lib/extenso';
 
-const UNIDADES = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove'];
-const DEZ_A_DEZENOVE = ['dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
-const DEZENAS = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
-const CENTENAS = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
+// Valor por extenso: implementação compartilhada (corrige "mil e duzentos e..." e
+// "um milhão reais" → "um milhão de reais").
+const valorPorExtenso = (valor: number) => (valor > 0 ? reaisPorExtenso(valor) : '');
 
-function ate999(n: number): string {
-  if (n === 0) return '';
-  if (n === 100) return 'cem';
-  const c = Math.floor(n / 100);
-  const d = Math.floor((n % 100) / 10);
-  const u = n % 10;
-  const partes: string[] = [];
-  if (c > 0) partes.push(CENTENAS[c]);
-  if (d === 1) {
-    partes.push(DEZ_A_DEZENOVE[u]);
-  } else {
-    if (d > 1) partes.push(DEZENAS[d]);
-    if (u > 0) {
-      if (d > 1) partes.push('e ' + UNIDADES[u]);
-      else partes.push(UNIDADES[u]);
-    }
-  }
-  return partes.join(' e ').replace(' e e ', ' e ');
-}
-
-function inteiroPorExtenso(n: number): string {
-  if (n === 0) return 'zero';
-  if (n < 0 || n > 999999999) return '';
-  const milhoes = Math.floor(n / 1000000);
-  const milhares = Math.floor((n % 1000000) / 1000);
-  const resto = n % 1000;
-  const partes: string[] = [];
-  if (milhoes > 0) {
-    if (milhoes === 1) partes.push('um milhão');
-    else partes.push(ate999(milhoes) + ' milhões');
-  }
-  if (milhares > 0) {
-    if (milhares === 1) partes.push('mil');
-    else partes.push(ate999(milhares) + ' mil');
-  }
-  if (resto > 0) {
-    partes.push(ate999(resto));
-  }
-  return partes.join(' e ');
-}
-
-function valorPorExtenso(valor: number): string {
-  if (valor < 0 || valor > 999999999.99) return '';
-  const inteiro = Math.floor(valor);
-  const centavos = Math.round((valor - inteiro) * 100);
-
-  let texto = '';
-  if (inteiro > 0) {
-    texto = inteiroPorExtenso(inteiro);
-    texto += inteiro === 1 ? ' real' : ' reais';
-  }
-  if (centavos > 0) {
-    if (texto) texto += ' e ';
-    texto += inteiroPorExtenso(centavos);
-    texto += centavos === 1 ? ' centavo' : ' centavos';
-  }
-  if (!texto) texto = 'zero real';
-  return texto;
+/** Data local no formato aaaa-mm-dd (toISOString usaria UTC e mostraria o dia seguinte à noite). */
+function hojeLocal(): string {
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
 const fmtBRL = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
+
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O recibo gerado tem validade legal?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim. Um recibo simples assinado tem validade jurídica como prova de quitação de uma obrigação, conforme o Código Civil. Para transações comerciais habituais, no entanto, é necessária a emissão de Nota Fiscal.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual a diferença entre recibo e nota fiscal?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O recibo prova o pagamento entre as partes; a nota fiscal documenta a operação tributária e gera obrigação fiscal. Empresas e profissionais autônomos devem emitir nota fiscal nas operações comerciais, usando o recibo apenas para situações específicas.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Preciso reconhecer firma do recibo?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não é obrigatório, mas o reconhecimento de firma em cartório aumenta a validade probatória do documento. Em valores altos ou casos sensíveis, é uma boa prática.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'O valor por extenso é obrigatório?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não é legalmente obrigatório, mas é tradição em recibos e cheques porque dificulta alterações fraudulentas no valor numérico. Nosso gerador inclui automaticamente quando o valor é informado.',
+      },
+    },
+];
 
 export default function ReciboPage() {
   const [pagador, setPagador] = useState('');
@@ -78,7 +64,11 @@ export default function ReciboPage() {
   const [cpfRecebedor, setCpfRecebedor] = useState('');
   const [valor, setValor] = useState(0);
   const [motivo, setMotivo] = useState('');
-  const [data, setData] = useState(() => new Date().toISOString().split('T')[0]);
+  // Preenchida após a montagem: a data do build ficaria congelada no HTML estático.
+  const [data, setData] = useState('');
+  useEffect(() => {
+    setData((d) => d || hojeLocal());
+  }, []);
   const [cidade, setCidade] = useState('');
   const [copiado, setCopiado] = useState(false);
   const [gerandoPdf, setGerandoPdf] = useState(false);
@@ -104,7 +94,7 @@ export default function ReciboPage() {
   ].join('\n');
 
   const copiarTexto = useCallback(async () => {
-    await navigator.clipboard.writeText(textoCompleto);
+    await copyText(textoCompleto);
     setCopiado(true);
     setTimeout(() => setCopiado(false), 1500);
   }, [textoCompleto]);
@@ -227,40 +217,7 @@ export default function ReciboPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O recibo gerado tem validade legal?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim. Um recibo simples assinado tem validade jurídica como prova de quitação de uma obrigação, conforme o Código Civil. Para transações comerciais habituais, no entanto, é necessária a emissão de Nota Fiscal.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual a diferença entre recibo e nota fiscal?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O recibo prova o pagamento entre as partes; a nota fiscal documenta a operação tributária e gera obrigação fiscal. Empresas e profissionais autônomos devem emitir nota fiscal nas operações comerciais, usando o recibo apenas para situações específicas.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Preciso reconhecer firma do recibo?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não é obrigatório, mas o reconhecimento de firma em cartório aumenta a validade probatória do documento. Em valores altos ou casos sensíveis, é uma boa prática.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'O valor por extenso é obrigatório?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não é legalmente obrigatório, mas é tradição em recibos e cheques porque dificulta alterações fraudulentas no valor numérico. Nosso gerador inclui automaticamente quando o valor é informado.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -302,7 +259,7 @@ export default function ReciboPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Valor (R$)</label>
-              <input type="number" min={0} step={0.01} value={valor} onChange={(e) => setValor(Number(e.target.value))} className={inputClass} />
+              <input type="number" min={0} step={0.01} value={valor} onChange={(e) => setValor(Math.max(0, Number(e.target.value) || 0))} className={inputClass} />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Data</label>
@@ -451,6 +408,7 @@ export default function ReciboPage() {
             obrigações trabalhistas.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Gerador de Certidão Online Grátis - Matrícula CNJ Válida | GeradorFacil',
@@ -18,10 +19,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/geradores/certidao',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Gerador de Certidão Online Grátis - Matrícula CNJ Válida',
     description: 'Gere matrículas CNJ de 32 dígitos para certidões. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/certidao',
   },
+  twitter: twitterCard(
+    'Gerador de Certidão Online Grátis - Matrícula CNJ Válida',
+    'Gere matrículas CNJ de 32 dígitos para certidões. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

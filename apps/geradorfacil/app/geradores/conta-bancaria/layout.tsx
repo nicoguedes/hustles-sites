@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Gerador de Conta Bancária Online Grátis - Padrão FEBRABAN | GeradorFacil',
@@ -18,10 +19,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/geradores/conta-bancaria',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Gerador de Conta Bancária Online Grátis - Padrão FEBRABAN',
     description: 'Gere agência e conta para os principais bancos no padrão FEBRABAN. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/conta-bancaria',
   },
+  twitter: twitterCard(
+    'Gerador de Conta Bancária Online Grátis - Padrão FEBRABAN',
+    'Gere agência e conta para os principais bancos no padrão FEBRABAN. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Inverter Texto Online Grátis - Espelhar Palavras e Frases | GeradorFacil',
@@ -17,10 +18,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/ferramentas/inverter-texto',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Inverter Texto Online Grátis - Espelhar Palavras e Frases',
     description: 'Inverta caracteres, palavras ou linhas. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/ferramentas/inverter-texto',
   },
+  twitter: twitterCard(
+    'Inverter Texto Online Grátis - Espelhar Palavras e Frases',
+    'Inverta caracteres, palavras ou linhas. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

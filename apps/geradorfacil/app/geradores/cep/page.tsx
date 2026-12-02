@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 const regioes: Record<string, string> = {
   '0': 'São Paulo (Grande SP)',
@@ -40,11 +42,51 @@ function generateCEP(formatted: boolean, region?: string): { cep: string; regiao
   return { cep: cepStr, regiao };
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é CEP?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'CEP (Código de Endereçamento Postal) é o sistema de códigos postais brasileiro, criado em 1972 pelos Correios. Ele possui 8 dígitos no formato XXXXX-XXX e é usado para identificar logradouros, bairros e localidades em todo o Brasil.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'O CEP gerado corresponde a um endereço real?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não necessariamente. Os CEPs são gerados aleatoriamente no formato correto. O primeiro dígito indica a região do Brasil, mas os demais dígitos são aleatórios e podem não corresponder a um logradouro real.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Como funciona a distribuição de CEPs por região?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O primeiro dígito do CEP indica a região: 0-1 = São Paulo, 2 = Rio de Janeiro e Espírito Santo, 3 = Minas Gerais, 4 = Bahia e Sergipe, 5 = Pernambuco e estados vizinhos, 6 = Ceará e Norte, 7 = Centro-Oeste, 8 = Paraná e Santa Catarina, 9 = Rio Grande do Sul.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Para que serve um gerador de CEP?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Desenvolvedores usam geradores de CEP para testar formulários de endereço, validações de campos e integrações com APIs de consulta de CEP em ambientes de desenvolvimento e homologação.',
+      },
+    },
+];
+
 export default function GeradorCEPPage() {
   const [region, setRegion] = useState('random');
   const [formatted, setFormatted] = useState(true);
   const [quantity, setQuantity] = useState(1);
-  const [results, setResults] = useState<{ cep: string; regiao: string }[]>(() => [generateCEP(true)]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [results, setResults] = useState<{ cep: string; regiao: string }[]>([]);
+  useEffect(() => {
+    setResults([generateCEP(true)]);
+  }, []);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
 
@@ -59,13 +101,13 @@ export default function GeradorCEPPage() {
   }, [formatted, quantity, region]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(results.map(r => r.cep).join('\n'));
+    await copyText(results.map(r => r.cep).join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [results]);
@@ -94,40 +136,7 @@ export default function GeradorCEPPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é CEP?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'CEP (Código de Endereçamento Postal) é o sistema de códigos postais brasileiro, criado em 1972 pelos Correios. Ele possui 8 dígitos no formato XXXXX-XXX e é usado para identificar logradouros, bairros e localidades em todo o Brasil.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'O CEP gerado corresponde a um endereço real?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não necessariamente. Os CEPs são gerados aleatoriamente no formato correto. O primeiro dígito indica a região do Brasil, mas os demais dígitos são aleatórios e podem não corresponder a um logradouro real.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como funciona a distribuição de CEPs por região?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O primeiro dígito do CEP indica a região: 0-1 = São Paulo, 2 = Rio de Janeiro e Espírito Santo, 3 = Minas Gerais, 4 = Bahia e Sergipe, 5 = Pernambuco e estados vizinhos, 6 = Ceará e Norte, 7 = Centro-Oeste, 8 = Paraná e Santa Catarina, 9 = Rio Grande do Sul.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Para que serve um gerador de CEP?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Desenvolvedores usam geradores de CEP para testar formulários de endereço, validações de campos e integrações com APIs de consulta de CEP em ambientes de desenvolvimento e homologação.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -359,6 +368,7 @@ export default function GeradorCEPPage() {
             O Brasil possui mais de 900 mil CEPs cadastrados, cobrindo desde logradouros específicos em grandes cidades até faixas de CEP para localidades rurais e comunidades menores. O número de CEPs continua crescendo à medida que novas áreas são urbanizadas e novos empreendimentos são construídos.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

@@ -1,74 +1,54 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { generateCertidao, type CertidaoType } from './_generator';
+import { copyText } from '../../lib/clipboard';
 
-type CertidaoType = 'nascimento' | 'casamento' | 'obito';
-
-function generateCertidao(tipo: CertidaoType, formatted: boolean): string {
-  const digits: number[] = [];
-
-  // Serventia (6 digits)
-  for (let i = 0; i < 6; i++) {
-    digits.push(Math.floor(Math.random() * 10));
-  }
-
-  // Tipo de acervo (2 digits)
-  const tipoCode = tipo === 'nascimento' ? '01' : tipo === 'casamento' ? '02' : '03';
-  digits.push(parseInt(tipoCode[0]));
-  digits.push(parseInt(tipoCode[1]));
-
-  // Livro tipo (2 digits)
-  digits.push(Math.floor(Math.random() * 10));
-  digits.push(Math.floor(Math.random() * 10));
-
-  // Year (4 digits) - between 1950 and 2025
-  const year = Math.floor(Math.random() * 76) + 1950;
-  const yearStr = year.toString();
-  for (let i = 0; i < 4; i++) {
-    digits.push(parseInt(yearStr[i]));
-  }
-
-  // Tipo de via (1 digit)
-  digits.push(Math.floor(Math.random() * 3) + 1);
-
-  // Sequential number (15 digits)
-  for (let i = 0; i < 15; i++) {
-    digits.push(Math.floor(Math.random() * 10));
-  }
-
-  // Calculate 2 check digits using modulo 11
-  // First check digit
-  let sum1 = 0;
-  for (let i = 0; i < 30; i++) {
-    const weight = (i % 10) + 2;
-    sum1 += digits[i] * weight;
-  }
-  let check1 = 11 - (sum1 % 11);
-  if (check1 >= 10) check1 = check1 === 10 ? 1 : 0;
-  digits.push(check1);
-
-  // Second check digit
-  let sum2 = 0;
-  for (let i = 0; i < 31; i++) {
-    const weight = (i % 10) + 2;
-    sum2 += digits[i] * weight;
-  }
-  let check2 = 11 - (sum2 % 11);
-  if (check2 >= 10) check2 = check2 === 10 ? 1 : 0;
-  digits.push(check2);
-
-  const certidao = digits.join('');
-
-  if (formatted) {
-    return `${certidao.slice(0, 6)}.${certidao.slice(6, 8)}.${certidao.slice(8, 10)}.${certidao.slice(10, 14)}.${certidao.slice(14, 15)}.${certidao.slice(15, 20)}.${certidao.slice(20, 23)}.${certidao.slice(23, 30)}-${certidao.slice(30, 32)}`;
-  }
-  return certidao;
-}
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é a matrícula da certidão?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A matrícula é o número único de identificação de uma certidão de registro civil (nascimento, casamento ou óbito). Ela possui 32 dígitos e segue o padrão estabelecido pelo CNJ (Conselho Nacional de Justiça) desde 2010, reunindo em um único número o cartório, o ano e os antigos dados de livro, folha e termo.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Como funciona o formato da matrícula de certidão?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A matrícula segue o formato CCCCCC.AA.55.YYYY.L.NNNNN.FFF.TTTTTTT-DD, onde C é o código nacional da serventia (CNS), AA o código do acervo (01 = acervo próprio), 55 o código do Registro Civil das Pessoas Naturais, YYYY o ano do registro, L o tipo do livro (1 = nascimento, 2 = casamento, 4 = óbito), N o número do livro, F a folha, T o termo e D os dígitos verificadores.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual a diferença entre certidão de nascimento, casamento e óbito?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'As três certidões registram eventos distintos do registro civil e possuem o mesmo formato de matrícula com 32 dígitos. A diferença está no tipo do livro, na 15ª posição: 1 (Livro A) para nascimento, 2 (Livro B) para casamento e 4 (Livro C) para óbito. O restante da estrutura é idêntico.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'É legal usar um gerador de certidão?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Os números gerados são fictícios e não correspondem a registros reais. A falsificação de certidão de registro civil é crime previsto no Código Penal Brasileiro.',
+      },
+    },
+];
 
 export default function GeradorCertidaoPage() {
   const [tipo, setTipo] = useState<CertidaoType>('nascimento');
-  const [results, setResults] = useState<string[]>(() => [generateCertidao('nascimento', true)]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [results, setResults] = useState<string[]>([]);
+  useEffect(() => {
+    setResults([generateCertidao('nascimento', true)]);
+  }, []);
   const [formatted, setFormatted] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -85,13 +65,13 @@ export default function GeradorCertidaoPage() {
   }, [tipo, formatted, quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(results.join('\n'));
+    await copyText(results.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [results]);
@@ -126,40 +106,7 @@ export default function GeradorCertidaoPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é a matrícula da certidão?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A matrícula é o número único de identificação de uma certidão de registro civil (nascimento, casamento ou óbito). Ela possui 32 dígitos e segue o padrão estabelecido pelo CNJ (Conselho Nacional de Justiça) desde 2010, substituindo o antigo sistema de livro, folha e termo.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como funciona o formato da matrícula de certidão?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A matrícula segue o formato SSSSSS.TT.DD.AAAA.V.NNNNN.NNN.NNNNNNN-DD, onde S é o código da serventia, T o tipo de acervo (01=nascimento, 02=casamento, 03=óbito), A o ano, V o tipo de via, N o número sequencial e D os dígitos verificadores.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual a diferença entre certidão de nascimento, casamento e óbito?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'As três certidões registram eventos distintos do registro civil e possuem o mesmo formato de matrícula com 32 dígitos. A diferença está no tipo de acervo: 01 para nascimento, 02 para casamento e 03 para óbito. O restante da estrutura é idêntico.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'É legal usar um gerador de certidão?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Os números gerados são fictícios e não correspondem a registros reais. A falsificação de certidão de registro civil é crime previsto no Código Penal Brasileiro.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -328,7 +275,7 @@ export default function GeradorCertidaoPage() {
                 Certidão de Nascimento
               </h3>
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                Tipo de acervo 01 — formato CNJ
+                Livro A (tipo 1) — formato CNJ
               </p>
             </a>
             <a
@@ -339,7 +286,7 @@ export default function GeradorCertidaoPage() {
                 Certidão de Casamento
               </h3>
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                Tipo de acervo 02 — formato CNJ
+                Livro B (tipo 2) — formato CNJ
               </p>
             </a>
             <a
@@ -350,7 +297,7 @@ export default function GeradorCertidaoPage() {
                 Certidão de Óbito
               </h3>
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                Tipo de acervo 03 — formato CNJ
+                Livro C (tipo 4) — formato CNJ
               </p>
             </a>
           </div>
@@ -362,10 +309,10 @@ export default function GeradorCertidaoPage() {
             Como funciona o Gerador de Certidão?
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            A matrícula de certidão de registro civil segue o padrão estabelecido pelo Conselho Nacional de Justiça (CNJ) e é composta por 32 dígitos numéricos. Nosso gerador cria números de matrícula fictícios e matematicamente válidos, ideais para testes de software e desenvolvimento de sistemas. O formato segue a estrutura SSSSSS.TT.DD.AAAA.V.NNNNN.NNN.NNNNNNN-DD.
+            A matrícula de certidão de registro civil segue o padrão estabelecido pelo Conselho Nacional de Justiça (CNJ) e é composta por 32 dígitos numéricos. Nosso gerador cria números de matrícula fictícios e matematicamente válidos, ideais para testes de software e desenvolvimento de sistemas. O formato segue a estrutura CCCCCC.AA.55.YYYY.L.NNNNN.FFF.TTTTTTT-DD.
           </p>
           <p className="text-gray-600 dark:text-gray-400">
-            Cada segmento da matrícula possui um significado específico: os 6 primeiros dígitos (SSSSSS) identificam a serventia (cartório) responsável pelo registro; os 2 seguintes (TT) indicam o tipo de acervo (01 para nascimento, 02 para casamento, 03 para óbito); DD identifica o tipo de livro; AAAA representa o ano do registro; V indica o tipo de via (1ª via, 2ª via etc.); os 15 dígitos seguintes (N) formam o número sequencial do registro; e os 2 últimos dígitos (DD) são verificadores calculados pelo algoritmo módulo 11.
+            Cada segmento da matrícula possui um significado específico: os 6 primeiros dígitos (CCCCCC) são o Código Nacional da Serventia (CNS), que identifica o cartório; os 2 seguintes (AA) são o código do acervo (01 para acervo próprio, 02 para acervo incorporado de outra serventia); o código 55 identifica o Registro Civil das Pessoas Naturais; YYYY representa o ano do registro; L é o tipo do livro (1 para nascimento, 2 para casamento, 4 para óbito); os 15 dígitos seguintes formam o número do livro (5), da folha (3) e do termo (7); e os 2 últimos dígitos (DD) são verificadores calculados pelo algoritmo módulo 11.
           </p>
 
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
@@ -389,21 +336,21 @@ export default function GeradorCertidaoPage() {
             As certidões de registro civil são documentos oficiais que comprovam os principais eventos da vida de uma pessoa: nascimento, casamento e óbito. No Brasil, esses registros são realizados pelos Cartórios de Registro Civil das Pessoas Naturais, que funcionam por delegação do poder público. A certidão de nascimento é o primeiro documento do cidadão brasileiro e serve de base para a emissão de todos os demais documentos, como RG, CPF e título de eleitor.
           </p>
           <p className="text-gray-600 dark:text-gray-400">
-            Em 2010, o CNJ implementou o sistema de matrícula única com 32 dígitos, substituindo o antigo sistema que utilizava número do livro, folha e termo para identificar os registros. Essa modernização permitiu a criação de um banco de dados nacional integrado, facilitando a consulta e emissão de segundas vias em qualquer cartório do país. A Central de Informações do Registro Civil (CRC Nacional) unifica esses dados e permite consultas eletrônicas, agilizando processos que antes exigiam deslocamento até o cartório de origem.
+            Em 2010, o CNJ implementou o sistema de matrícula única com 32 dígitos, incorporando em um único número os dados de livro, folha e termo que antes identificavam os registros isoladamente. Essa modernização permitiu a criação de um banco de dados nacional integrado, facilitando a consulta e emissão de segundas vias em qualquer cartório do país. A Central de Informações do Registro Civil (CRC Nacional) unifica esses dados e permite consultas eletrônicas, agilizando processos que antes exigiam deslocamento até o cartório de origem.
           </p>
 
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
             Tipos de Certidão
           </h2>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">Certidão de Nascimento (Tipo 01)</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">Certidão de Nascimento (Livro A, tipo 1)</h3>
           <p className="text-gray-600 dark:text-gray-400">
             A certidão de nascimento é o documento que registra o nascimento de uma pessoa e contém dados como nome completo, data e local de nascimento, filiação e nacionalidade. É o documento fundamental para obter todos os demais documentos de identificação. O registro deve ser feito em até 15 dias após o nascimento, sendo gratuito para a primeira via.
           </p>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">Certidão de Casamento (Tipo 02)</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">Certidão de Casamento (Livro B, tipo 2)</h3>
           <p className="text-gray-600 dark:text-gray-400">
             A certidão de casamento comprova a união civil entre duas pessoas e contém informações sobre os cônjuges, data e local do casamento, regime de bens escolhido e eventuais alterações de nome. Após o casamento, a certidão substitui a de nascimento para fins de comprovação de estado civil.
           </p>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">Certidão de Óbito (Tipo 03)</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">Certidão de Óbito (Livro C, tipo 4)</h3>
           <p className="text-gray-600 dark:text-gray-400">
             A certidão de óbito registra o falecimento de uma pessoa e é indispensável para procedimentos como inventário, pensão por morte, encerramento de contas bancárias e cancelamento de documentos. Deve ser emitida dentro de 24 horas após o falecimento.
           </p>
@@ -415,6 +362,7 @@ export default function GeradorCertidaoPage() {
             Os números de matrícula gerados por esta ferramenta são totalmente fictícios, destinados exclusivamente a testes e desenvolvimento de software. Não correspondem a registros reais em nenhum cartório do Brasil. A falsificação de certidão de registro civil é crime grave previsto no artigo 297 do Código Penal (falsificação de documento público), com pena de reclusão de 2 a 6 anos e multa. Esta ferramenta é destinada exclusivamente ao uso legítimo em ambientes de desenvolvimento e educação.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

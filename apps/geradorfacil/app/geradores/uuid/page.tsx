@@ -1,9 +1,21 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 function generateUUIDv4(): string {
+  // Preferir a Web Crypto API (aleatoriedade criptográfica); fallback para Math.random.
+  const c = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+  if (c && typeof c.randomUUID === 'function') return c.randomUUID();
+  if (c && typeof c.getRandomValues === 'function') {
+    const b = c.getRandomValues(new Uint8Array(16));
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  }
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = (Math.random() * 16) | 0;
     const v = c === 'x' ? r : (r & 0x3) | 0x8;
@@ -11,8 +23,48 @@ function generateUUIDv4(): string {
   });
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é UUID e para que serve?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'UUID (Universally Unique Identifier) é um identificador de 128 bits usado para identificar recursos de forma única em sistemas distribuídos. É amplamente utilizado como chave primária em bancos de dados, IDs de sessão e identificadores de recursos em APIs.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual a chance de dois UUIDs serem iguais?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A probabilidade de colisão é praticamente zero. Para ter 50% de chance de gerar dois UUIDs v4 iguais, seria necessário gerar cerca de 2,71 quintilhões de UUIDs. Na prática, isso significa que você pode usá-los com segurança como identificadores únicos.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual a diferença entre UUID v1 e UUID v4?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'UUID v1 é baseado no timestamp e no endereço MAC do computador, o que pode expor informações sobre o dispositivo. UUID v4 é totalmente aleatório, sendo a versão mais utilizada por ser mais segura e simples de gerar.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Posso usar UUID como chave primária no banco de dados?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, UUIDs são excelentes como chaves primárias, especialmente em sistemas distribuídos onde múltiplos servidores precisam gerar IDs sem coordenação. A desvantagem é que ocupam mais espaço que inteiros auto-incrementais e podem ser menos eficientes em índices.',
+      },
+    },
+];
+
 export default function GeradorUUIDPage() {
-  const [uuids, setUuids] = useState<string[]>(() => [generateUUIDv4()]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [uuids, setUuids] = useState<string[]>([]);
+  useEffect(() => {
+    setUuids([generateUUIDv4()]);
+  }, []);
   const [quantity, setQuantity] = useState(1);
   const [uppercase, setUppercase] = useState(false);
   const [noDashes, setNoDashes] = useState(false);
@@ -33,13 +85,13 @@ export default function GeradorUUIDPage() {
   }, [quantity, uppercase, noDashes]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(uuids.join('\n'));
+    await copyText(uuids.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [uuids]);
@@ -68,40 +120,7 @@ export default function GeradorUUIDPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é UUID e para que serve?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'UUID (Universally Unique Identifier) é um identificador de 128 bits usado para identificar recursos de forma única em sistemas distribuídos. É amplamente utilizado como chave primária em bancos de dados, IDs de sessão e identificadores de recursos em APIs.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual a chance de dois UUIDs serem iguais?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A probabilidade de colisão é praticamente zero. Para ter 50% de chance de gerar dois UUIDs v4 iguais, seria necessário gerar cerca de 2,71 quintilhões de UUIDs. Na prática, isso significa que você pode usá-los com segurança como identificadores únicos.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual a diferença entre UUID v1 e UUID v4?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'UUID v1 é baseado no timestamp e no endereço MAC do computador, o que pode expor informações sobre o dispositivo. UUID v4 é totalmente aleatório, sendo a versão mais utilizada por ser mais segura e simples de gerar.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Posso usar UUID como chave primária no banco de dados?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, UUIDs são excelentes como chaves primárias, especialmente em sistemas distribuídos onde múltiplos servidores precisam gerar IDs sem coordenação. A desvantagem é que ocupam mais espaço que inteiros auto-incrementais e podem ser menos eficientes em índices.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -298,6 +317,7 @@ export default function GeradorUUIDPage() {
             <li><strong>Desvantagem:</strong> Menos legíveis para humanos durante debugging</li>
           </ul>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

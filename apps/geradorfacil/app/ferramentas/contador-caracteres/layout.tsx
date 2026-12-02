@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Contador de Caracteres Online Grátis - Palavras e Linhas | GeradorFacil',
@@ -17,10 +18,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/ferramentas/contador-caracteres',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Contador de Caracteres Online Grátis - Palavras e Linhas',
     description: 'Conte caracteres, palavras e parágrafos em tempo real. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/ferramentas/contador-caracteres',
   },
+  twitter: twitterCard(
+    'Contador de Caracteres Online Grátis - Palavras e Linhas',
+    'Conte caracteres, palavras e parágrafos em tempo real. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

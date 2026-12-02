@@ -15,6 +15,8 @@ export interface GuideArticleProps {
   title: string;
   slug: string;
   datePublished: string;
+  /** Data da última revisão (aaaa-mm-dd). Padrão: datePublished. */
+  dateModified?: string;
   description: string;
   children: React.ReactNode;
   faqs: GuideFAQ[];
@@ -25,6 +27,7 @@ export function GuideArticle({
   title,
   slug,
   datePublished,
+  dateModified,
   description,
   children,
   faqs,
@@ -32,6 +35,7 @@ export function GuideArticle({
 }: GuideArticleProps) {
   const baseUrl = 'https://geradorfacil.com';
   const url = `${baseUrl}/guia/${slug}`;
+  const modified = dateModified || datePublished;
 
   const articleJsonLd = {
     '@context': 'https://schema.org',
@@ -39,7 +43,7 @@ export function GuideArticle({
     headline: title,
     description,
     datePublished,
-    dateModified: datePublished,
+    dateModified: modified,
     author: {
       '@type': 'Organization',
       name: 'Equipe GeradorFacil',
@@ -95,7 +99,9 @@ export function GuideArticle({
           </h1>
           <p className="mt-3 text-base text-gray-500 dark:text-gray-400">
             Por Equipe GeradorFacil — atualizado em{' '}
-            {new Date(datePublished).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}
+            {/* Meio-dia UTC + fuso fixo: a data não muda conforme o fuso do build ou do visitante
+                (evita divergência de hidratação e "12 de abril" no lugar de "13 de abril"). */}
+            {new Date(`${modified}T12:00:00Z`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' })}
           </p>
         </header>
 

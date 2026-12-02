@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 type CaseMode = 'upper' | 'lower' | 'capitalize' | 'alternating' | 'title';
 
@@ -38,6 +40,34 @@ const MODES: { key: CaseMode; label: string; example: string }[] = [
   { key: 'title', label: 'Título', example: 'Texto De Exemplo' },
 ];
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é conversão de caixa de texto?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Conversão de caixa (case) de texto é o processo de alterar entre letras maiúsculas e minúsculas. Inclui modos como TUDO MAIÚSCULO, tudo minúsculo, Título (cada palavra capitalizada), Primeira maiúscula (início de frases) e aLtErNaDo.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Acentos e caracteres especiais são preservados?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim! Nossa ferramenta preserva todos os acentos e caracteres especiais do português (á, é, í, ó, ú, ã, õ, ç) durante a conversão de caixa. A letra ç se torna Ç em maiúsculas, e assim por diante.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual a diferença entre Título e Primeira Maiúscula?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No modo Título, a primeira letra de CADA palavra fica maiúscula (Ex: "Texto De Exemplo"). No modo Primeira Maiúscula, apenas a primeira letra de cada frase fica maiúscula (Ex: "Texto de exemplo. Nova frase.").',
+      },
+    },
+];
+
 export default function MaiusculasMinusculasPage() {
   const [text, setText] = useState('');
   const [mode, setMode] = useState<CaseMode>('upper');
@@ -46,7 +76,7 @@ export default function MaiusculasMinusculasPage() {
   const result = convertCase(text, mode);
 
   const copyResult = () => {
-    navigator.clipboard.writeText(result);
+    copyText(result);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -75,32 +105,7 @@ export default function MaiusculasMinusculasPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é conversão de caixa de texto?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Conversão de caixa (case) de texto é o processo de alterar entre letras maiúsculas e minúsculas. Inclui modos como TUDO MAIÚSCULO, tudo minúsculo, Título (cada palavra capitalizada), Primeira maiúscula (início de frases) e aLtErNaDo.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Acentos e caracteres especiais são preservados?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim! Nossa ferramenta preserva todos os acentos e caracteres especiais do português (á, é, í, ó, ú, ã, õ, ç) durante a conversão de caixa. A letra ç se torna Ç em maiúsculas, e assim por diante.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual a diferença entre Título e Primeira Maiúscula?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'No modo Título, a primeira letra de CADA palavra fica maiúscula (Ex: "Texto De Exemplo"). No modo Primeira Maiúscula, apenas a primeira letra de cada frase fica maiúscula (Ex: "Texto de exemplo. Nova frase.").',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -217,6 +222,7 @@ export default function MaiusculasMinusculasPage() {
             Não há limite prático. A conversão é feita em tempo real no navegador, então funciona mesmo com textos muito longos. Para documentos extremamente grandes, pode haver um pequeno atraso na visualização.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

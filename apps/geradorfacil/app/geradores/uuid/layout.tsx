@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Gerador de UUID v4 Online Grátis - IDs Únicos para Devs | GeradorFacil',
@@ -18,10 +19,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/geradores/uuid',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Gerador de UUID v4 Online Grátis - IDs Únicos para Devs',
     description: 'Gere UUIDs v4 conforme RFC 4122. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/uuid',
   },
+  twitter: twitterCard(
+    'Gerador de UUID v4 Online Grátis - IDs Únicos para Devs',
+    'Gere UUIDs v4 conforme RFC 4122. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

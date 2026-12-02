@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Gerador de Título de Eleitor Online Grátis - Válidos para Testes | GeradorFacil',
@@ -17,10 +18,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/geradores/titulo-eleitor',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Gerador de Título de Eleitor Online Grátis - Válidos para Testes',
     description: 'Gere títulos de eleitor válidos pelo módulo 11 do TSE. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/titulo-eleitor',
   },
+  twitter: twitterCard(
+    'Gerador de Título de Eleitor Online Grátis - Válidos para Testes',
+    'Gere títulos de eleitor válidos pelo módulo 11 do TSE. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

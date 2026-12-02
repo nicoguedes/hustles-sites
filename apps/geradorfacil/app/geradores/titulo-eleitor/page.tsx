@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 function generateTituloEleitor(): string {
   const digits: number[] = [];
@@ -26,6 +28,8 @@ function generateTituloEleitor(): string {
   }
   let firstCheck = sum1 % 11;
   if (firstCheck >= 10) firstCheck = 0;
+  // Regra do TSE: para SP (01) e MG (02), resto 0 resulta em dígito 1.
+  else if (firstCheck === 0 && (stateCode === 1 || stateCode === 2)) firstCheck = 1;
   digits.push(firstCheck);
 
   // Second check digit: state code digits + first check with weights 7,8,9, mod 11
@@ -37,13 +41,54 @@ function generateTituloEleitor(): string {
   }
   let secondCheck = sum2 % 11;
   if (secondCheck >= 10) secondCheck = 0;
+  else if (secondCheck === 0 && (stateCode === 1 || stateCode === 2)) secondCheck = 1;
   digits.push(secondCheck);
 
   return digits.join('');
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é o Título de Eleitor?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O Título de Eleitor é o documento que comprova o alistamento eleitoral do cidadão brasileiro. Emitido pela Justiça Eleitoral, ele contém o número de inscrição do eleitor, zona eleitoral, seção e dados pessoais. É obrigatório para maiores de 18 anos e facultativo para jovens de 16 e 17 anos e maiores de 70.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Como funciona o algoritmo de geração do Título de Eleitor?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O número do título possui 12 dígitos: 8 sequenciais, 2 do código do estado (01 a 28) e 2 verificadores. O primeiro dígito verificador é calculado com os 8 primeiros dígitos usando pesos de 2 a 9. O segundo usa o código do estado e o primeiro verificador com pesos 7, 8 e 9.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'O que significa o código do estado no Título de Eleitor?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Os dígitos 9 e 10 do título identificam o estado de origem do eleitor. Cada estado possui um código de 01 a 28, seguindo a ordem alfabética dos estados mais o exterior (código 29 para brasileiros no exterior).',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'É legal usar um gerador de Título de Eleitor?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Os números gerados são fictícios e matematicamente válidos. Falsificar título de eleitor é crime eleitoral previsto no Código Eleitoral Brasileiro.',
+      },
+    },
+];
+
 export default function GeradorTituloEleitorPage() {
-  const [results, setResults] = useState<string[]>(() => [generateTituloEleitor()]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [results, setResults] = useState<string[]>([]);
+  useEffect(() => {
+    setResults([generateTituloEleitor()]);
+  }, []);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
@@ -59,13 +104,13 @@ export default function GeradorTituloEleitorPage() {
   }, [quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(results.join('\n'));
+    await copyText(results.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [results]);
@@ -94,40 +139,7 @@ export default function GeradorTituloEleitorPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é o Título de Eleitor?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O Título de Eleitor é o documento que comprova o alistamento eleitoral do cidadão brasileiro. Emitido pela Justiça Eleitoral, ele contém o número de inscrição do eleitor, zona eleitoral, seção e dados pessoais. É obrigatório para maiores de 18 anos e facultativo para jovens de 16 e 17 anos e maiores de 70.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como funciona o algoritmo de geração do Título de Eleitor?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O número do título possui 12 dígitos: 8 sequenciais, 2 do código do estado (01 a 28) e 2 verificadores. O primeiro dígito verificador é calculado com os 8 primeiros dígitos usando pesos de 2 a 9. O segundo usa o código do estado e o primeiro verificador com pesos 7, 8 e 9.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'O que significa o código do estado no Título de Eleitor?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Os dígitos 9 e 10 do título identificam o estado de origem do eleitor. Cada estado possui um código de 01 a 28, seguindo a ordem alfabética dos estados mais o exterior (código 29 para brasileiros no exterior).',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'É legal usar um gerador de Título de Eleitor?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Os números gerados são fictícios e matematicamente válidos. Falsificar título de eleitor é crime eleitoral previsto no Código Eleitoral Brasileiro.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -264,7 +276,7 @@ export default function GeradorTituloEleitorPage() {
             O Título de Eleitor é composto por 12 dígitos numéricos com uma estrutura específica. Os primeiros 8 dígitos formam o número sequencial de inscrição, os dígitos 9 e 10 representam o código do estado onde o eleitor foi registrado (de 01 a 28), e os 2 últimos dígitos são verificadores calculados por algoritmos matemáticos. Nosso gerador implementa corretamente esses algoritmos, produzindo números que passam na validação matemática.
           </p>
           <p className="text-gray-600 dark:text-gray-400">
-            O cálculo dos dígitos verificadores envolve duas etapas. O primeiro dígito verificador é obtido multiplicando os 8 primeiros dígitos pelos pesos 2, 3, 4, 5, 6, 7, 8 e 9, somando os resultados e calculando o módulo 11. O segundo dígito verificador utiliza os 2 dígitos do código do estado e o primeiro dígito verificador, multiplicados pelos pesos 7, 8 e 9, com módulo 11. Em ambos os casos, se o resultado for 10 ou superior, o dígito verificador é definido como 0.
+            O cálculo dos dígitos verificadores envolve duas etapas. O primeiro dígito verificador é obtido multiplicando os 8 primeiros dígitos pelos pesos 2, 3, 4, 5, 6, 7, 8 e 9, somando os resultados e calculando o módulo 11. O segundo dígito verificador utiliza os 2 dígitos do código do estado e o primeiro dígito verificador, multiplicados pelos pesos 7, 8 e 9, com módulo 11. Em ambos os casos, se o resultado for 10 ou superior, o dígito verificador é definido como 0. Há uma exceção para títulos de São Paulo (01) e Minas Gerais (02): quando o resto é 0, o dígito verificador passa a ser 1.
           </p>
 
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
@@ -321,6 +333,7 @@ export default function GeradorTituloEleitorPage() {
             Você pode consultar seu número de título de eleitor pelo aplicativo e-Título, no site do TSE (Tribunal Superior Eleitoral) ou presencialmente em qualquer cartório eleitoral. Basta informar seus dados pessoais como nome completo, data de nascimento e nome da mãe para realizar a consulta.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

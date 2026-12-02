@@ -1,7 +1,17 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { calcINSS, calcIRRF, calcSimplesNacional, SIMPLES_ANEXO_III, SIMPLES_ANEXO_V, SALARIO_MINIMO, IR_DEDUCAO_DEPENDENTE, MoneyInput } from '@hustles/ui';
+import { MoneyInput } from '@hustles/ui';
+import {
+  calcINSS,
+  calcIRRF,
+  calcSimplesNacional,
+  SIMPLES_ANEXO_III,
+  SIMPLES_ANEXO_V,
+  SALARIO_MINIMO,
+  INSS_TETO,
+  TRIBUTOS_ANO,
+} from '../../lib/tributos-2026';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 const fmt = (v: number) =>
@@ -21,8 +31,7 @@ export default function PJvsCLTPage() {
 
   const clt = useMemo(() => {
     const inss = calcINSS(salarioCLT);
-    const baseIR = salarioCLT - inss - IR_DEDUCAO_DEPENDENTE * dependentes;
-    const irrf = calcIRRF(baseIR);
+    const irrf = calcIRRF(salarioCLT, inss, dependentes);
     const liquido = salarioCLT - inss - irrf;
     const fgts = salarioCLT * 0.08;
     const decimo = salarioCLT / 12;
@@ -37,7 +46,8 @@ export default function PJvsCLTPage() {
       faturamentoPJ,
       anexo === 'III' ? SIMPLES_ANEXO_III : SIMPLES_ANEXO_V
     );
-    const inssProLabore = proLabore * 0.11;
+    // INSS do sócio: 11% sobre o pró-labore, limitado ao teto do RGPS
+    const inssProLabore = Math.min(Math.max(proLabore, 0), INSS_TETO) * 0.11;
     const liquido = faturamentoPJ - simples.imposto - inssProLabore - contador;
     const totalMensal = liquido;
     const totalAnual = totalMensal * 12;
@@ -184,7 +194,7 @@ export default function PJvsCLTPage() {
                   min={0}
                   max={10}
                   value={dependentes}
-                  onChange={(e) => setDependentes(Number(e.target.value))}
+                  onChange={(e) => setDependentes(Math.min(10, Math.max(0, Math.floor(Number(e.target.value) || 0))))}
                   className={inputClass}
                 />
               </div>
@@ -479,6 +489,64 @@ export default function PJvsCLTPage() {
             (DAS) com alíquotas progressivas. O Anexo III é utilizado para serviços como TI,
             marketing e engenharia (quando o fator R é ≥ 28%), enquanto o Anexo V é para
             serviços intelectuais sem fator R.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">
+            Tabelas usadas no cálculo ({TRIBUTOS_ANO})
+          </h3>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
+            <li>
+              <strong>INSS do empregado:</strong> alíquotas progressivas de 7,5% (até{' '}
+              {fmt(SALARIO_MINIMO)}), 9% (até R$ 2.902,84), 12% (até R$ 4.354,27) e 14% (até o
+              teto de {fmt(INSS_TETO)}), conforme a Portaria Interministerial MPS/MF nº 13/2026.
+            </li>
+            <li>
+              <strong>IRRF:</strong> tabela progressiva mensal (isento até R$ 2.428,80 de base de
+              cálculo; alíquota máxima de 27,5%), com dedução de R$ 189,59 por dependente ou desconto
+              simplificado de R$ 607,20, o que for maior. Desde janeiro de {TRIBUTOS_ANO}, a Lei nº
+              15.270/2025 zera o imposto para quem recebe até R$ 5.000,00 por mês e reduz
+              gradualmente o valor devido até R$ 7.350,00.
+            </li>
+            <li>
+              <strong>Pró-labore:</strong> o valor padrão é o salário mínimo de {TRIBUTOS_ANO} (
+              {fmt(SALARIO_MINIMO)}), com 11% de INSS do sócio.
+            </li>
+          </ul>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-8">
+            Perguntas frequentes
+          </h2>
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-4">
+            Quanto um PJ precisa ganhar para compensar em relação ao CLT?
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Como regra geral, o faturamento PJ precisa ser pelo menos 40% maior que o salário CLT
+            para compensar a perda de benefícios como FGTS, 13º salário, férias remuneradas e seguro
+            desemprego. Use nossa calculadora para simular com seus valores reais.
+          </p>
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-4">
+            O que é o fator R no Simples Nacional?
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            O fator R é a razão entre a folha de pagamento (incluindo pró-labore) e o faturamento
+            bruto dos últimos 12 meses. Se o fator R for igual ou superior a 28%, a empresa de
+            serviços pode ser tributada pelo Anexo III (alíquotas menores) em vez do Anexo V.
+          </p>
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-4">
+            Quais benefícios o PJ perde em relação ao CLT?
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Como PJ, você não tem direito a FGTS, 13º salário, férias remuneradas com adicional de
+            1/3, seguro desemprego, licença maternidade/paternidade e estabilidade empregatícia. É
+            importante reservar parte do faturamento para cobrir esses benefícios por conta própria.
+          </p>
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-4">
+            Qual o valor mínimo do pró-labore para PJ?
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            O pró-labore mínimo obrigatório é de um salário mínimo vigente. Sobre ele incide 11% de
+            INSS do sócio. Um pró-labore maior aumenta o fator R, o que pode permitir a tributação
+            pelo Anexo III com alíquotas mais vantajosas.
           </p>
         </div>
       </div>

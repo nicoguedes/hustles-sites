@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "fetch-data": "node scripts/fetch-rates.mjs && node scripts/fetch-banks.mjs",
+    "prebuild": "node scripts/fetch-rates.mjs && node scripts/fetch-banks.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

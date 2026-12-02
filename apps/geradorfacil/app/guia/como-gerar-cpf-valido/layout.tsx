@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Como Gerar um CPF Válido - Algoritmo Módulo 11 Explicado | GeradorFacil',
@@ -16,12 +17,17 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/guia/como-gerar-cpf-valido',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Como Gerar um CPF Válido - Algoritmo Módulo 11 Explicado',
     description:
       'Aprenda o algoritmo módulo 11 do CPF passo a passo, com exemplo numérico e usos legais.',
     url: 'https://geradorfacil.com/guia/como-gerar-cpf-valido',
     type: 'article',
   },
+  twitter: twitterCard(
+    'Como Gerar um CPF Válido - Algoritmo Módulo 11 Explicado',
+    'Aprenda o algoritmo módulo 11 do CPF passo a passo, com exemplo numérico e usos legais.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

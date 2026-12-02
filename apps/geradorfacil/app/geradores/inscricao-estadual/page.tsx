@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 const estados: Record<string, { nome: string; tamanho: number; formato: string }> = {
   SP: { nome: 'São Paulo', tamanho: 12, formato: 'XXX.XXX.XXX.XXX' },
@@ -90,9 +92,49 @@ function generateIEGeneric(estado: string, formatted: boolean): string {
   return ie;
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é a Inscrição Estadual?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A Inscrição Estadual (IE) é um cadastro obrigatório para empresas que realizam operações de circulação de mercadorias (ICMS). Cada estado brasileiro possui seu próprio formato e algoritmo de validação.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Por que cada estado tem um formato diferente?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Cada Secretaria da Fazenda estadual define seu próprio padrão de numeração. O formato de São Paulo possui 12 dígitos (XXX.XXX.XXX.XXX), enquanto outros estados possuem de 8 a 14 dígitos com diferentes regras de validação.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'A Inscrição Estadual gerada é de uma empresa real?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não. Os números são gerados aleatoriamente para fins de teste e desenvolvimento de software. Eles não correspondem a empresas reais cadastradas nas Secretarias da Fazenda estaduais.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Posso usar a IE gerada para fins comerciais?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não. As Inscrições Estaduais geradas são exclusivamente para testes de software. O uso de dados fictícios em documentos fiscais é crime previsto em lei.',
+      },
+    },
+];
+
 export default function GeradorInscricaoEstadualPage() {
   const [estado, setEstado] = useState('SP');
-  const [results, setResults] = useState<string[]>(() => [generateIESP(true)]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [results, setResults] = useState<string[]>([]);
+  useEffect(() => {
+    setResults([generateIESP(true)]);
+  }, []);
   const [formatted, setFormatted] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -109,13 +151,13 @@ export default function GeradorInscricaoEstadualPage() {
   }, [estado, formatted, quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(results.join('\n'));
+    await copyText(results.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [results]);
@@ -144,40 +186,7 @@ export default function GeradorInscricaoEstadualPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é a Inscrição Estadual?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A Inscrição Estadual (IE) é um cadastro obrigatório para empresas que realizam operações de circulação de mercadorias (ICMS). Cada estado brasileiro possui seu próprio formato e algoritmo de validação.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Por que cada estado tem um formato diferente?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Cada Secretaria da Fazenda estadual define seu próprio padrão de numeração. O formato de São Paulo possui 12 dígitos (XXX.XXX.XXX.XXX), enquanto outros estados possuem de 8 a 14 dígitos com diferentes regras de validação.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'A Inscrição Estadual gerada é de uma empresa real?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não. Os números são gerados aleatoriamente para fins de teste e desenvolvimento de software. Eles não correspondem a empresas reais cadastradas nas Secretarias da Fazenda estaduais.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Posso usar a IE gerada para fins comerciais?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não. As Inscrições Estaduais geradas são exclusivamente para testes de software. O uso de dados fictícios em documentos fiscais é crime previsto em lei.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -406,6 +415,7 @@ export default function GeradorInscricaoEstadualPage() {
             Para verificar se uma Inscrição Estadual é real e está ativa, você pode consultar o cadastro do SINTEGRA (Sistema Integrado de Informações sobre Operações Interestaduais com Mercadorias e Serviços) ou o site da SEFAZ do estado correspondente. Essas consultas retornam informações como razão social, situação cadastral e atividade econômica da empresa.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

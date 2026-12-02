@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 function generatePIS(formatted: boolean): string {
   const digits: number[] = [];
@@ -28,8 +30,48 @@ function generatePIS(formatted: boolean): string {
   return pis;
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é o PIS/PASEP?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O PIS (Programa de Integração Social) e o PASEP (Programa de Formação do Patrimônio do Servidor Público) são programas governamentais que concedem benefícios aos trabalhadores brasileiros. O número PIS/PASEP é um identificador único de 11 dígitos atribuído ao trabalhador no momento do primeiro emprego formal.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Como funciona o algoritmo de geração do PIS/PASEP?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O gerador cria 10 dígitos aleatórios e calcula 1 dígito verificador usando pesos 3,2,9,8,7,6,5,4,3,2 com o algoritmo módulo 11. Se o resultado for 10 ou 11, o dígito verificador é 0.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual a diferença entre PIS, PASEP e NIT?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O PIS é para trabalhadores da iniciativa privada (cadastrados na Caixa), o PASEP é para servidores públicos (cadastrados no Banco do Brasil), e o NIT (Número de Identificação do Trabalhador) é para contribuintes individuais e segurados especiais do INSS. Todos possuem o mesmo formato de 11 dígitos.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'É legal usar um gerador de PIS/PASEP?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Os números gerados são fictícios e matematicamente válidos. Usar PIS/PASEP falso para obter benefícios indevidos é crime de falsidade ideológica.',
+      },
+    },
+];
+
 export default function GeradorPISPage() {
-  const [results, setResults] = useState<string[]>(() => [generatePIS(true)]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [results, setResults] = useState<string[]>([]);
+  useEffect(() => {
+    setResults([generatePIS(true)]);
+  }, []);
   const [formatted, setFormatted] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -46,13 +88,13 @@ export default function GeradorPISPage() {
   }, [formatted, quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(results.join('\n'));
+    await copyText(results.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [results]);
@@ -81,40 +123,7 @@ export default function GeradorPISPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é o PIS/PASEP?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O PIS (Programa de Integração Social) e o PASEP (Programa de Formação do Patrimônio do Servidor Público) são programas governamentais que concedem benefícios aos trabalhadores brasileiros. O número PIS/PASEP é um identificador único de 11 dígitos atribuído ao trabalhador no momento do primeiro emprego formal.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como funciona o algoritmo de geração do PIS/PASEP?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O gerador cria 10 dígitos aleatórios e calcula 1 dígito verificador usando pesos 3,2,9,8,7,6,5,4,3,2 com o algoritmo módulo 11. Se o resultado for 10 ou 11, o dígito verificador é 0.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual a diferença entre PIS, PASEP e NIT?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O PIS é para trabalhadores da iniciativa privada (cadastrados na Caixa), o PASEP é para servidores públicos (cadastrados no Banco do Brasil), e o NIT (Número de Identificação do Trabalhador) é para contribuintes individuais e segurados especiais do INSS. Todos possuem o mesmo formato de 11 dígitos.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'É legal usar um gerador de PIS/PASEP?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Os números gerados são fictícios e matematicamente válidos. Usar PIS/PASEP falso para obter benefícios indevidos é crime de falsidade ideológica.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -313,6 +322,7 @@ export default function GeradorPISPage() {
             Seu número PIS consta na carteira de trabalho (CTPS), no cartão cidadão da Caixa, ou pode ser consultado pelo aplicativo Meu INSS e pelo site da Caixa Econômica Federal. Servidores públicos podem consultar o PASEP no Banco do Brasil. O número também aparece nos extratos do FGTS e nos comprovantes de rendimentos fornecidos pelo empregador.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

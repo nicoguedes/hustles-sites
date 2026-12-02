@@ -2,6 +2,8 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 const MALE_NAMES = [
   'João', 'Pedro', 'Lucas', 'Matheus', 'Gabriel', 'Rafael', 'Bruno', 'Felipe',
@@ -53,6 +55,34 @@ function generateName(gender: 'male' | 'female' | 'random'): string {
   return `${firstName} ${surname}`;
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'Os nomes gerados são de pessoas reais?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não. Os nomes são gerados aleatoriamente combinando nomes e sobrenomes comuns brasileiros. Qualquer semelhança com pessoas reais é mera coincidência.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Para que serve um gerador de nomes?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Geradores de nomes são úteis para escritores criando personagens, desenvolvedores preenchendo bancos de dados de teste, jogadores de RPG, e qualquer situação que exija nomes fictícios realistas.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Os nomes possuem sobrenomes realistas?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim. Nosso gerador utiliza os sobrenomes mais comuns do Brasil segundo o IBGE, como Silva, Santos, Oliveira e Souza, garantindo nomes com aparência realista.',
+      },
+    },
+];
+
 export default function GeradorNomesPage() {
   const [gender, setGender] = useState<'male' | 'female' | 'random'>('random');
   const [quantity, setQuantity] = useState(5);
@@ -73,7 +103,7 @@ export default function GeradorNomesPage() {
   }, []);
 
   const copyAll = () => {
-    navigator.clipboard.writeText(names.join('\n'));
+    copyText(names.join('\n'));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -102,32 +132,7 @@ export default function GeradorNomesPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Os nomes gerados são de pessoas reais?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não. Os nomes são gerados aleatoriamente combinando nomes e sobrenomes comuns brasileiros. Qualquer semelhança com pessoas reais é mera coincidência.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Para que serve um gerador de nomes?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Geradores de nomes são úteis para escritores criando personagens, desenvolvedores preenchendo bancos de dados de teste, jogadores de RPG, e qualquer situação que exija nomes fictícios realistas.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Os nomes possuem sobrenomes realistas?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim. Nosso gerador utiliza os sobrenomes mais comuns do Brasil segundo o IBGE, como Silva, Santos, Oliveira e Souza, garantindo nomes com aparência realista.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -270,6 +275,7 @@ export default function GeradorNomesPage() {
             A geração acontece inteiramente no seu navegador. Após carregar a página, você pode gerar nomes mesmo sem conexão com a internet, pois todo o processamento é feito localmente no seu dispositivo.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

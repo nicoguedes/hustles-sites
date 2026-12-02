@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 function generateCPF(formatted: boolean): string {
   const digits: number[] = [];
@@ -35,8 +37,48 @@ function generateCPF(formatted: boolean): string {
   return cpf;
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é CPF e para que serve?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'CPF (Cadastro de Pessoas Físicas) é um documento emitido pela Receita Federal que identifica contribuintes brasileiros. Ele é composto por 11 dígitos e é exigido em diversas operações como abertura de contas bancárias, compras a prazo e declaração de imposto de renda.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Como funciona o algoritmo de geração de CPF?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O gerador cria 9 dígitos aleatórios e calcula os 2 dígitos verificadores usando o algoritmo módulo 11 da Receita Federal. Isso garante que o número gerado seja matematicamente válido, embora não corresponda a nenhuma pessoa real.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'É legal usar um gerador de CPF?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Os CPFs gerados são números fictícios matematicamente válidos. Usar CPF falso para se passar por outra pessoa ou cometer fraudes é crime previsto no Código Penal brasileiro.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'O CPF gerado pertence a alguma pessoa real?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Os números são gerados de forma totalmente aleatória. Embora sejam matematicamente válidos, não há garantia de que correspondam a um CPF cadastrado na Receita Federal. Por isso, devem ser usados exclusivamente para testes em ambientes de desenvolvimento.',
+      },
+    },
+];
+
 export default function GeradorCPFPage() {
-  const [cpfs, setCpfs] = useState<string[]>(() => [generateCPF(true)]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [cpfs, setCpfs] = useState<string[]>([]);
+  useEffect(() => {
+    setCpfs([generateCPF(true)]);
+  }, []);
   const [formatted, setFormatted] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -53,13 +95,13 @@ export default function GeradorCPFPage() {
   }, [formatted, quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(cpfs.join('\n'));
+    await copyText(cpfs.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [cpfs]);
@@ -88,40 +130,7 @@ export default function GeradorCPFPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é CPF e para que serve?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'CPF (Cadastro de Pessoas Físicas) é um documento emitido pela Receita Federal que identifica contribuintes brasileiros. Ele é composto por 11 dígitos e é exigido em diversas operações como abertura de contas bancárias, compras a prazo e declaração de imposto de renda.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como funciona o algoritmo de geração de CPF?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O gerador cria 9 dígitos aleatórios e calcula os 2 dígitos verificadores usando o algoritmo módulo 11 da Receita Federal. Isso garante que o número gerado seja matematicamente válido, embora não corresponda a nenhuma pessoa real.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'É legal usar um gerador de CPF?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Os CPFs gerados são números fictícios matematicamente válidos. Usar CPF falso para se passar por outra pessoa ou cometer fraudes é crime previsto no Código Penal brasileiro.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'O CPF gerado pertence a alguma pessoa real?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Os números são gerados de forma totalmente aleatória. Embora sejam matematicamente válidos, não há garantia de que correspondam a um CPF cadastrado na Receita Federal. Por isso, devem ser usados exclusivamente para testes em ambientes de desenvolvimento.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -320,6 +329,8 @@ export default function GeradorCPFPage() {
             A validação matemática verifica apenas se os dígitos verificadores estão corretos. Para confirmar se um CPF está efetivamente cadastrado e ativo na Receita Federal, é necessário consultar o site oficial da Receita Federal do Brasil ou utilizar APIs autorizadas. A validação matemática, por si só, não garante que o CPF pertence a uma pessoa real.
           </p>
         </div>
+
+        <FaqList items={FAQ_LD} />
 
       </div>
     </>

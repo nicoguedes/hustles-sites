@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Gerador de RENAVAM Online Grátis - Números Válidos para Testes | GeradorFacil',
@@ -18,10 +19,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/geradores/renavam',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Gerador de RENAVAM Online Grátis - Números Válidos para Testes',
     description: 'Gere RENAVAMs válidos pelo módulo 11 do Denatran. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/renavam',
   },
+  twitter: twitterCard(
+    'Gerador de RENAVAM Online Grátis - Números Válidos para Testes',
+    'Gere RENAVAMs válidos pelo módulo 11 do Denatran. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

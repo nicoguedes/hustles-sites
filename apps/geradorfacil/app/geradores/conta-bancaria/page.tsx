@@ -1,14 +1,21 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
+import banksData from '../../data/banks.json';
 
 interface BankInfo {
   codigo: string;
   nome: string;
 }
 
-const banks: BankInfo[] = [
+// Bancos em destaque (nomes comerciais). Os códigos são conferidos contra a lista oficial
+// de instituições (app/data/banks.json, atualizada no prebuild via BrasilAPI); códigos que
+// deixarem de existir são descartados automaticamente. Ex.: o Banco Modal (746) foi
+// incorporado pela XP e saiu do cadastro — substituído pelo Banco XP (348).
+const POPULAR_BANKS: BankInfo[] = [
   { codigo: '001', nome: 'Banco do Brasil' },
   { codigo: '237', nome: 'Bradesco' },
   { codigo: '341', nome: 'Itaú Unibanco' },
@@ -18,8 +25,16 @@ const banks: BankInfo[] = [
   { codigo: '077', nome: 'Banco Inter' },
   { codigo: '336', nome: 'C6 Bank' },
   { codigo: '212', nome: 'Banco Original' },
-  { codigo: '746', nome: 'Banco Modal' },
+  { codigo: '348', nome: 'Banco XP' },
 ];
+
+const REGISTRY: BankInfo[] = (banksData as { bancos: BankInfo[] }).bancos ?? [];
+const REGISTRY_CODES = new Set(REGISTRY.map((b) => b.codigo));
+
+const banks: BankInfo[] =
+  REGISTRY_CODES.size > 0 ? POPULAR_BANKS.filter((b) => REGISTRY_CODES.has(b.codigo)) : POPULAR_BANKS;
+const popularCodes = new Set(banks.map((b) => b.codigo));
+const otherBanks: BankInfo[] = REGISTRY.filter((b) => !popularCodes.has(b.codigo));
 
 function calcCheckDigit(digits: number[]): number {
   const weights = [2, 3, 4, 5, 6, 7, 8, 9];
@@ -47,7 +62,7 @@ function generateAccount(bankCode: string, format: boolean): AccountResult {
   if (bankCode === 'random') {
     bank = banks[Math.floor(Math.random() * banks.length)];
   } else {
-    bank = banks.find(b => b.codigo === bankCode) || banks[0];
+    bank = banks.find(b => b.codigo === bankCode) || otherBanks.find(b => b.codigo === bankCode) || banks[0];
   }
 
   // Agência: 4 dígitos
@@ -85,11 +100,51 @@ function generateAccount(bankCode: string, format: boolean): AccountResult {
   };
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é o dígito verificador da agência e conta?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O dígito verificador é um número calculado a partir dos demais dígitos usando um algoritmo de módulo 11. Ele serve para detectar erros de digitação, garantindo que transferências e pagamentos sejam direcionados à conta correta.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'A conta bancária gerada é real?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não. Os números são gerados aleatoriamente e não correspondem a contas reais em nenhum banco. Eles são destinados exclusivamente para testes de software.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Posso usar os dados gerados para receber transferências?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não. Os dados são fictícios e não estão vinculados a nenhuma conta bancária real. Qualquer tentativa de transferência para esses dados resultará em erro.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Por que o formato varia entre bancos?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Cada banco pode ter regras ligeiramente diferentes para o cálculo do dígito verificador e para o tamanho da conta. Nosso gerador usa um formato padronizado com 4 dígitos de agência e 8 dígitos de conta para todos os bancos.',
+      },
+    },
+];
+
 export default function GeradorContaBancariaPage() {
   const [bankCode, setBankCode] = useState('random');
   const [isFormatted, setIsFormatted] = useState(true);
   const [quantity, setQuantity] = useState(1);
-  const [results, setResults] = useState<AccountResult[]>(() => [generateAccount('random', true)]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [results, setResults] = useState<AccountResult[]>([]);
+  useEffect(() => {
+    setResults([generateAccount('random', true)]);
+  }, []);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
 
@@ -104,13 +159,13 @@ export default function GeradorContaBancariaPage() {
   }, [bankCode, isFormatted, quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(results.map(r => r.formatted).join('\n'));
+    await copyText(results.map(r => r.formatted).join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [results]);
@@ -139,40 +194,7 @@ export default function GeradorContaBancariaPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é o dígito verificador da agência e conta?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O dígito verificador é um número calculado a partir dos demais dígitos usando um algoritmo de módulo 11. Ele serve para detectar erros de digitação, garantindo que transferências e pagamentos sejam direcionados à conta correta.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'A conta bancária gerada é real?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não. Os números são gerados aleatoriamente e não correspondem a contas reais em nenhum banco. Eles são destinados exclusivamente para testes de software.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Posso usar os dados gerados para receber transferências?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não. Os dados são fictícios e não estão vinculados a nenhuma conta bancária real. Qualquer tentativa de transferência para esses dados resultará em erro.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Por que o formato varia entre bancos?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Cada banco pode ter regras ligeiramente diferentes para o cálculo do dígito verificador e para o tamanho da conta. Nosso gerador usa um formato padronizado com 4 dígitos de agência e 8 dígitos de conta para todos os bancos.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -212,11 +234,22 @@ export default function GeradorContaBancariaPage() {
                 className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm px-3 py-1.5 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
               >
                 <option value="random">Aleatório</option>
-                {banks.map((bank) => (
-                  <option key={bank.codigo} value={bank.codigo}>
-                    {bank.codigo} - {bank.nome}
-                  </option>
-                ))}
+                <optgroup label="Principais bancos">
+                  {banks.map((bank) => (
+                    <option key={bank.codigo} value={bank.codigo}>
+                      {bank.codigo} - {bank.nome}
+                    </option>
+                  ))}
+                </optgroup>
+                {otherBanks.length > 0 && (
+                  <optgroup label="Todas as instituições (lista oficial)">
+                    {otherBanks.map((bank) => (
+                      <option key={bank.codigo} value={bank.codigo}>
+                        {bank.codigo} - {bank.nome}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
             </div>
 
@@ -363,6 +396,13 @@ export default function GeradorContaBancariaPage() {
             <li><strong>Banco Inter (077):</strong> Banco digital com conta gratuita e marketplace integrado</li>
             <li><strong>C6 Bank (336):</strong> Banco digital com conta global e cartão internacional</li>
           </ul>
+          <p className="text-gray-600 dark:text-gray-400">
+            Além dos bancos em destaque, o seletor traz {REGISTRY.length > 0 ? `as ${REGISTRY.length} instituições` : 'as instituições'}{' '}
+            com código de compensação (COMPE) da lista oficial de participantes do sistema de
+            pagamentos, atualizada automaticamente a partir dos dados públicos do Banco Central. Assim
+            você pode gerar dados de teste também para cooperativas de crédito, bancos regionais e
+            instituições de pagamento.
+          </p>
 
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
             Para que serve um Gerador de Conta Bancária?
@@ -407,6 +447,7 @@ export default function GeradorContaBancariaPage() {
             Não. Embora o formato geral (agência + conta + dígitos verificadores) seja padrão, cada banco pode ter variações no tamanho da conta, no cálculo do dígito verificador e na formatação. Nosso gerador usa um formato padronizado (4 dígitos de agência + 8 dígitos de conta) que é compatível com a maioria dos sistemas.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

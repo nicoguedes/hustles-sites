@@ -8,19 +8,19 @@ const certidaoSubtools = [
   {
     id: 'certidao-nascimento',
     title: 'Certidão de Nascimento',
-    description: 'Acervo 01 — gera matrícula CNJ de nascimento.',
+    description: 'Livro A (tipo 1) — gera matrícula CNJ de nascimento.',
     href: '/geradores/certidao-nascimento',
   },
   {
     id: 'certidao-casamento',
     title: 'Certidão de Casamento',
-    description: 'Acervo 02 — gera matrícula CNJ de casamento.',
+    description: 'Livro B (tipo 2) — gera matrícula CNJ de casamento.',
     href: '/geradores/certidao-casamento',
   },
   {
     id: 'certidao-obito',
     title: 'Certidão de Óbito',
-    description: 'Acervo 03 — gera matrícula CNJ de óbito.',
+    description: 'Livro C (tipo 4) — gera matrícula CNJ de óbito.',
     href: '/geradores/certidao-obito',
   },
 ];

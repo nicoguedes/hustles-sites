@@ -2,70 +2,98 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
-
-function formatCNPJ(value: string): string {
-  const digits = value.replace(/\D/g, '').slice(0, 14);
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 5) return `${digits.slice(0, 2)}.${digits.slice(2)}`;
-  if (digits.length <= 8) return `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5)}`;
-  if (digits.length <= 12) return `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8)}`;
-  return `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8, 12)}-${digits.slice(12)}`;
-}
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
+import { cleanCNPJ, cnpjCheckDigits, formatCNPJ, isAlphanumericCNPJ } from '../../lib/cnpj';
 
 function validateCNPJ(cnpj: string): { valid: boolean; reason: string } {
-  const digits = cnpj.replace(/\D/g, '');
+  const chars = cleanCNPJ(cnpj);
 
-  if (digits.length === 0) {
+  if (chars.length === 0) {
     return { valid: false, reason: '' };
   }
 
-  if (digits.length !== 14) {
-    return { valid: false, reason: `O CNPJ deve ter 14 dígitos. Você digitou ${digits.length} dígito${digits.length !== 1 ? 's' : ''}.` };
+  if (chars.length !== 14) {
+    return { valid: false, reason: `O CNPJ deve ter 14 caracteres. Você digitou ${chars.length} caractere${chars.length !== 1 ? 's' : ''}.` };
+  }
+
+  if (!/^\d{2}$/.test(chars.slice(12))) {
+    return { valid: false, reason: 'CNPJ inválido: os dois últimos caracteres (dígitos verificadores) devem ser numéricos.' };
   }
 
   // Check for all same digits
-  if (/^(\d)\1{13}$/.test(digits)) {
+  if (/^(\d)\1{13}$/.test(chars)) {
     return { valid: false, reason: 'CNPJ inválido: todos os dígitos são iguais. Esse padrão não é aceito pela Receita Federal.' };
   }
 
-  // Calculate first check digit
-  const weights1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-  let sum = 0;
-  for (let i = 0; i < 12; i++) {
-    sum += parseInt(digits[i]) * weights1[i];
-  }
-  let remainder = sum % 11;
-  const expectedFirst = remainder < 2 ? 0 : 11 - remainder;
-  const actualFirst = parseInt(digits[12]);
+  const [expectedFirst, expectedSecond] = cnpjCheckDigits(chars.slice(0, 12));
+  const actualFirst = parseInt(chars[12], 10);
+  const actualSecond = parseInt(chars[13], 10);
 
   if (actualFirst !== expectedFirst) {
     return { valid: false, reason: `CNPJ inválido: o primeiro dígito verificador está incorreto. Esperado: ${expectedFirst}, encontrado: ${actualFirst}.` };
   }
-
-  // Calculate second check digit
-  const weights2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-  sum = 0;
-  for (let i = 0; i < 13; i++) {
-    sum += parseInt(digits[i]) * weights2[i];
-  }
-  remainder = sum % 11;
-  const expectedSecond = remainder < 2 ? 0 : 11 - remainder;
-  const actualSecond = parseInt(digits[13]);
 
   if (actualSecond !== expectedSecond) {
     return { valid: false, reason: `CNPJ inválido: o segundo dígito verificador está incorreto. Esperado: ${expectedSecond}, encontrado: ${actualSecond}.` };
   }
 
   // Extract info
-  const base = digits.slice(0, 8);
-  const filial = digits.slice(8, 12);
+  const base = chars.slice(0, 8);
+  const filial = chars.slice(8, 12);
   const isMatriz = filial === '0001';
+  const alfa = isAlphanumericCNPJ(chars) ? ' Formato alfanumérico (novo padrão da Receita Federal).' : '';
+  const filialLabel = /^\d+$/.test(filial) ? `Filial nº ${parseInt(filial, 10)}` : `Estabelecimento ${filial}`;
 
   return {
     valid: true,
-    reason: `CNPJ matematicamente válido. Base: ${base}, Filial: ${filial} (${isMatriz ? 'Matriz' : `Filial nº ${parseInt(filial)}`}).`,
+    reason: `CNPJ matematicamente válido. Base: ${base}, Filial: ${filial} (${isMatriz ? 'Matriz' : filialLabel}).${alfa}`,
   };
 }
+
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O validador aceita o CNPJ alfanumérico?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim. Desde julho de 2026 a Receita Federal emite CNPJs alfanuméricos para novas inscrições: as 12 primeiras posições podem ter letras de A a Z e os 2 dígitos verificadores continuam numéricos. O validador converte cada caractere pelo código ASCII menos 48 (A = 17, B = 18, …) e aplica o mesmo módulo 11. Exemplo válido: 12.ABC.345/01DE-35.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Como funciona a validação de CNPJ?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A validação de CNPJ utiliza o algoritmo módulo 11 com pesos específicos. Os 12 primeiros dígitos são multiplicados por pesos [5,4,3,2,9,8,7,6,5,4,3,2] para o primeiro verificador e [6,5,4,3,2,9,8,7,6,5,4,3,2] para o segundo. Se os dígitos calculados coincidirem com os informados, o CNPJ é válido.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'O que significam os números do CNPJ?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O CNPJ possui 14 dígitos: os 8 primeiros são o número base da empresa, os 4 seguintes identificam a filial (0001 = matriz), e os 2 últimos são os dígitos verificadores.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Um CNPJ válido matematicamente existe na Receita Federal?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não necessariamente. A validação matemática verifica apenas os dígitos verificadores. Para confirmar se um CNPJ está cadastrado, consulte o site da Receita Federal.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual a diferença entre CNPJ de matriz e filial?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Os dígitos 9 a 12 do CNPJ indicam a ordem da filial. O número 0001 identifica a matriz (sede principal). Filiais recebem números sequenciais: 0002, 0003, etc.',
+      },
+    },
+];
 
 export default function ValidadorCNPJPage() {
   const [input, setInput] = useState('');
@@ -79,18 +107,18 @@ export default function ValidadorCNPJPage() {
 
   // Real-time validation
   useEffect(() => {
-    const digits = input.replace(/\D/g, '');
-    if (digits.length === 0) {
+    const chars = cleanCNPJ(input);
+    if (chars.length === 0) {
       setResult(null);
-    } else if (digits.length === 14) {
+    } else if (chars.length === 14) {
       setResult(validateCNPJ(input));
     } else {
-      setResult({ valid: false, reason: `O CNPJ deve ter 14 dígitos. Você digitou ${digits.length} dígito${digits.length !== 1 ? 's' : ''}.` });
+      setResult({ valid: false, reason: `O CNPJ deve ter 14 caracteres. Você digitou ${chars.length} caractere${chars.length !== 1 ? 's' : ''}.` });
     }
   }, [input]);
 
   const copyInput = useCallback(async () => {
-    await navigator.clipboard.writeText(input);
+    await copyText(input);
     setCopiedInput(true);
     setTimeout(() => setCopiedInput(false), 1500);
   }, [input]);
@@ -124,40 +152,7 @@ export default function ValidadorCNPJPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Como funciona a validação de CNPJ?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A validação de CNPJ utiliza o algoritmo módulo 11 com pesos específicos. Os 12 primeiros dígitos são multiplicados por pesos [5,4,3,2,9,8,7,6,5,4,3,2] para o primeiro verificador e [6,5,4,3,2,9,8,7,6,5,4,3,2] para o segundo. Se os dígitos calculados coincidirem com os informados, o CNPJ é válido.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'O que significam os números do CNPJ?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O CNPJ possui 14 dígitos: os 8 primeiros são o número base da empresa, os 4 seguintes identificam a filial (0001 = matriz), e os 2 últimos são os dígitos verificadores.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Um CNPJ válido matematicamente existe na Receita Federal?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não necessariamente. A validação matemática verifica apenas os dígitos verificadores. Para confirmar se um CNPJ está cadastrado, consulte o site da Receita Federal.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual a diferença entre CNPJ de matriz e filial?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Os dígitos 9 a 12 do CNPJ indicam a ordem da filial. O número 0001 identifica a matriz (sede principal). Filiais recebem números sequenciais: 0002, 0003, etc.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -196,6 +191,8 @@ export default function ValidadorCNPJPage() {
                 value={input}
                 onChange={(e) => handleInputChange(e.target.value)}
                 placeholder="00.000.000/0000-00"
+                autoCapitalize="characters"
+                spellCheck={false}
                 maxLength={18}
                 className="flex-1 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-lg font-mono px-4 py-3 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 placeholder:text-gray-400"
                 autoFocus
@@ -329,11 +326,16 @@ export default function ValidadorCNPJPage() {
           <p className="text-gray-600 dark:text-gray-400">
             Os dígitos 9 a 12 do CNPJ indicam a ordem da unidade. Se for &quot;0001&quot;, trata-se da matriz (sede principal). Números como &quot;0002&quot;, &quot;0003&quot;, etc., indicam filiais. Nosso validador exibe essa informação automaticamente quando o CNPJ é válido.
           </p>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">O validador aceita o CNPJ alfanumérico?</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Sim. Desde julho de 2026 a Receita Federal emite CNPJs alfanuméricos para novas inscrições: as 12 primeiras posições podem ter letras de A a Z e os 2 dígitos verificadores continuam numéricos. O validador converte cada caractere pelo código ASCII menos 48 (A = 17, B = 18, …) e aplica o mesmo módulo 11. Exemplo válido: 12.ABC.345/01DE-35.
+          </p>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">O validador armazena os CNPJs digitados?</h3>
           <p className="text-gray-600 dark:text-gray-400">
             Não. Toda a validação é realizada localmente no seu navegador usando JavaScript. Nenhum dado é enviado para servidores externos. Sua privacidade e a confidencialidade dos dados são totalmente preservadas.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );
