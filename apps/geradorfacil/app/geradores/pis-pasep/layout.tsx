@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Gerador de PIS/PASEP Online Grátis - Números Válidos | GeradorFacil',
@@ -18,10 +19,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/geradores/pis-pasep',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Gerador de PIS/PASEP Online Grátis - Números Válidos',
     description: 'Gere PIS/PASEP/NIT válidos pelo módulo 11. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/pis-pasep',
   },
+  twitter: twitterCard(
+    'Gerador de PIS/PASEP Online Grátis - Números Válidos',
+    'Gere PIS/PASEP/NIT válidos pelo módulo 11. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { formatFileSize } from '../utils/format';
 
 interface Props {
@@ -15,6 +15,10 @@ export default function DownloadButton({ data, filename, label, mime }: Props) {
     const blob = new Blob([data as BlobPart], { type: mime || 'video/mp4' });
     return URL.createObjectURL(blob);
   }, [data, mime]);
+
+  // Release the blob when the result changes or the button unmounts ("Start over",
+  // navigation) — otherwise every processed video stays in memory until page unload.
+  useEffect(() => () => URL.revokeObjectURL(url), [url]);
 
   return (
     <a

@@ -1,7 +1,10 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
+import { secureRandomInt } from '../../lib/random';
 
 const CHARS = {
   lowercase: 'abcdefghijklmnopqrstuvwxyz',
@@ -26,20 +29,20 @@ function generatePassword(
 
   // Ensure at least one char from each selected set
   const required: string[] = [];
-  if (options.lowercase) required.push(CHARS.lowercase[Math.floor(Math.random() * CHARS.lowercase.length)]);
-  if (options.uppercase) required.push(CHARS.uppercase[Math.floor(Math.random() * CHARS.uppercase.length)]);
-  if (options.numbers) required.push(CHARS.numbers[Math.floor(Math.random() * CHARS.numbers.length)]);
-  if (options.special) required.push(CHARS.special[Math.floor(Math.random() * CHARS.special.length)]);
+  if (options.lowercase) required.push(CHARS.lowercase[secureRandomInt(CHARS.lowercase.length)]);
+  if (options.uppercase) required.push(CHARS.uppercase[secureRandomInt(CHARS.uppercase.length)]);
+  if (options.numbers) required.push(CHARS.numbers[secureRandomInt(CHARS.numbers.length)]);
+  if (options.special) required.push(CHARS.special[secureRandomInt(CHARS.special.length)]);
 
   // Fill remaining with random chars
   for (let i = required.length; i < length; i++) {
-    password += charset[Math.floor(Math.random() * charset.length)];
+    password += charset[secureRandomInt(charset.length)];
   }
 
   // Insert required chars at random positions
   const chars = password.split('');
   for (const req of required) {
-    const pos = Math.floor(Math.random() * (chars.length + 1));
+    const pos = secureRandomInt(chars.length + 1);
     chars.splice(pos, 0, req);
   }
 
@@ -62,6 +65,42 @@ function getStrength(password: string): { label: string; color: string; width: s
   return { label: 'Muito Forte', color: 'bg-emerald-600', width: 'w-full', score };
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'Quantos caracteres deve ter uma senha segura?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Especialistas em segurança recomendam senhas com pelo menos 12 caracteres, combinando letras maiúsculas, minúsculas, números e caracteres especiais. Senhas com 16 caracteres ou mais são consideradas muito fortes e extremamente difíceis de quebrar por força bruta.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'É seguro usar um gerador de senhas online?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, desde que o gerador funcione localmente no seu navegador, como o nosso. A senha é gerada no seu dispositivo usando JavaScript e nunca é enviada para nenhum servidor. Nenhum dado sai do seu navegador.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Por que não devo reutilizar senhas em sites diferentes?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Se um site sofrer um vazamento de dados e sua senha for exposta, hackers tentarão usar essa mesma senha em outros serviços. Usar senhas únicas para cada conta garante que um vazamento não comprometa todas as suas contas.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Como guardar tantas senhas diferentes?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A melhor solução é usar um gerenciador de senhas como Bitwarden, 1Password ou KeePass. Esses aplicativos armazenam todas as suas senhas de forma criptografada e você precisa lembrar apenas de uma senha mestra.',
+      },
+    },
+];
+
 export default function GeradorSenhaPage() {
   const [length, setLength] = useState(16);
   const [options, setOptions] = useState({
@@ -70,9 +109,12 @@ export default function GeradorSenhaPage() {
     numbers: true,
     special: true,
   });
-  const [passwords, setPasswords] = useState<string[]>(() => [
-    generatePassword(16, { lowercase: true, uppercase: true, numbers: true, special: true }),
-  ]);
+  // Gerada só no cliente (após a montagem): evita divergência de hidratação e garante que
+  // nenhuma senha fique gravada no HTML estático.
+  const [passwords, setPasswords] = useState<string[]>([]);
+  useEffect(() => {
+    setPasswords([generatePassword(16, { lowercase: true, uppercase: true, numbers: true, special: true })]);
+  }, []);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
@@ -86,7 +128,7 @@ export default function GeradorSenhaPage() {
   }, [length, options, quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
@@ -115,40 +157,7 @@ export default function GeradorSenhaPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Quantos caracteres deve ter uma senha segura?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Especialistas em segurança recomendam senhas com pelo menos 12 caracteres, combinando letras maiúsculas, minúsculas, números e caracteres especiais. Senhas com 16 caracteres ou mais são consideradas muito fortes e extremamente difíceis de quebrar por força bruta.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'É seguro usar um gerador de senhas online?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, desde que o gerador funcione localmente no seu navegador, como o nosso. A senha é gerada no seu dispositivo usando JavaScript e nunca é enviada para nenhum servidor. Nenhum dado sai do seu navegador.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Por que não devo reutilizar senhas em sites diferentes?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Se um site sofrer um vazamento de dados e sua senha for exposta, hackers tentarão usar essa mesma senha em outros serviços. Usar senhas únicas para cada conta garante que um vazamento não comprometa todas as suas contas.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como guardar tantas senhas diferentes?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A melhor solução é usar um gerenciador de senhas como Bitwarden, 1Password ou KeePass. Esses aplicativos armazenam todas as suas senhas de forma criptografada e você precisa lembrar apenas de uma senha mestra.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -362,6 +371,8 @@ export default function GeradorSenhaPage() {
             Especialistas em segurança da informação recomendam pelo menos 12 caracteres para uso geral e 16 ou mais para contas críticas (e-mail, banco, redes sociais). Senhas mais longas são exponencialmente mais seguras, mesmo que a diferença pareça pequena.
           </p>
         </div>
+
+        <FaqList items={FAQ_LD} />
 
       </div>
     </>

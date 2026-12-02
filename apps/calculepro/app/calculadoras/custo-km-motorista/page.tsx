@@ -2,6 +2,8 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { MoneyInput } from '@hustles/ui';
+import { FUEL_DEFAULTS, FUEL_PERIOD_LABEL } from '@/app/data/fuel';
+import { fmtBRL, MEI_DAS_SERVICOS, MEI_LIMITE_ANUAL, TAX_YEAR } from '@/app/data/tributos';
 
 const fmt = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
@@ -44,7 +46,7 @@ function saveConfig(config: MotoristaConfig) {
 export default function CustoKmMotoristaPage() {
   // Veículo
   const [combustivel, setCombustivel] = useState<Combustivel>('gasolina');
-  const [precoCombustivel, setPrecoCombustivel] = useState(5.89);
+  const [precoCombustivel, setPrecoCombustivel] = useState(FUEL_DEFAULTS.gasolina);
   const [consumoKm, setConsumoKm] = useState(12);
 
   // Custos fixos mensais
@@ -108,12 +110,11 @@ export default function CustoKmMotoristaPage() {
     // Lucro bruto
     const lucroBrutoMes = faturamentoMes - custoTotalMes;
 
-    // Imposto estimado (MEI: ~5% do salário mínimo ou Simples se > limite)
-    // Para motorista de app como MEI: DAS fixo de ~R$ 75,90 (2025)
-    // Se faturamento > R$ 81.000/ano, precisa migrar para ME
+    // Imposto estimado: MEI paga DAS fixo (5% do salário mínimo + R$ 5 de ISS — ver app/data/tributos.ts).
+    // Se o faturamento passar do teto anual do MEI, precisa migrar para ME (Simples Nacional).
     const faturamentoAnual = faturamentoMes * 12;
-    const isMEI = faturamentoAnual <= 81000;
-    const impostoMes = isMEI ? 75.9 : faturamentoMes * 0.06; // Simples Anexo III ~6%
+    const isMEI = faturamentoAnual <= MEI_LIMITE_ANUAL;
+    const impostoMes = isMEI ? MEI_DAS_SERVICOS : faturamentoMes * 0.06; // Simples Anexo III ~6%
 
     // Lucro líquido
     const lucroLiquidoMes = lucroBrutoMes - impostoMes;
@@ -127,8 +128,7 @@ export default function CustoKmMotoristaPage() {
     const ganhoPorHora = horasMes > 0 ? lucroLiquidoMes / horasMes : 0;
 
     // Para atingir a meta: km mínimo e valor mínimo por corrida
-    const kmParaMeta = custoTotalKm > 0 ? (metaLiquida + impostoMes + custosFixosMes) / (ganhoKm - custoCombustivelKm || 1) : 0;
-    const valorMinKm = custoTotalKm + (metaLiquida + impostoMes) / (kmMes || 1);
+    const valorMinKm = kmMes > 0 ? custoTotalKm + (metaLiquida + impostoMes) / kmMes : 0;
 
     // Percentual de custo sobre faturamento
     const pctCusto = faturamentoMes > 0 ? (custoTotalMes / faturamentoMes) * 100 : 0;
@@ -189,7 +189,7 @@ export default function CustoKmMotoristaPage() {
                 name: 'Como calcular o custo por km como motorista de app?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'O custo por km é a soma do custo variável (combustível por km) com o custo fixo diluído (custos fixos mensais divididos pelos km rodados no mês). Por exemplo, se você gasta R$ 0,49/km de gasolina e tem R$ 1.150/mês de custos fixos rodando 5.000 km/mês, seu custo total é R$ 0,49 + R$ 0,23 = R$ 0,72/km.',
+                  text: `O custo por km é a soma do custo variável (combustível por km) com o custo fixo diluído (custos fixos mensais divididos pelos km rodados no mês). Por exemplo, com gasolina a ${fmtBRL(FUEL_DEFAULTS.gasolina)} e consumo de 12 km/l, você gasta ${fmtBRL(FUEL_DEFAULTS.gasolina / 12)}/km; com R$ 1.150/mês de custos fixos rodando 5.000 km/mês, soma mais R$ 0,23/km, totalizando ${fmtBRL(FUEL_DEFAULTS.gasolina / 12 + 0.23)}/km.`,
                 },
               },
               {
@@ -205,7 +205,7 @@ export default function CustoKmMotoristaPage() {
                 name: 'Motorista de Uber precisa ser MEI?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Sim, é recomendado formalizar-se como MEI (Microempreendedor Individual) se o faturamento anual for até R$ 81.000. O MEI paga um imposto fixo mensal de aproximadamente R$ 75,90 (DAS). Acima desse limite, é necessário migrar para ME com tributação pelo Simples Nacional.',
+                  text: 'Sim, é recomendado formalizar-se como MEI (Microempreendedor Individual) se o faturamento anual for até R$ 81.000. O MEI paga um imposto fixo mensal (DAS) de R$ 86,05 em 2026 (5% do salário mínimo de R$ 1.621 + R$ 5 de ISS). Acima desse limite, é necessário migrar para ME com tributação pelo Simples Nacional.',
                 },
               },
               {
@@ -251,9 +251,9 @@ export default function CustoKmMotoristaPage() {
                     key={c}
                     onClick={() => {
                       setCombustivel(c);
-                      if (c === 'gasolina') { setPrecoCombustivel(5.89); setConsumoKm(12); }
-                      if (c === 'etanol') { setPrecoCombustivel(3.99); setConsumoKm(8); }
-                      if (c === 'gnv') { setPrecoCombustivel(4.39); setConsumoKm(14); }
+                      if (c === 'gasolina') { setPrecoCombustivel(FUEL_DEFAULTS.gasolina); setConsumoKm(12); }
+                      if (c === 'etanol') { setPrecoCombustivel(FUEL_DEFAULTS.etanol); setConsumoKm(8); }
+                      if (c === 'gnv') { setPrecoCombustivel(FUEL_DEFAULTS.gnv); setConsumoKm(14); }
                     }}
                     className={`flex-1 py-2 rounded-xl text-xs font-medium transition-all capitalize ${
                       combustivel === c
@@ -437,7 +437,7 @@ export default function CustoKmMotoristaPage() {
             <div className="mt-4 p-3 bg-green-50 dark:bg-green-950 rounded-xl">
               <p className="text-xs text-green-700 dark:text-green-300">
                 <strong>Enquadramento:</strong> Com faturamento anual de {fmt(resultado.faturamentoAnual)}, você se
-                enquadra como <strong>MEI</strong> (limite R$ 81.000/ano). O imposto é fixo em ~R$ 75,90/mês (DAS).
+                enquadra como <strong>MEI</strong> (limite {fmtBRL(MEI_LIMITE_ANUAL)}/ano). O imposto é fixo em {fmtBRL(MEI_DAS_SERVICOS)}/mês (DAS {TAX_YEAR}).
               </p>
             </div>
           )}
@@ -445,7 +445,7 @@ export default function CustoKmMotoristaPage() {
             <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-950 rounded-xl">
               <p className="text-xs text-amber-700 dark:text-amber-300">
                 <strong>Atenção:</strong> Com faturamento anual de {fmt(resultado.faturamentoAnual)}, você
-                ultrapassa o limite MEI (R$ 81.000/ano). Será necessário migrar para ME (Microempresa)
+                ultrapassa o limite MEI ({fmtBRL(MEI_LIMITE_ANUAL)}/ano). Será necessário migrar para ME (Microempresa)
                 com tributação pelo Simples Nacional (~6% no Anexo III).
               </p>
             </div>
@@ -472,11 +472,42 @@ export default function CustoKmMotoristaPage() {
             <li><strong>Parcela do financiamento:</strong> Se o carro não é quitado</li>
           </ul>
 
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Impostos para motorista de app</h3>
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Impostos para motorista de app em {TAX_YEAR}</h3>
           <p className="text-gray-600 dark:text-gray-400">
             Motoristas de app podem se registrar como MEI (Microempreendedor Individual) se o faturamento
-            anual não ultrapassar R$ 81.000. O MEI paga um valor fixo mensal (DAS) de aproximadamente
-            R$ 75,90 (2025). Acima desse limite, é necessário migrar para ME com tributação pelo Simples Nacional.
+            anual não ultrapassar {fmtBRL(MEI_LIMITE_ANUAL)}. Em {TAX_YEAR}, o DAS mensal do MEI prestador de
+            serviços é de {fmtBRL(MEI_DAS_SERVICOS)} (5% do salário mínimo para o INSS + R$ 5 de ISS). Além de
+            regularizar a atividade, o MEI garante aposentadoria por idade, auxílio por incapacidade e
+            salário-maternidade. Acima do limite, é necessário migrar para ME com tributação pelo Simples Nacional.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Exemplo de cálculo do custo por km</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Imagine um carro flex abastecido com gasolina a {fmtBRL(FUEL_DEFAULTS.gasolina)} o litro (média
+            nacional da ANP em {FUEL_PERIOD_LABEL}) que faz 12 km/l. O custo de combustível é
+            {' '}{fmtBRL(FUEL_DEFAULTS.gasolina / 12)} por km. Se o motorista tem R$ 1.150 por mês de custos fixos
+            (seguro, manutenção, IPVA e depreciação) e roda 5.000 km no mês, cada km carrega mais R$ 0,23 de custo
+            fixo. O custo total fica em cerca de {fmtBRL(FUEL_DEFAULTS.gasolina / 12 + 0.23)} por km. Uma corrida de
+            10 km que paga R$ 12 parece boa, mas se exigir 4 km de deslocamento até o passageiro, o custo real é de
+            14 km × {fmtBRL(FUEL_DEFAULTS.gasolina / 12 + 0.23)}, sobrando pouco ou nada de lucro.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Gasolina, etanol ou GNV?</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            O etanol costuma compensar quando custa até cerca de 70% do preço da gasolina, porque o carro roda
+            menos com ele. Na média nacional de {FUEL_PERIOD_LABEL}, o etanol custava {fmtBRL(FUEL_DEFAULTS.etanol)},
+            ou {Math.round((FUEL_DEFAULTS.etanol / FUEL_DEFAULTS.gasolina) * 100)}% do preço da gasolina. O GNV
+            ({fmtBRL(FUEL_DEFAULTS.gnv)}/m³) oferece o menor custo por km para quem roda muito, mas exige o kit
+            instalado e homologado, além de reduzir o espaço do porta-malas. Os preços variam bastante entre
+            estados e postos: troque o valor no campo de preço para usar o da sua região.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Por que a depreciação importa</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            A depreciação é o custo mais esquecido. Um carro de R$ 70.000 que roda 60 mil km por ano pode perder
+            15% a 20% do valor anualmente, algo entre R$ 875 e R$ 1.170 por mês. Esse dinheiro não sai do bolso
+            todo mês, mas aparece na hora de vender ou trocar o carro. Separar uma reserva mensal para isso evita a
+            ilusão de lucro e garante a troca do veículo no futuro.
           </p>
 
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Dica: valor mínimo por corrida</h3>
@@ -485,6 +516,34 @@ export default function CustoKmMotoristaPage() {
             aceitar nas corridas. Se o app está pagando menos que seu custo por km, você está tendo prejuízo.
             Recuse corridas que paguem abaixo do seu custo e foque em horários e regiões com melhor remuneração.
           </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-8">Perguntas Frequentes</h3>
+          <div className="space-y-4 mt-4">
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">Quais custos fixos o motorista de app precisa considerar?</summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Os principais custos fixos são: seguro do veículo (com cobertura para app), manutenção preventiva
+                (óleo, pneus, freios, revisões), parcela de financiamento (se houver), IPVA e licenciamento
+                (divididos por 12 meses) e depreciação do veículo pela quilometragem.
+              </p>
+            </details>
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">Motorista de Uber precisa ser MEI?</summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Não é obrigatório, mas é recomendado formalizar-se como MEI se o faturamento anual for até
+                {' '}{fmtBRL(MEI_LIMITE_ANUAL)}. O MEI paga um imposto fixo mensal (DAS) de {fmtBRL(MEI_DAS_SERVICOS)} em {TAX_YEAR}.
+                Acima desse limite, é necessário migrar para ME com tributação pelo Simples Nacional.
+              </p>
+            </details>
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">Qual o lucro real de um motorista de aplicativo?</summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                O lucro real varia muito conforme a cidade, o veículo e as horas trabalhadas. Em média, o custo
+                total representa 40% a 60% do faturamento bruto. Descontando combustível, manutenção, depreciação e
+                impostos, o ganho líquido por hora costuma ficar entre R$ 15 e R$ 30.
+              </p>
+            </details>
+          </div>
 
           <p className="text-xs text-gray-400 dark:text-gray-600 mt-8">
             <strong>Aviso:</strong> Os valores são estimativas. Custos reais podem variar conforme o veículo,

@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { PDFDocument } from 'pdf-lib';
 import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize } from '../../utils/format';
+import { isPdfFile, loadPdf } from '../../utils/files';
+import { ui } from '../../i18n/ui';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -56,7 +57,7 @@ export default function SignPDF({ locale, t, editorial }: Props) {
 
   const handleFiles = useCallback(
     async (files: File[]) => {
-      const pdf = files.find((f) => f.type === 'application/pdf');
+      const pdf = files.find(isPdfFile);
       if (!pdf) {
         setError(t.errorInvalid);
         return;
@@ -66,12 +67,13 @@ export default function SignPDF({ locale, t, editorial }: Props) {
       setError('');
       try {
         const arrayBuffer = await pdf.arrayBuffer();
-        const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+        const doc = await loadPdf(arrayBuffer);
         const count = doc.getPageCount();
         setPageCount(count);
         setSelectedPage(count); // default to last page
       } catch {
         setError(t.errorFailed);
+        setFile(null);
       }
     },
     [t.errorInvalid, t.errorFailed]
@@ -82,8 +84,9 @@ export default function SignPDF({ locale, t, editorial }: Props) {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Keep the canvas transparent: a white fill would be embedded in the PDF
+    // as an opaque rectangle covering the page content under the signature.
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
   }, [file]);
 
   function getCanvasPos(e: React.MouseEvent | React.TouchEvent) {
@@ -138,8 +141,7 @@ export default function SignPDF({ locale, t, editorial }: Props) {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     setHasSignature(false);
   }
 
@@ -162,13 +164,14 @@ export default function SignPDF({ locale, t, editorial }: Props) {
       setProgress(20);
 
       const arrayBuffer = await file.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const pdfDoc = await loadPdf(arrayBuffer);
 
       setProgress(40);
 
       const sigImage = await pdfDoc.embedPng(sigBytes);
       const page = pdfDoc.getPage(selectedPage - 1);
-      const { width: pageWidth, height: pageHeight } = page.getSize();
+      // Position relative to the visible area (CropBox), whose origin may not be (0,0).
+      const { x: boxX, y: boxY, width: pageWidth } = page.getCropBox();
 
       const sizeMultiplier = sigSize === 'small' ? 0.15 : sigSize === 'large' ? 0.35 : 0.25;
       const sigWidth = pageWidth * sizeMultiplier;
@@ -188,8 +191,8 @@ export default function SignPDF({ locale, t, editorial }: Props) {
       setProgress(60);
 
       page.drawImage(sigImage, {
-        x,
-        y,
+        x: boxX + x,
+        y: boxY + y,
         width: sigWidth,
         height: sigHeight,
       });
@@ -246,6 +249,7 @@ export default function SignPDF({ locale, t, editorial }: Props) {
       <div className="max-w-3xl mx-auto space-y-6">
         {!file ? (
           <FileDropZone
+            locale={locale}
             accept=".pdf,application/pdf"
             onFiles={handleFiles}
             label={t.dropLabel}
@@ -323,9 +327,9 @@ export default function SignPDF({ locale, t, editorial }: Props) {
                   onChange={(e) => setSigPosition(e.target.value as typeof sigPosition)}
                   className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-3 py-2 text-sm"
                 >
-                  <option value="bottom-right">Bottom Right</option>
-                  <option value="bottom-center">Bottom Center</option>
-                  <option value="bottom-left">Bottom Left</option>
+                  <option value="bottom-right">{ui[locale].bottomRight}</option>
+                  <option value="bottom-center">{ui[locale].bottomCenter}</option>
+                  <option value="bottom-left">{ui[locale].bottomLeft}</option>
                 </select>
               </div>
 
@@ -338,9 +342,9 @@ export default function SignPDF({ locale, t, editorial }: Props) {
                   onChange={(e) => setSigSize(e.target.value as typeof sigSize)}
                   className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-3 py-2 text-sm"
                 >
-                  <option value="small">Small</option>
-                  <option value="medium">Medium</option>
-                  <option value="large">Large</option>
+                  <option value="small">{ui[locale].small}</option>
+                  <option value="medium">{ui[locale].medium}</option>
+                  <option value="large">{ui[locale].large}</option>
                 </select>
               </div>
             </div>

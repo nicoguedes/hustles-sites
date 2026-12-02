@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Gerador de Senha Online Grátis - Senhas Fortes e Seguras | GeradorFacil',
@@ -17,10 +18,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/geradores/senha',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Gerador de Senha Online Grátis - Senhas Fortes e Seguras',
     description: 'Crie senhas fortes e aleatórias. Gratuito, sem cadastro, processamento 100% local.',
     url: 'https://geradorfacil.com/geradores/senha',
   },
+  twitter: twitterCard(
+    'Gerador de Senha Online Grátis - Senhas Fortes e Seguras',
+    'Crie senhas fortes e aleatórias. Gratuito, sem cadastro, processamento 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

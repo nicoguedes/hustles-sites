@@ -1,3 +1,5 @@
+import { ANO_REFERENCIA } from '../data/mei';
+
 export type Tool = {
   id: string;
   href: string;
@@ -51,9 +53,9 @@ export const tools: Tool[] = [
   {
     id: 'das-mei',
     href: '/das-mei',
-    title: 'Calculadora DAS-MEI 2026',
-    shortTitle: 'DAS-MEI 2026',
-    description: 'Calcule o valor mensal do DAS-MEI 2026 e acompanhe o limite anual de faturamento.',
+    title: `Calculadora DAS-MEI ${ANO_REFERENCIA}`,
+    shortTitle: `DAS-MEI ${ANO_REFERENCIA}`,
+    description: `Calcule o valor mensal do DAS-MEI ${ANO_REFERENCIA}, veja os vencimentos e acompanhe o limite anual de faturamento.`,
     category: 'mei',
   },
 ];

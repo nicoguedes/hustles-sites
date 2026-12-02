@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { getFFmpeg } from '../../utils/ffmpeg';
+import { getFFmpeg, cleanupFS, resetFFmpeg, execOrThrow } from '../../utils/ffmpeg';
+import { getToolUi } from '../../i18n/toolUi';
 import { fetchFile } from '@ffmpeg/util';
 import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
@@ -11,6 +12,7 @@ import { captureError } from '@hustles/ui/sentry';
 import { type ToolTranslations, getExtension } from '../VideoToolLayout';
 
 export default function MergeVideo({ locale, t }: { locale: string; t: ToolTranslations }) {
+  const ui = getToolUi(locale);
   const [files, setFiles] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -43,9 +45,10 @@ export default function MergeVideo({ locale, t }: { locale: string; t: ToolTrans
     setProcessing(true);
     setProgress(0);
     setError('');
+    let ffmpeg: Awaited<ReturnType<typeof getFFmpeg>> | null = null;
     try {
       setLoading(true);
-      const ffmpeg = await getFFmpeg(setProgress);
+      ffmpeg = await getFFmpeg(setProgress);
       setLoading(false);
 
       // Write all input files and create a concat list
@@ -61,7 +64,7 @@ export default function MergeVideo({ locale, t }: { locale: string; t: ToolTrans
       await ffmpeg.writeFile('list.txt', concatContent);
 
       const outputName = 'output.mp4';
-      await ffmpeg.exec(['-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c', 'copy', outputName]);
+      await execOrThrow(ffmpeg, ['-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c', 'copy', outputName]);
       const data = await ffmpeg.readFile(outputName);
 
       // Cleanup
@@ -71,10 +74,12 @@ export default function MergeVideo({ locale, t }: { locale: string; t: ToolTrans
       await ffmpeg.deleteFile('list.txt');
       await ffmpeg.deleteFile(outputName);
 
+      await cleanupFS(ffmpeg);
       setResult(data as Uint8Array);
     } catch (err) {
       captureError(err, { tool: 'MergeVideo' });
       setError(t.errorFailed);
+      if (ffmpeg) resetFFmpeg();
     } finally {
       setProcessing(false);
       setLoading(false);
@@ -103,7 +108,7 @@ export default function MergeVideo({ locale, t }: { locale: string; t: ToolTrans
       {files.length > 0 && !result && !processing && (
         <div className="card space-y-4">
           <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            {files.length} file{files.length > 1 ? 's' : ''} selected
+            {ui.filesSelected(files.length)}
           </p>
           <ul className="space-y-2">
             {files.map((f, i) => (
@@ -119,6 +124,7 @@ export default function MergeVideo({ locale, t }: { locale: string; t: ToolTrans
                   <button
                     onClick={() => moveFile(i, -1)}
                     disabled={i === 0}
+                    aria-label={ui.moveUp}
                     className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
@@ -128,6 +134,7 @@ export default function MergeVideo({ locale, t }: { locale: string; t: ToolTrans
                   <button
                     onClick={() => moveFile(i, 1)}
                     disabled={i === files.length - 1}
+                    aria-label={ui.moveDown}
                     className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
@@ -136,6 +143,7 @@ export default function MergeVideo({ locale, t }: { locale: string; t: ToolTrans
                   </button>
                   <button
                     onClick={() => removeFile(i)}
+                    aria-label={ui.remove}
                     className="p-1 text-red-400 hover:text-red-600"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
@@ -160,7 +168,7 @@ export default function MergeVideo({ locale, t }: { locale: string; t: ToolTrans
       {loading && (
         <div className="card text-center py-12">
           <div className="animate-spin w-8 h-8 border-4 border-brand-200 border-t-brand-500 rounded-full mx-auto mb-4" />
-          <p className="text-gray-600 dark:text-gray-400">Loading video engine...</p>
+          <p className="text-gray-600 dark:text-gray-400">{ui.loadingEngine}</p>
         </div>
       )}
 

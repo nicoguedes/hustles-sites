@@ -6,6 +6,7 @@ import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize, generateId } from '../../utils/format';
+import { isImageFile, loadImageFromFile, canvasToBlob } from '../../utils/files';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -65,26 +66,66 @@ const MARGINS: Record<Margin, number> = {
   medium: 40,
 };
 
-async function convertWebPToPng(file: File): Promise<Uint8Array> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const ctx = canvas.getContext('2d')!;
-      ctx.drawImage(img, 0, 0);
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) return reject(new Error('Failed to convert'));
-          blob.arrayBuffer().then((ab) => resolve(new Uint8Array(ab)));
-        },
-        'image/png'
-      );
-    };
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
-  });
+/** Re-encode any browser-decodable image via canvas (applies EXIF orientation). */
+async function rasterize(file: File, type: 'image/png' | 'image/jpeg'): Promise<Uint8Array> {
+  const img = await loadImageFromFile(file);
+  const canvas = document.createElement('canvas');
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas not supported');
+  if (type === 'image/jpeg') {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  ctx.drawImage(img, 0, 0);
+  const blob = await canvasToBlob(canvas, type, 0.92);
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+/** Detect by content, not MIME/extension (misnamed files would make embedJpg/embedPng throw). */
+function sniff(bytes: Uint8Array): 'jpeg' | 'png' | 'other' {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpeg';
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'png';
+  return 'other';
+}
+
+/** Read the EXIF Orientation tag of a JPEG (1 = normal). */
+function jpegOrientation(bytes: Uint8Array): number {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let offset = 2;
+  while (offset + 4 < view.byteLength) {
+    const marker = view.getUint16(offset);
+    const size = view.getUint16(offset + 2);
+    if (marker === 0xffe1 && view.getUint32(offset + 4) === 0x45786966) {
+      const tiff = offset + 10;
+      const little = view.getUint16(tiff) === 0x4949;
+      const ifd = tiff + view.getUint32(tiff + 4, little);
+      const entries = view.getUint16(ifd, little);
+      for (let i = 0; i < entries; i++) {
+        const entry = ifd + 2 + i * 12;
+        if (entry + 10 > view.byteLength) return 1;
+        if (view.getUint16(entry, little) === 0x0112) return view.getUint16(entry + 8, little);
+      }
+      return 1;
+    }
+    if ((marker & 0xff00) !== 0xff00 || marker === 0xffda) break;
+    offset += 2 + size;
+  }
+  return 1;
+}
+
+async function prepareImage(file: File): Promise<{ bytes: Uint8Array; kind: 'jpeg' | 'png' }> {
+  const raw = new Uint8Array(await file.arrayBuffer());
+  const kind = sniff(raw);
+  // Phone photos store rotation in EXIF; pdf-lib embeds raw pixels, so the
+  // page would come out sideways. Let the browser apply the orientation.
+  if (kind === 'jpeg' && jpegOrientation(raw) > 1) {
+    return { bytes: await rasterize(file, 'image/jpeg'), kind: 'jpeg' };
+  }
+  if (kind === 'jpeg' || kind === 'png') return { bytes: raw, kind };
+  // WebP, GIF, BMP, etc.
+  return { bytes: await rasterize(file, 'image/png'), kind: 'png' };
 }
 
 export default function ImagesToPDF({ locale, t, editorial }: Props) {
@@ -99,8 +140,7 @@ export default function ImagesToPDF({ locale, t, editorial }: Props) {
 
   const handleFiles = useCallback(
     (files: File[]) => {
-      const validTypes = ['image/png', 'image/jpeg', 'image/webp'];
-      const imageFiles = files.filter((f) => validTypes.includes(f.type));
+      const imageFiles = files.filter(isImageFile);
       if (imageFiles.length === 0) {
         setError(t.errorInvalid);
         return;
@@ -159,19 +199,16 @@ export default function ImagesToPDF({ locale, t, editorial }: Props) {
 
       for (let i = 0; i < images.length; i++) {
         const imgFile = images[i].file;
-        let imgBytes: Uint8Array;
-        let isJpeg = imgFile.type === 'image/jpeg';
-
-        if (imgFile.type === 'image/webp') {
-          imgBytes = await convertWebPToPng(imgFile);
-          isJpeg = false;
-        } else {
-          imgBytes = new Uint8Array(await imgFile.arrayBuffer());
+        const prepared = await prepareImage(imgFile);
+        let embeddedImg;
+        try {
+          embeddedImg = prepared.kind === 'jpeg'
+            ? await pdfDoc.embedJpg(prepared.bytes)
+            : await pdfDoc.embedPng(prepared.bytes);
+        } catch {
+          // Unusual encodings pdf-lib can't parse (e.g. some CMYK/arithmetic JPEGs): re-encode.
+          embeddedImg = await pdfDoc.embedPng(await rasterize(imgFile, 'image/png'));
         }
-
-        const embeddedImg = isJpeg
-          ? await pdfDoc.embedJpg(imgBytes)
-          : await pdfDoc.embedPng(imgBytes);
 
         const imgWidth = embeddedImg.width;
         const imgHeight = embeddedImg.height;
@@ -277,6 +314,7 @@ export default function ImagesToPDF({ locale, t, editorial }: Props) {
 
       <div className="max-w-3xl mx-auto space-y-6">
         <FileDropZone
+            locale={locale}
           accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
           multiple
           onFiles={handleFiles}

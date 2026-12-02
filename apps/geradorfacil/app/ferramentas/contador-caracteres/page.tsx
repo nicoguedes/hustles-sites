@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
 
 const SOCIAL_LIMITS = [
   { name: 'Twitter/X', limit: 280, color: 'bg-sky-500' },
@@ -28,6 +29,42 @@ function analyzeText(text: string) {
 
   return { characters, charactersNoSpaces, words, sentences, paragraphs, readingTimeMinutes };
 }
+
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'Qual o limite de caracteres do Twitter (X)?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O Twitter (agora X) permite até 280 caracteres por tweet para contas gratuitas. Assinantes do X Premium podem publicar tweets mais longos. Use nosso contador de caracteres para verificar se seu texto cabe no limite antes de publicar.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Espaços contam como caracteres?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, espaços são contados como caracteres na maioria das redes sociais e plataformas. Nosso contador mostra tanto a contagem com espaços quanto sem espaços, para que você tenha controle total sobre o tamanho do seu texto.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Quantas palavras cabem em uma página A4?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Uma página A4 com fonte tamanho 12 e espaçamento simples comporta aproximadamente 500 palavras. Com espaçamento duplo, esse número cai para cerca de 250 palavras. Use nosso contador para monitorar a quantidade de palavras do seu texto.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual o limite de caracteres da legenda do Instagram?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O Instagram permite até 2.200 caracteres nas legendas de posts. Porém, apenas os primeiros 125 caracteres aparecem sem precisar clicar em "mais". Por isso, é importante colocar as informações mais relevantes no início da legenda.',
+      },
+    },
+];
 
 export default function ContadorCaracteresPage() {
   const [text, setText] = useState('');
@@ -58,40 +95,7 @@ export default function ContadorCaracteresPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Qual o limite de caracteres do Twitter (X)?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O Twitter (agora X) permite até 280 caracteres por tweet para contas gratuitas. Assinantes do X Premium podem publicar tweets mais longos. Use nosso contador de caracteres para verificar se seu texto cabe no limite antes de publicar.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Espaços contam como caracteres?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, espaços são contados como caracteres na maioria das redes sociais e plataformas. Nosso contador mostra tanto a contagem com espaços quanto sem espaços, para que você tenha controle total sobre o tamanho do seu texto.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Quantas palavras cabem em uma página A4?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Uma página A4 com fonte tamanho 12 e espaçamento simples comporta aproximadamente 500 palavras. Com espaçamento duplo, esse número cai para cerca de 250 palavras. Use nosso contador para monitorar a quantidade de palavras do seu texto.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual o limite de caracteres da legenda do Instagram?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O Instagram permite até 2.200 caracteres nas legendas de posts. Porém, apenas os primeiros 125 caracteres aparecem sem precisar clicar em "mais". Por isso, é importante colocar as informações mais relevantes no início da legenda.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -261,6 +265,8 @@ export default function ContadorCaracteresPage() {
             Uma página A4 com fonte tamanho 12 e espaçamento simples comporta aproximadamente 500 palavras. Com espaçamento duplo (padrão em trabalhos acadêmicos), esse número cai para cerca de 250 palavras. Use nosso contador para acompanhar sua contagem em tempo real.
           </p>
         </div>
+
+        <FaqList items={FAQ_LD} />
 
       </div>
     </>

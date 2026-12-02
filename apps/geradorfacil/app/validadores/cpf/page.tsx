@@ -2,6 +2,8 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 function formatCPF(value: string): string {
   const digits = value.replace(/\D/g, '').slice(0, 11);
@@ -74,6 +76,42 @@ function validateCPF(cpf: string): { valid: boolean; reason: string } {
   };
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'Como funciona a validação de CPF?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A validação de CPF utiliza o algoritmo módulo 11 da Receita Federal. Os 9 primeiros dígitos são multiplicados por pesos decrescentes, e o resultado determina os 2 dígitos verificadores. Se os dígitos calculados coincidirem com os informados, o CPF é matematicamente válido.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Um CPF válido matematicamente significa que ele existe?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não. A validação matemática verifica apenas se os dígitos verificadores estão corretos. Para saber se um CPF está cadastrado na Receita Federal, é necessário consultar o site oficial da Receita.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Por que CPFs com todos os dígitos iguais são inválidos?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Embora números como 111.111.111-11 passem no cálculo dos dígitos verificadores, eles são considerados inválidos por convenção. A Receita Federal não atribui esses padrões a nenhum contribuinte.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Posso validar CPF com ou sem pontuação?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim. Nosso validador aceita CPF com formatação (XXX.XXX.XXX-XX) ou apenas os 11 dígitos. A formatação é aplicada automaticamente conforme você digita.',
+      },
+    },
+];
+
 export default function ValidadorCPFPage() {
   const [input, setInput] = useState('');
   const [result, setResult] = useState<{ valid: boolean; reason: string } | null>(null);
@@ -97,7 +135,7 @@ export default function ValidadorCPFPage() {
   }, [input]);
 
   const copyInput = useCallback(async () => {
-    await navigator.clipboard.writeText(input);
+    await copyText(input);
     setCopiedInput(true);
     setTimeout(() => setCopiedInput(false), 1500);
   }, [input]);
@@ -131,40 +169,7 @@ export default function ValidadorCPFPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Como funciona a validação de CPF?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A validação de CPF utiliza o algoritmo módulo 11 da Receita Federal. Os 9 primeiros dígitos são multiplicados por pesos decrescentes, e o resultado determina os 2 dígitos verificadores. Se os dígitos calculados coincidirem com os informados, o CPF é matematicamente válido.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Um CPF válido matematicamente significa que ele existe?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não. A validação matemática verifica apenas se os dígitos verificadores estão corretos. Para saber se um CPF está cadastrado na Receita Federal, é necessário consultar o site oficial da Receita.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Por que CPFs com todos os dígitos iguais são inválidos?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Embora números como 111.111.111-11 passem no cálculo dos dígitos verificadores, eles são considerados inválidos por convenção. A Receita Federal não atribui esses padrões a nenhum contribuinte.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Posso validar CPF com ou sem pontuação?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim. Nosso validador aceita CPF com formatação (XXX.XXX.XXX-XX) ou apenas os 11 dígitos. A formatação é aplicada automaticamente conforme você digita.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -338,6 +343,7 @@ export default function ValidadorCPFPage() {
             Não. Toda a validação é feita localmente no seu navegador usando JavaScript. Nenhum dado é enviado para servidores. Sua privacidade é totalmente preservada.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

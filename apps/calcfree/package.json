@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/fetch-exchange-rates.mjs && node scripts/fetch-brazil-rates.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "fetch-data": "node scripts/fetch-exchange-rates.mjs && node scripts/fetch-brazil-rates.mjs"
   },
   "dependencies": {
     "next": "^14",

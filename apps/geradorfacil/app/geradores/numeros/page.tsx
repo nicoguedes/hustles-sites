@@ -2,6 +2,9 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
+import { sampleUnique } from '../../lib/random';
 
 function generateNumbers(
   min: number,
@@ -10,29 +13,54 @@ function generateNumbers(
   allowDuplicates: boolean,
   sort: boolean
 ): number[] {
-  const results: number[] = [];
-  const range = max - min + 1;
-
-  if (!allowDuplicates && qty > range) {
-    qty = range;
-  }
+  const lo = Math.ceil(Math.min(min, max));
+  const hi = Math.floor(Math.max(min, max));
+  const range = hi - lo + 1;
+  if (!Number.isFinite(range) || range <= 0) return [];
+  const n = Math.max(1, Math.floor(qty) || 1);
+  let results: number[];
 
   if (!allowDuplicates) {
-    const pool = Array.from({ length: range }, (_, i) => min + i);
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    results.push(...pool.slice(0, qty));
+    // Amostragem sem repetição que não aloca o intervalo inteiro (ex.: 1 a 1 bilhão).
+    results = sampleUnique(lo, hi, n);
   } else {
-    for (let i = 0; i < qty; i++) {
-      results.push(Math.floor(Math.random() * range) + min);
+    results = [];
+    for (let i = 0; i < n; i++) {
+      results.push(Math.floor(Math.random() * range) + lo);
     }
   }
 
   if (sort) results.sort((a, b) => a - b);
   return results;
 }
+
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'Os números gerados são realmente aleatórios?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Os números são gerados usando o Math.random() do JavaScript, que produz números pseudoaleatórios. Para a maioria dos usos (jogos, sorteios informais, testes), essa aleatoriedade é suficiente. Para aplicações criptográficas, recomenda-se o uso de geradores criptográficos.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual o intervalo máximo que posso usar?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Você pode definir qualquer intervalo com números inteiros. O gerador funciona com valores positivos e negativos, desde que o valor mínimo seja menor que o máximo.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Posso gerar números sem repetição?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim! Basta desativar a opção "Permitir duplicatas". Nesse caso, a quantidade máxima será limitada ao tamanho do intervalo (diferença entre máximo e mínimo + 1).',
+      },
+    },
+];
 
 export default function GeradorNumerosPage() {
   const [min, setMin] = useState(1);
@@ -54,7 +82,7 @@ export default function GeradorNumerosPage() {
   }, []);
 
   const copyAll = () => {
-    navigator.clipboard.writeText(numbers.join(', '));
+    copyText(numbers.join(', '));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -83,32 +111,7 @@ export default function GeradorNumerosPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Os números gerados são realmente aleatórios?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Os números são gerados usando o Math.random() do JavaScript, que produz números pseudoaleatórios. Para a maioria dos usos (jogos, sorteios informais, testes), essa aleatoriedade é suficiente. Para aplicações criptográficas, recomenda-se o uso de geradores criptográficos.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual o intervalo máximo que posso usar?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Você pode definir qualquer intervalo com números inteiros. O gerador funciona com valores positivos e negativos, desde que o valor mínimo seja menor que o máximo.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Posso gerar números sem repetição?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim! Basta desativar a opção "Permitir duplicatas". Nesse caso, a quantidade máxima será limitada ao tamanho do intervalo (diferença entre máximo e mínimo + 1).',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -144,7 +147,7 @@ export default function GeradorNumerosPage() {
               <input
                 type="number"
                 value={min}
-                onChange={(e) => setMin(Number(e.target.value))}
+                onChange={(e) => setMin(Math.trunc(Number(e.target.value) || 0))}
                 className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
               />
             </div>
@@ -155,7 +158,7 @@ export default function GeradorNumerosPage() {
               <input
                 type="number"
                 value={max}
-                onChange={(e) => setMax(Number(e.target.value))}
+                onChange={(e) => setMax(Math.trunc(Number(e.target.value) || 0))}
                 className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
               />
             </div>
@@ -272,6 +275,7 @@ export default function GeradorNumerosPage() {
             Você pode gerar até 1.000 números por vez. Se a opção de duplicatas estiver desabilitada, a quantidade máxima será limitada pelo tamanho do intervalo definido (máximo menos mínimo + 1).
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

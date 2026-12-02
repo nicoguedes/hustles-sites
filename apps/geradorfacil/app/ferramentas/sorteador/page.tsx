@@ -2,6 +2,37 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
+import { sampleUnique } from '../../lib/random';
+
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O sorteador garante que não haja números repetidos?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim! Nosso sorteador funciona no estilo loteria: cada número só pode ser sorteado uma vez. Isso garante resultados justos e sem repetição.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Posso usar o sorteador para rifas?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, o sorteador é ideal para rifas. Basta definir o número mínimo e máximo das cartelas e a quantidade de vencedores que deseja sortear.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'A animação do sorteio pode ser desativada?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Atualmente a animação é parte da experiência do sorteio, simulando o suspense de uma loteria real. Os números são revelados um a um com efeito visual.',
+      },
+    },
+];
 
 export default function SorteadorPage() {
   const [min, setMin] = useState(1);
@@ -16,14 +47,9 @@ export default function SorteadorPage() {
   const draw = useCallback(() => {
     if (min > max) return;
     const range = max - min + 1;
-    const actualQty = Math.min(qty, range);
-
-    const pool = Array.from({ length: range }, (_, i) => min + i);
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    const results = pool.slice(0, actualQty).sort((a, b) => a - b);
+    // Sem alocar o intervalo inteiro: intervalos enormes travavam o navegador.
+    const results = sampleUnique(min, max, qty).sort((a, b) => a - b);
+    if (results.length === 0) return;
 
     setDrawn([]);
     setAnimating(true);
@@ -70,7 +96,7 @@ export default function SorteadorPage() {
   }, []);
 
   const copyAll = () => {
-    navigator.clipboard.writeText(drawn.join(', '));
+    copyText(drawn.join(', '));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -99,32 +125,7 @@ export default function SorteadorPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O sorteador garante que não haja números repetidos?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim! Nosso sorteador funciona no estilo loteria: cada número só pode ser sorteado uma vez. Isso garante resultados justos e sem repetição.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Posso usar o sorteador para rifas?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, o sorteador é ideal para rifas. Basta definir o número mínimo e máximo das cartelas e a quantidade de vencedores que deseja sortear.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'A animação do sorteio pode ser desativada?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Atualmente a animação é parte da experiência do sorteio, simulando o suspense de uma loteria real. Os números são revelados um a um com efeito visual.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -160,7 +161,7 @@ export default function SorteadorPage() {
               <input
                 type="number"
                 value={min}
-                onChange={(e) => setMin(Number(e.target.value))}
+                onChange={(e) => setMin(Math.trunc(Number(e.target.value) || 0))}
                 className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
               />
             </div>
@@ -171,7 +172,7 @@ export default function SorteadorPage() {
               <input
                 type="number"
                 value={max}
-                onChange={(e) => setMax(Number(e.target.value))}
+                onChange={(e) => setMax(Math.trunc(Number(e.target.value) || 0))}
                 className="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
               />
             </div>
@@ -280,6 +281,7 @@ export default function SorteadorPage() {
             Não. Cada sorteio é independente e os resultados não são armazenados em nenhum servidor. Recomendamos copiar os números sorteados ou fazer uma captura de tela se precisar registrar o resultado.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

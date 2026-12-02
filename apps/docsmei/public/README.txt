@@ -1,9 +1,8 @@
 DocsMEI - public assets
 
-og-image.jpg is referenced in metadata but not included in this scaffold.
-You need to provide a 1200x630 JPEG named og-image.jpg in this folder before
-deploying. Use the indigo/blue brand gradient (#4f46e5 to #1d4ed8) with the
-DocsMEI wordmark and a tagline like "Documentos profissionais para MEI".
+og-image.png (1200x630) is the Open Graph / Twitter image referenced by every page
+(see app/components/seo.ts). Source: og-image.svg (brand gradient #4f46e5 -> #1d4ed8).
+It was rendered on macOS with: qlmanage -t -s 1200 (square canvas) + sips -c 630 1200.
 
 ads.txt is also expected by Google AdSense once the site is approved:
 google.com, pub-5145090180776915, DIRECT, f08c47fec0942fa0

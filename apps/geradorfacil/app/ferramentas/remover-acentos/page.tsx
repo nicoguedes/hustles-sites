@@ -2,10 +2,40 @@
 
 import { useState } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 function removeAccents(text: string): string {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
+
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'Como funciona a remoção de acentos?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A ferramenta utiliza a normalização Unicode (NFD) para decompor caracteres acentuados em seus componentes base e diacríticos, removendo apenas os diacríticos. Assim, "á" se torna "a", "ç" se torna "c", mantendo o texto legível.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Quais acentos são removidos?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Todos os diacríticos são removidos: acentos agudos (á, é, í, ó, ú), circunflexos (â, ê, ô), til (ã, õ), cedilha (ç), grave (à), trema (ü) e qualquer outro diacrítico Unicode.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Para que serve remover acentos de um texto?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'É útil para criar URLs amigáveis (slugs), nomes de arquivos compatíveis, buscas em bancos de dados sem acento, normalização de dados, e sistemas que não suportam caracteres acentuados.',
+      },
+    },
+];
 
 export default function RemoverAcentosPage() {
   const [text, setText] = useState('');
@@ -14,7 +44,7 @@ export default function RemoverAcentosPage() {
   const result = removeAccents(text);
 
   const copyResult = () => {
-    navigator.clipboard.writeText(result);
+    copyText(result);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -43,32 +73,7 @@ export default function RemoverAcentosPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Como funciona a remoção de acentos?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A ferramenta utiliza a normalização Unicode (NFD) para decompor caracteres acentuados em seus componentes base e diacríticos, removendo apenas os diacríticos. Assim, "á" se torna "a", "ç" se torna "c", mantendo o texto legível.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Quais acentos são removidos?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Todos os diacríticos são removidos: acentos agudos (á, é, í, ó, ú), circunflexos (â, ê, ô), til (ã, õ), cedilha (ç), grave (à), trema (ü) e qualquer outro diacrítico Unicode.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Para que serve remover acentos de um texto?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'É útil para criar URLs amigáveis (slugs), nomes de arquivos compatíveis, buscas em bancos de dados sem acento, normalização de dados, e sistemas que não suportam caracteres acentuados.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -189,6 +194,7 @@ export default function RemoverAcentosPage() {
             Não. Todo o processamento é feito localmente no seu navegador usando JavaScript. Seu texto nunca é enviado para nenhum servidor, garantindo total privacidade.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

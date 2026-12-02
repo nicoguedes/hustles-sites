@@ -1,4 +1,10 @@
 import Link from 'next/link';
+import { tools } from '../i18n/config';
+import { getDictionary } from '../i18n/dictionaries';
+
+const imageToolIds = new Set(['compress-image', 'resize-image', 'convert-image']);
+const dict = getDictionary('en');
+const linkClass = 'text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors';
 
 export default function Footer() {
   return (
@@ -24,17 +30,18 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">PDF Tools</h3>
             <ul className="space-y-2">
-              <li><Link href="/en/compress-pdf" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Compress PDF</Link></li>
-              <li><Link href="/en/merge-pdf" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Merge PDF</Link></li>
+              {tools.filter((t) => !imageToolIds.has(t.id)).map((t) => (
+                <li key={t.id}><Link href={`/en/${t.slugs.en}`} className={linkClass}>{dict.tools[t.id as keyof typeof dict.tools].title}</Link></li>
+              ))}
             </ul>
           </div>
 
           <div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">Image Tools</h3>
             <ul className="space-y-2">
-              <li><Link href="/en/compress-image" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Compress Image</Link></li>
-              <li><Link href="/en/resize-image" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Resize Image</Link></li>
-              <li><Link href="/en/convert-image" className="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Convert Image</Link></li>
+              {tools.filter((t) => imageToolIds.has(t.id)).map((t) => (
+                <li key={t.id}><Link href={`/en/${t.slugs.en}`} className={linkClass}>{dict.tools[t.id as keyof typeof dict.tools].title}</Link></li>
+              ))}
             </ul>
           </div>
 

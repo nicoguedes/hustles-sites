@@ -1,15 +1,26 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 function generateCNH(): string {
-  const digits: number[] = [];
+  let digits: number[] = [];
 
-  // Generate 9 random digits
-  for (let i = 0; i < 9; i++) {
-    digits.push(Math.floor(Math.random() * 10));
-  }
+  // Gera 9 dígitos base. Descarta bases em que o 1º DV daria resto ≥ 10: nesse caso o
+  // algoritmo oficial do Denatran aplica um desconto de 2 no 2º DV, e validadores diferentes
+  // tratam isso de forma divergente. Evitando o caso, o número passa em todos eles.
+  // Também evita sequências repetidas (ex.: 111111111), rejeitadas pelos validadores.
+  do {
+    digits = [];
+    for (let i = 0; i < 9; i++) {
+      digits.push(Math.floor(Math.random() * 10));
+    }
+  } while (
+    digits.every((d) => d === digits[0]) ||
+    digits.reduce((acc, d, i) => acc + d * (9 - i), 0) % 11 >= 10
+  );
 
   // First check digit: sum of digits[i] * (9-i) for i=0..8, mod 11
   let sum1 = 0;
@@ -30,8 +41,48 @@ function generateCNH(): string {
   return digits.join('');
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é a CNH e para que serve?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A CNH (Carteira Nacional de Habilitação) é o documento que autoriza o cidadão a conduzir veículos automotores no Brasil. Emitida pelos Detrans estaduais, ela contém dados pessoais, foto, categoria de habilitação e validade.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Como funciona o algoritmo de geração de CNH?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O gerador cria 9 dígitos aleatórios e calcula 2 dígitos verificadores. O primeiro usa pesos decrescentes de 9 a 1, e o segundo usa pesos crescentes de 1 a 9, ambos com módulo 11. Se o resultado for 10 ou mais, o dígito verificador é 0.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'A CNH gerada pode ser usada como documento?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não. Os números gerados são fictícios e destinam-se exclusivamente a testes de software. Usar uma CNH falsa é crime previsto no Código de Trânsito Brasileiro e no Código Penal.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Quantos dígitos tem o número da CNH?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O número de registro da CNH possui 11 dígitos: 9 dígitos sequenciais mais 2 dígitos verificadores. Diferentemente do CPF, o número da CNH não possui formatação com pontos ou traços.',
+      },
+    },
+];
+
 export default function GeradorCNHPage() {
-  const [cnhs, setCnhs] = useState<string[]>(() => [generateCNH()]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [cnhs, setCnhs] = useState<string[]>([]);
+  useEffect(() => {
+    setCnhs([generateCNH()]);
+  }, []);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
@@ -47,13 +98,13 @@ export default function GeradorCNHPage() {
   }, [quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(cnhs.join('\n'));
+    await copyText(cnhs.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [cnhs]);
@@ -82,40 +133,7 @@ export default function GeradorCNHPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é a CNH e para que serve?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A CNH (Carteira Nacional de Habilitação) é o documento que autoriza o cidadão a conduzir veículos automotores no Brasil. Emitida pelos Detrans estaduais, ela contém dados pessoais, foto, categoria de habilitação e validade.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como funciona o algoritmo de geração de CNH?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O gerador cria 9 dígitos aleatórios e calcula 2 dígitos verificadores. O primeiro usa pesos decrescentes de 9 a 1, e o segundo usa pesos crescentes de 1 a 9, ambos com módulo 11. Se o resultado for 10 ou mais, o dígito verificador é 0.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'A CNH gerada pode ser usada como documento?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não. Os números gerados são fictícios e destinam-se exclusivamente a testes de software. Usar uma CNH falsa é crime previsto no Código de Trânsito Brasileiro e no Código Penal.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Quantos dígitos tem o número da CNH?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O número de registro da CNH possui 11 dígitos: 9 dígitos sequenciais mais 2 dígitos verificadores. Diferentemente do CPF, o número da CNH não possui formatação com pontos ou traços.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -302,6 +320,7 @@ export default function GeradorCNHPage() {
             O número de registro é o identificador único do condutor no sistema do Denatran (11 dígitos), enquanto o número do espelho identifica o documento físico impresso. Nosso gerador cria números de registro, que é o campo mais comumente solicitado em formulários e sistemas de cadastro.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

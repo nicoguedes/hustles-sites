@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { PDFDocument } from 'pdf-lib';
 import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize } from '../../utils/format';
+import { isPdfFile, loadPdf } from '../../utils/files';
+import { encryptPdf } from '../../utils/pdfEncrypt';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -52,177 +53,6 @@ function getPasswordStrength(pw: string): 'weak' | 'medium' | 'strong' {
   return 'strong';
 }
 
-// RC4 encryption implementation for PDF password protection
-function rc4(key: Uint8Array, data: Uint8Array): Uint8Array {
-  const s = new Uint8Array(256);
-  for (let i = 0; i < 256; i++) s[i] = i;
-  let j = 0;
-  for (let i = 0; i < 256; i++) {
-    j = (j + s[i] + key[i % key.length]) & 0xff;
-    [s[i], s[j]] = [s[j], s[i]];
-  }
-  const output = new Uint8Array(data.length);
-  let x = 0;
-  j = 0;
-  for (let i = 0; i < data.length; i++) {
-    x = (x + 1) & 0xff;
-    j = (j + s[x]) & 0xff;
-    [s[x], s[j]] = [s[j], s[x]];
-    output[i] = data[i] ^ s[(s[x] + s[j]) & 0xff];
-  }
-  return output;
-}
-
-function md5(data: Uint8Array): Uint8Array {
-  // Simple MD5 - using SubtleCrypto would be async, so we use a sync implementation
-  // For PDF encryption we need MD5 which is part of the spec
-  function md5core(message: Uint8Array): Uint8Array {
-    const msgLen = message.length;
-    const numBits = msgLen * 8;
-    // Padding
-    let padLen = 56 - ((msgLen + 1) % 64);
-    if (padLen < 0) padLen += 64;
-    const padded = new Uint8Array(msgLen + 1 + padLen + 8);
-    padded.set(message);
-    padded[msgLen] = 0x80;
-    // Length in bits as 64-bit little-endian
-    padded[padded.length - 8] = numBits & 0xff;
-    padded[padded.length - 7] = (numBits >>> 8) & 0xff;
-    padded[padded.length - 6] = (numBits >>> 16) & 0xff;
-    padded[padded.length - 5] = (numBits >>> 24) & 0xff;
-
-    const S = [
-      7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
-      5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
-      4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
-      6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
-    ];
-    const K = new Uint32Array(64);
-    for (let i = 0; i < 64; i++) {
-      K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) >>> 0;
-    }
-
-    let a0 = 0x67452301 >>> 0;
-    let b0 = 0xefcdab89 >>> 0;
-    let c0 = 0x98badcfe >>> 0;
-    let d0 = 0x10325476 >>> 0;
-
-    for (let offset = 0; offset < padded.length; offset += 64) {
-      const M = new Uint32Array(16);
-      for (let j = 0; j < 16; j++) {
-        M[j] =
-          padded[offset + j * 4] |
-          (padded[offset + j * 4 + 1] << 8) |
-          (padded[offset + j * 4 + 2] << 16) |
-          (padded[offset + j * 4 + 3] << 24);
-        M[j] = M[j] >>> 0;
-      }
-
-      let A = a0;
-      let B = b0;
-      let C = c0;
-      let D = d0;
-
-      for (let i = 0; i < 64; i++) {
-        let F: number;
-        let g: number;
-        if (i < 16) {
-          F = (B & C) | (~B & D);
-          g = i;
-        } else if (i < 32) {
-          F = (D & B) | (~D & C);
-          g = (5 * i + 1) % 16;
-        } else if (i < 48) {
-          F = B ^ C ^ D;
-          g = (3 * i + 5) % 16;
-        } else {
-          F = C ^ (B | ~D);
-          g = (7 * i) % 16;
-        }
-        F = (F + A + K[i] + M[g]) >>> 0;
-        A = D;
-        D = C;
-        C = B;
-        const rotated = ((F << S[i]) | (F >>> (32 - S[i]))) >>> 0;
-        B = (B + rotated) >>> 0;
-      }
-
-      a0 = (a0 + A) >>> 0;
-      b0 = (b0 + B) >>> 0;
-      c0 = (c0 + C) >>> 0;
-      d0 = (d0 + D) >>> 0;
-    }
-
-    const result = new Uint8Array(16);
-    for (let i = 0; i < 4; i++) {
-      result[i] = (a0 >>> (i * 8)) & 0xff;
-      result[i + 4] = (b0 >>> (i * 8)) & 0xff;
-      result[i + 8] = (c0 >>> (i * 8)) & 0xff;
-      result[i + 12] = (d0 >>> (i * 8)) & 0xff;
-    }
-    return result;
-  }
-  return md5core(data);
-}
-
-const PDF_PADDING = new Uint8Array([
-  0x28, 0xbf, 0x4e, 0x5e, 0x4e, 0x75, 0x8a, 0x41,
-  0x64, 0x00, 0x4e, 0x56, 0xff, 0xfa, 0x01, 0x08,
-  0x2e, 0x2e, 0x00, 0xb6, 0xd0, 0x68, 0x3e, 0x80,
-  0x2f, 0x0c, 0xa9, 0xfe, 0x64, 0x53, 0x69, 0x7a,
-]);
-
-function padPassword(password: string): Uint8Array {
-  const encoder = new TextEncoder();
-  const pw = encoder.encode(password);
-  const padded = new Uint8Array(32);
-  const len = Math.min(pw.length, 32);
-  padded.set(pw.subarray(0, len));
-  if (len < 32) {
-    padded.set(PDF_PADDING.subarray(0, 32 - len), len);
-  }
-  return padded;
-}
-
-function computeOwnerKey(ownerPw: string, userPw: string): { ownerHash: Uint8Array; ownerKey: Uint8Array } {
-  const ownerPadded = padPassword(ownerPw);
-  const ownerDigest = md5(ownerPadded);
-  const key = ownerDigest.subarray(0, 5); // 40-bit RC4 key (revision 2)
-  const userPadded = padPassword(userPw);
-  const ownerHash = rc4(key, userPadded);
-  return { ownerHash, ownerKey: key };
-}
-
-function computeUserHash(userPw: string, ownerHash: Uint8Array, permissions: number, fileId: Uint8Array): { userHash: Uint8Array; encKey: Uint8Array } {
-  const userPadded = padPassword(userPw);
-  const permBytes = new Uint8Array(4);
-  permBytes[0] = permissions & 0xff;
-  permBytes[1] = (permissions >> 8) & 0xff;
-  permBytes[2] = (permissions >> 16) & 0xff;
-  permBytes[3] = (permissions >> 24) & 0xff;
-
-  const concat = new Uint8Array(userPadded.length + ownerHash.length + permBytes.length + fileId.length);
-  let offset = 0;
-  concat.set(userPadded, offset); offset += userPadded.length;
-  concat.set(ownerHash, offset); offset += ownerHash.length;
-  concat.set(permBytes, offset); offset += permBytes.length;
-  concat.set(fileId, offset);
-
-  const encKey = md5(concat).subarray(0, 5);
-  const userHash = rc4(encKey, PDF_PADDING);
-  return { userHash, encKey };
-}
-
-function generateFileId(): Uint8Array {
-  const id = new Uint8Array(16);
-  crypto.getRandomValues(id);
-  return id;
-}
-
-function hexEncode(data: Uint8Array): string {
-  return Array.from(data).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 export default function ProtectPDF({ locale, t, editorial }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
@@ -236,7 +66,7 @@ export default function ProtectPDF({ locale, t, editorial }: Props) {
 
   const handleFiles = useCallback(
     async (files: File[]) => {
-      const pdf = files.find((f) => f.type === 'application/pdf');
+      const pdf = files.find(isPdfFile);
       if (!pdf) {
         setError(t.errorInvalid);
         return;
@@ -246,10 +76,11 @@ export default function ProtectPDF({ locale, t, editorial }: Props) {
       setError('');
       try {
         const arrayBuffer = await pdf.arrayBuffer();
-        const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+        const doc = await loadPdf(arrayBuffer);
         setPageCount(doc.getPageCount());
       } catch {
         setError(t.errorFailed);
+        setFile(null);
       }
     },
     [t.errorInvalid, t.errorFailed]
@@ -272,90 +103,15 @@ export default function ProtectPDF({ locale, t, editorial }: Props) {
 
     try {
       const arrayBuffer = await file.arrayBuffer();
-      const pdfBytes = new Uint8Array(arrayBuffer);
-
       setProgress(20);
 
-      // Load with pdf-lib to normalize the document
-      const pdfDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
-      const savedBytes = await pdfDoc.save();
-
+      const pdfDoc = await loadPdf(arrayBuffer);
       setProgress(40);
 
-      // Now inject encryption dictionary into the raw PDF
-      const fileId = generateFileId();
-      const permissions = -3904; // Allow printing and copying disabled (standard restricted)
-
-      const { ownerHash } = computeOwnerKey(password, '');
-      const { userHash, encKey } = computeUserHash('', ownerHash, permissions, fileId);
-
-      setProgress(60);
-
-      // Parse the saved PDF and inject encrypt dict + modify trailer
-      const pdfStr = new TextDecoder('latin1').decode(savedBytes);
-
-      // Find the last xref position
-      const startxrefMatch = pdfStr.match(/startxref\s+(\d+)\s+%%EOF\s*$/);
-      if (!startxrefMatch) throw new Error('Invalid PDF structure');
-
-      const xrefOffset = parseInt(startxrefMatch[1], 10);
-
-      // Find trailer
-      const trailerIdx = pdfStr.lastIndexOf('trailer');
-      if (trailerIdx === -1) throw new Error('No trailer found');
-
-      // Find the max object number
-      let maxObjNum = 0;
-      let match: RegExpExecArray | null;
-      const objRegex = /(\d+)\s+\d+\s+obj/g;
-      while ((match = objRegex.exec(pdfStr)) !== null) {
-        const n = parseInt(match[1], 10);
-        if (n > maxObjNum) maxObjNum = n;
-      }
-      const encryptObjNum = maxObjNum + 1;
-
-      // Build the encrypt dictionary object
-      const ownerHex = hexEncode(ownerHash);
-      const userHex = hexEncode(userHash);
-      const encryptObj = `${encryptObjNum} 0 obj\n<<\n/Filter /Standard\n/V 1\n/R 2\n/O <${ownerHex}>\n/U <${userHex}>\n/P ${permissions}\n/Length 40\n>>\nendobj\n`;
-
-      // Build new file ID
-      const fileIdHex = hexEncode(fileId);
-
-      // Find existing /ID in trailer or add one
-      // Replace trailer to include /Encrypt reference and /ID
-      const trailerEndIdx = pdfStr.indexOf('>>', trailerIdx);
-      const trailerContent = pdfStr.substring(trailerIdx, trailerEndIdx + 2);
-
-      // Remove any existing /ID entry
-      let newTrailer = trailerContent.replace(/\/ID\s*\[[^\]]*\]/, '');
-      // Add /Encrypt and /ID before the closing >>
-      newTrailer = newTrailer.replace(
-        />>$/,
-        `/Encrypt ${encryptObjNum} 0 R\n/ID [<${fileIdHex}> <${fileIdHex}>]\n>>`
-      );
-
-      setProgress(80);
-
-      // Reconstruct the PDF
-      const beforeTrailer = pdfStr.substring(0, trailerIdx);
-      const afterTrailerEnd = pdfStr.substring(trailerEndIdx + 2);
-
-      // Insert encrypt object before trailer, update startxref
-      const newPdfStr =
-        beforeTrailer +
-        encryptObj +
-        newTrailer +
-        afterTrailerEnd.replace(
-          /startxref\s+\d+/,
-          `startxref\n${xrefOffset}`
-        );
-
-      const encoder = new TextEncoder();
-      const resultBytes = new Uint8Array(newPdfStr.length);
-      for (let i = 0; i < newPdfStr.length; i++) {
-        resultBytes[i] = newPdfStr.charCodeAt(i);
-      }
+      // Real Standard Security Handler encryption (RC4 128-bit, R3): every
+      // string and stream is encrypted and the password is required to open.
+      const resultBytes = await encryptPdf(pdfDoc, password, password);
+      setProgress(90);
 
       setProgress(100);
       setResult(resultBytes);
@@ -418,6 +174,7 @@ export default function ProtectPDF({ locale, t, editorial }: Props) {
       <div className="max-w-3xl mx-auto space-y-6">
         {!file ? (
           <FileDropZone
+            locale={locale}
             accept=".pdf,application/pdf"
             onFiles={handleFiles}
             label={t.dropLabel}

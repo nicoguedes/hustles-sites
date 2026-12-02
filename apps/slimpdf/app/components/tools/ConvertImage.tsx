@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import { formatFileSize, generateId } from '../../utils/format';
+import { isImageFile, loadImageFromFile, canvasToBlob, extForBlob, downloadBlob, downloadMany } from '../../utils/files';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { ConvertImageTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -45,7 +46,7 @@ export default function ConvertImage({ locale, t, editorial }: Props) {
   const [error, setError] = useState('');
 
   const handleFiles = useCallback((files: File[]) => {
-    const imageFiles = files.filter((f) => f.type.startsWith('image/'));
+    const imageFiles = files.filter(isImageFile);
     if (imageFiles.length === 0) {
       setError(t.errorInvalid);
       return;
@@ -75,16 +76,16 @@ export default function ConvertImage({ locale, t, editorial }: Props) {
     setError('');
 
     try {
-      const updated: ImageItem[] = [];
+      const done = new Map<string, Blob>();
 
       for (let i = 0; i < images.length; i++) {
         const item = images[i];
-        const blob = await convertImage(item.file);
-        updated.push({ ...item, converted: blob });
+        done.set(item.id, await convertImage(item.file));
         setProgress(((i + 1) / images.length) * 100);
       }
 
-      setImages(updated);
+      // Merge into the latest state so images added/removed meanwhile are kept/dropped.
+      setImages((prev) => prev.map((item) => ({ ...item, converted: done.get(item.id) ?? item.converted })));
     } catch (err) {
       console.error(err);
       setError(t.errorFailed);
@@ -94,50 +95,42 @@ export default function ConvertImage({ locale, t, editorial }: Props) {
   }
 
   async function convertImage(file: File): Promise<Blob> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return reject(new Error('Canvas not supported'));
+    const img = await loadImageFromFile(file);
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas not supported');
 
-        if (targetFormat === 'image/jpeg' || targetFormat === 'image/bmp') {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
+    if (targetFormat === 'image/jpeg' || targetFormat === 'image/bmp') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
-        ctx.drawImage(img, 0, 0);
+    ctx.drawImage(img, 0, 0);
 
-        const isLossy = targetFormat === 'image/jpeg' || targetFormat === 'image/webp';
-        canvas.toBlob(
-          (blob) => (blob ? resolve(blob) : reject(new Error('Conversion failed'))),
-          targetFormat,
-          isLossy ? quality / 100 : undefined
-        );
-      };
-      img.onerror = reject;
-      img.src = URL.createObjectURL(file);
-    });
+    const isLossy = targetFormat === 'image/jpeg' || targetFormat === 'image/webp';
+    // canvasToBlob encodes BMP manually (no browser supports it in toBlob).
+    return canvasToBlob(canvas, targetFormat, isLossy ? quality / 100 : undefined);
+  }
+
+  // Use the type actually produced (e.g. Safari falls back to PNG for WebP),
+  // not the currently selected format, which may have changed since conversion.
+  function downloadName(item: ImageItem, blob: Blob) {
+    return `${item.file.name.replace(/\.[^.]+$/, '')}.${extForBlob(blob, formatExts[targetFormat])}`;
   }
 
   function downloadOne(item: ImageItem) {
     if (!item.converted) return;
-    const url = URL.createObjectURL(item.converted);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${item.file.name.replace(/\.[^.]+$/, '')}.${formatExts[targetFormat]}`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadBlob(item.converted, downloadName(item, item.converted));
   }
 
   function downloadAll() {
-    images.forEach((item) => {
-      if (item.converted) downloadOne(item);
-    });
+    downloadMany(
+      images
+        .filter((item) => item.converted)
+        .map((item) => ({ blob: item.converted!, filename: downloadName(item, item.converted!) }))
+    );
   }
 
   function reset() {
@@ -177,6 +170,7 @@ export default function ConvertImage({ locale, t, editorial }: Props) {
 
       <div className="max-w-3xl mx-auto space-y-6">
         <FileDropZone
+            locale={locale}
           accept="image/*"
           multiple
           onFiles={handleFiles}
@@ -251,7 +245,7 @@ export default function ConvertImage({ locale, t, editorial }: Props) {
                         <>
                           <span className="text-gray-300 dark:text-gray-600">-&gt;</span>
                           <span className="font-medium text-green-600">
-                            .{formatExts[targetFormat]} ({formatFileSize(item.converted.size)})
+                            .{extForBlob(item.converted, formatExts[targetFormat])} ({formatFileSize(item.converted.size)})
                           </span>
                         </>
                       )}
@@ -288,7 +282,10 @@ export default function ConvertImage({ locale, t, editorial }: Props) {
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
                   </svg>
-                  {t.convertBtn.replace('{count}', String(images.length))} {images.length !== 1 ? t.images.toLowerCase() !== t.image.toLowerCase() ? '' : 's' : ''} to {formatLabels[targetFormat]}
+                  {t.convertBtn
+                    .replace('{count}', String(images.length))
+                    .replace(t.image, images.length !== 1 ? t.images : t.image)}{' '}
+                  &rarr; {formatLabels[targetFormat]}
                 </button>
               )}
               {allDone && (

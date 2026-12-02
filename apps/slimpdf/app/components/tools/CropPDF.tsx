@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { PDFDocument } from 'pdf-lib';
 import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize } from '../../utils/format';
+import { isPdfFile, loadPdf, normalizeRotation } from '../../utils/files';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { CropToolTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -39,7 +39,7 @@ export default function CropPDF({ locale, t, editorial }: Props) {
   const [error, setError] = useState('');
 
   const handleFiles = useCallback(async (newFiles: File[]) => {
-    const pdf = newFiles.find((f) => f.type === 'application/pdf');
+    const pdf = newFiles.find(isPdfFile);
     if (!pdf) {
       setError(t.errorInvalid);
       return;
@@ -50,7 +50,7 @@ export default function CropPDF({ locale, t, editorial }: Props) {
 
     try {
       const arrayBuffer = await pdf.arrayBuffer();
-      const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const doc = await loadPdf(arrayBuffer);
       const count = doc.getPageCount();
       setPageCount(count);
       if (count > 0) {
@@ -60,6 +60,7 @@ export default function CropPDF({ locale, t, editorial }: Props) {
       }
     } catch {
       setError(t.errorFailed);
+      setFile(null);
     }
   }, [t.errorInvalid, t.errorFailed]);
 
@@ -79,22 +80,31 @@ export default function CropPDF({ locale, t, editorial }: Props) {
 
     try {
       const arrayBuffer = await file.arrayBuffer();
-      const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const doc = await loadPdf(arrayBuffer);
       setProgress(20);
 
       const pages = doc.getPages();
 
       for (let i = 0; i < pages.length; i++) {
         const page = pages[i];
-        const { width, height } = page.getSize();
+        // The MediaBox origin is not always (0,0); offset the crop box by it.
+        const { x: originX, y: originY, width, height } = page.getMediaBox();
 
-        const cropTop = toPoints(top, height);
-        const cropBottom = toPoints(bottom, height);
-        const cropLeft = toPoints(left, width);
-        const cropRight = toPoints(right, width);
+        // Margins are entered as seen on screen. For pages with /Rotate, map the
+        // visual edges back to the unrotated page coordinate system.
+        const rotation = normalizeRotation(page.getRotation().angle);
+        let edges = { top, right, bottom, left };
+        if (rotation === 90) edges = { top: right, right: bottom, bottom: left, left: top };
+        else if (rotation === 180) edges = { top: bottom, right: left, bottom: top, left: right };
+        else if (rotation === 270) edges = { top: left, right: top, bottom: right, left: bottom };
 
-        const newX = cropLeft;
-        const newY = cropBottom;
+        const cropTop = toPoints(edges.top, height);
+        const cropBottom = toPoints(edges.bottom, height);
+        const cropLeft = toPoints(edges.left, width);
+        const cropRight = toPoints(edges.right, width);
+
+        const newX = originX + cropLeft;
+        const newY = originY + cropBottom;
         const newWidth = width - cropLeft - cropRight;
         const newHeight = height - cropTop - cropBottom;
 
@@ -165,6 +175,7 @@ export default function CropPDF({ locale, t, editorial }: Props) {
       <div className="max-w-3xl mx-auto space-y-6">
         {!file ? (
           <FileDropZone
+            locale={locale}
             accept=".pdf,application/pdf"
             onFiles={handleFiles}
             label={t.dropLabel}

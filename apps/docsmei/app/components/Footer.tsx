@@ -1,4 +1,5 @@
 import { tools } from './tools';
+import { ANO_REFERENCIA } from '../data/mei';
 
 export function Footer() {
   return (
@@ -30,7 +31,7 @@ export function Footer() {
               Documentos profissionais grátis para microempreendedores individuais e autônomos do Brasil.
             </p>
             <p className="mt-3 text-xs text-gray-400 dark:text-gray-600">
-              &copy; 2026 DocsMEI. Todos os direitos reservados.
+              &copy; {ANO_REFERENCIA} DocsMEI. Todos os direitos reservados.
             </p>
           </div>
 

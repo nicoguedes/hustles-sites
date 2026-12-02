@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
 
 type AlturaUnit = 'cm' | 'm';
 
@@ -19,6 +20,42 @@ function classify(imc: number): Classificacao {
   if (imc < 40) return { label: 'Obesidade grau II', color: 'text-red-700 dark:text-red-300', bgColor: 'bg-red-100 dark:bg-red-900/40' };
   return { label: 'Obesidade grau III (mórbida)', color: 'text-red-800 dark:text-red-200', bgColor: 'bg-red-200 dark:bg-red-900/60' };
 }
+
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'Qual a fórmula do IMC?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'IMC = peso (kg) ÷ (altura em metros)². Por exemplo: 70 kg ÷ (1,75)² = 22,86 kg/m².',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'O IMC vale para qualquer pessoa?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A tabela oficial da OMS é válida para adultos entre 20 e 60 anos. Crianças, adolescentes, gestantes, idosos e atletas devem usar referências específicas.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual o IMC ideal?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Para adultos, o IMC entre 18,5 e 24,9 é classificado como peso normal pela OMS. Esse intervalo está associado ao menor risco de doenças crônicas.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'IMC alto significa que estou doente?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não necessariamente. O IMC é uma triagem populacional, não um diagnóstico individual. Pessoas com IMC alto devem fazer exames complementares e procurar avaliação médica.',
+      },
+    },
+];
 
 export default function IMCPage() {
   const [peso, setPeso] = useState(70);
@@ -78,40 +115,7 @@ export default function IMCPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Qual a fórmula do IMC?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'IMC = peso (kg) ÷ (altura em metros)². Por exemplo: 70 kg ÷ (1,75)² = 22,86 kg/m².',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'O IMC vale para qualquer pessoa?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A tabela oficial da OMS é válida para adultos entre 20 e 60 anos. Crianças, adolescentes, gestantes, idosos e atletas devem usar referências específicas.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual o IMC ideal?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Para adultos, o IMC entre 18,5 e 24,9 é classificado como peso normal pela OMS. Esse intervalo está associado ao menor risco de doenças crônicas.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'IMC alto significa que estou doente?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não necessariamente. O IMC é uma triagem populacional, não um diagnóstico individual. Pessoas com IMC alto devem fazer exames complementares e procurar avaliação médica.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -279,6 +283,7 @@ export default function IMCPage() {
             circunferência da cintura.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

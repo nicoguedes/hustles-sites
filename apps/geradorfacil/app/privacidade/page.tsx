@@ -1,15 +1,23 @@
 import type { Metadata } from 'next';
+import { twitterCard } from '../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Política de Privacidade',
   description:
     'Política de Privacidade do GeradorFacil. Saiba como tratamos seus dados e protegemos sua privacidade.',
+  alternates: {
+    canonical: 'https://geradorfacil.com/privacidade',
+  },
   openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: 'GeradorFacil',
     title: 'Política de Privacidade - GeradorFacil',
     description: 'Saiba como o GeradorFacil trata seus dados e protege sua privacidade.',
     url: 'https://geradorfacil.com/privacidade',
     images: [{ url: 'https://geradorfacil.com/og-image.jpg', width: 1200, height: 630, alt: 'Política de Privacidade - GeradorFacil' }],
   },
+  twitter: twitterCard('Política de Privacidade - GeradorFacil', 'Saiba como o GeradorFacil trata seus dados e protege sua privacidade.'),
 };
 
 export default function PrivacidadePage() {

@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 type ReverseMode = 'characters' | 'words' | 'lines';
 
@@ -27,6 +29,34 @@ const MODES: { key: ReverseMode; label: string; description: string }[] = [
   { key: 'lines', label: 'Inverter Linhas', description: 'Inverte a ordem das linhas' },
 ];
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'Para que serve inverter texto?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Inverter texto é útil para brincadeiras e desafios, criptografia simples (cifra de espelho), criação de efeitos visuais em redes sociais, verificação de palíndromos, e como ferramenta auxiliar em programação e processamento de dados.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual a diferença entre inverter caracteres, palavras e linhas?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Inverter caracteres espelha cada letra (abc → cba). Inverter palavras muda a ordem das palavras mantendo as letras (olá mundo → mundo olá). Inverter linhas reordena as linhas do texto de baixo para cima.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Acentos são preservados ao inverter?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim! Todos os acentos e caracteres especiais são preservados na inversão. A ferramenta trabalha com cada caractere Unicode individualmente, mantendo acentos e diacríticos intactos.',
+      },
+    },
+];
+
 export default function InverterTextoPage() {
   const [text, setText] = useState('');
   const [mode, setMode] = useState<ReverseMode>('characters');
@@ -35,7 +65,7 @@ export default function InverterTextoPage() {
   const result = reverseText(text, mode);
 
   const copyResult = () => {
-    navigator.clipboard.writeText(result);
+    copyText(result);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -64,32 +94,7 @@ export default function InverterTextoPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Para que serve inverter texto?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Inverter texto é útil para brincadeiras e desafios, criptografia simples (cifra de espelho), criação de efeitos visuais em redes sociais, verificação de palíndromos, e como ferramenta auxiliar em programação e processamento de dados.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual a diferença entre inverter caracteres, palavras e linhas?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Inverter caracteres espelha cada letra (abc → cba). Inverter palavras muda a ordem das palavras mantendo as letras (olá mundo → mundo olá). Inverter linhas reordena as linhas do texto de baixo para cima.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Acentos são preservados ao inverter?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim! Todos os acentos e caracteres especiais são preservados na inversão. A ferramenta trabalha com cada caractere Unicode individualmente, mantendo acentos e diacríticos intactos.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -211,6 +216,7 @@ export default function InverterTextoPage() {
             Um palíndromo é uma palavra, frase ou número que se lê da mesma forma de trás para frente. Exemplos em português: &quot;arara&quot;, &quot;osso&quot;, &quot;reviver&quot;, &quot;Socorram-me, subi no ônibus em Marrocos&quot;. Use nossa ferramenta para verificar palíndromos instantaneamente.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

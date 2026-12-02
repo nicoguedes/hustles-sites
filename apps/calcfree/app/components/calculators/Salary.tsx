@@ -54,37 +54,6 @@ export function Salary({ locale, t }: { locale: Locale; t: Dictionary['salary'] 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: t.title, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: cfg.lang, offers: { '@type': 'Offer', price: '0', priceCurrency: cfg.currency } }) }} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'How do I convert an annual salary to an hourly rate?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Divide your annual salary by the number of working weeks per year (typically 52), then divide by the number of hours you work per week (typically 40). For example, a $50,000 annual salary equals about $24.04 per hour.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'How do I convert an hourly wage to annual salary?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Multiply your hourly rate by the number of hours you work per week, then multiply by the number of weeks you work per year. For example, $25/hour x 40 hours x 52 weeks = $52,000 per year.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'What is a biweekly salary?',
-                acceptedAnswer: { '@type': 'Answer', text: 'A biweekly salary is the amount you earn every two weeks. There are 26 biweekly pay periods in a year. To convert annual salary to biweekly, divide by 26. To convert biweekly to annual, multiply by 26.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'How many working hours are in a year?',
-                acceptedAnswer: { '@type': 'Answer', text: 'A standard work year has 2,080 hours (40 hours per week x 52 weeks). However, this does not account for holidays, vacation, or sick days. The actual number of working hours varies by country and employer.' },
-              },
-            ],
-          }),
-        }}
-      />
 
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{t.title}</h1>

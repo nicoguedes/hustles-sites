@@ -51,37 +51,6 @@ export function Loan({ locale, t }: { locale: Locale; t: Dictionary['loan'] }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: t.title, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: cfg.lang, offers: { '@type': 'Offer', price: '0', priceCurrency: cfg.currency } }) }} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'How is a monthly loan payment calculated?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Monthly loan payments are calculated using the amortization formula, which factors in the loan amount, interest rate, and loan term. The formula ensures equal monthly payments that cover both principal and interest over the life of the loan.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'What is an amortization schedule?',
-                acceptedAnswer: { '@type': 'Answer', text: 'An amortization schedule is a table showing each monthly payment broken down into principal and interest. Early payments are mostly interest, while later payments are mostly principal. This calculator generates a full amortization schedule for your loan.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'How does the interest rate affect total loan cost?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Even small differences in interest rates can significantly impact the total cost of a loan. For example, on a 30-year $250,000 loan, a 1% higher rate can add over $50,000 in total interest paid over the life of the loan.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'Should I choose a shorter or longer loan term?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Shorter loan terms have higher monthly payments but lower total interest costs. Longer terms have lower monthly payments but you pay more interest overall. Choose based on your monthly budget and how much total interest you are willing to pay.' },
-              },
-            ],
-          }),
-        }}
-      />
 
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{t.title}</h1>

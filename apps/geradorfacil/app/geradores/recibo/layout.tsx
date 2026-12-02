@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Gerador de Recibo Online Grátis - PDF com Valor por Extenso | GeradorFacil',
@@ -17,10 +18,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/geradores/recibo',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Gerador de Recibo Online Grátis - PDF com Valor por Extenso',
     description: 'Crie recibos com valor por extenso e baixe em PDF. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/recibo',
   },
+  twitter: twitterCard(
+    'Gerador de Recibo Online Grátis - PDF com Valor por Extenso',
+    'Crie recibos com valor por extenso e baixe em PDF. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

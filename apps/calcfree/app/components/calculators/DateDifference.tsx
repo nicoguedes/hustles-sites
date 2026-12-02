@@ -1,17 +1,31 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { type Locale, localeConfig } from '../../i18n/config';
 import { type Dictionary } from '../../i18n/dictionaries';
 
 export function DateDifference({ locale, t }: { locale: Locale; t: Dictionary['dateDifference'] }) {
   const cfg = localeConfig[locale];
-  const [startDate, setStartDate] = useState('2024-01-01');
-  const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
+  // Defaults: Jan 1 of the current year -> today. Set after mount so the static HTML (built on
+  // another day) does not mismatch the client render.
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  useEffect(() => {
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    setStartDate((v) => v || `${now.getFullYear()}-01-01`);
+    setEndDate((v) => v || `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`);
+  }, []);
 
-  const start = new Date(startDate);
-  const end = new Date(endDate);
-  const isValid = startDate && endDate && !isNaN(start.getTime()) && !isNaN(end.getTime());
+  // Parse YYYY-MM-DD as local dates (avoids off-by-one-day results west of UTC).
+  const parseLocal = (v: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return new Date(NaN);
+    const [y, mo, d] = v.split('-').map(Number);
+    return new Date(y, mo - 1, d);
+  };
+  const start = parseLocal(startDate);
+  const end = parseLocal(endDate);
+  const isValid = !isNaN(start.getTime()) && !isNaN(end.getTime());
 
   let totalDays = 0, totalWeeks = 0, totalMonths = 0, totalYears = 0;
   let remainderDays = 0, remainderWeeks = 0;
@@ -19,7 +33,7 @@ export function DateDifference({ locale, t }: { locale: Locale; t: Dictionary['d
 
   if (isValid) {
     const diffMs = Math.abs(end.getTime() - start.getTime());
-    totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    totalDays = Math.round(diffMs / (1000 * 60 * 60 * 24)); // round: DST days are 23/25 h
     totalWeeks = Math.floor(totalDays / 7);
     remainderDays = totalDays % 7;
 

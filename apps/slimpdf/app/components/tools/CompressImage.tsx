@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import { formatFileSize, generateId, percentReduction } from '../../utils/format';
+import { isImageFile, loadImageFromFile, canvasToBlob, extForBlob, downloadBlob, downloadMany } from '../../utils/files';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { CompressImageTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -29,7 +30,7 @@ export default function CompressImage({ locale, t, editorial }: Props) {
   const [error, setError] = useState('');
 
   const handleFiles = useCallback((files: File[]) => {
-    const imageFiles = files.filter((f) => f.type.startsWith('image/'));
+    const imageFiles = files.filter(isImageFile);
     if (imageFiles.length === 0) {
       setError(t.errorInvalid);
       return;
@@ -60,20 +61,22 @@ export default function CompressImage({ locale, t, editorial }: Props) {
     setError('');
 
     try {
-      const updated: ImageItem[] = [];
+      const done = new Map<string, Blob>();
 
       for (let i = 0; i < images.length; i++) {
         const item = images[i];
         const compressed = await compressImage(item.file, quality / 100);
-        updated.push({
-          ...item,
-          compressed,
-          compressedSize: compressed.size,
-        });
+        done.set(item.id, compressed);
         setProgress(((i + 1) / images.length) * 100);
       }
 
-      setImages(updated);
+      // Merge into the latest state so images added/removed meanwhile are kept/dropped.
+      setImages((prev) =>
+        prev.map((item) => {
+          const compressed = done.get(item.id);
+          return compressed ? { ...item, compressed, compressedSize: compressed.size } : item;
+        })
+      );
     } catch (err) {
       console.error(err);
       setError(t.errorFailed);
@@ -83,48 +86,38 @@ export default function CompressImage({ locale, t, editorial }: Props) {
   }
 
   async function compressImage(file: File, q: number): Promise<Blob> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return reject(new Error('Canvas not supported'));
-        ctx.drawImage(img, 0, 0);
+    const img = await loadImageFromFile(file);
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas not supported');
 
-        const mimeType = file.type === 'image/png' && q > 0.9 ? 'image/png' : 'image/jpeg';
-        canvas.toBlob(
-          (blob) => {
-            if (blob) resolve(blob);
-            else reject(new Error('Compression failed'));
-          },
-          mimeType,
-          q
-        );
-      };
-      img.onerror = reject;
-      img.src = URL.createObjectURL(file);
-    });
+    const mimeType = file.type === 'image/png' && q > 0.9 ? 'image/png' : 'image/jpeg';
+    if (mimeType === 'image/jpeg') {
+      // JPEG has no alpha channel: transparent pixels would turn black.
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.drawImage(img, 0, 0);
+    return canvasToBlob(canvas, mimeType, q);
+  }
+
+  function downloadName(item: ImageItem, blob: Blob) {
+    return `compressed-${item.file.name.replace(/\.[^.]+$/, '')}.${extForBlob(blob, 'jpg')}`;
   }
 
   function downloadOne(item: ImageItem) {
     if (!item.compressed) return;
-    const url = URL.createObjectURL(item.compressed);
-    const a = document.createElement('a');
-    a.href = url;
-    const ext = item.compressed.type === 'image/png' ? '.png' : '.jpg';
-    a.download = `compressed-${item.file.name.replace(/\.[^.]+$/, '')}${ext}`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadBlob(item.compressed, downloadName(item, item.compressed));
   }
 
   function downloadAll() {
-    images.forEach((item) => {
-      if (item.compressed) downloadOne(item);
-    });
+    downloadMany(
+      images
+        .filter((item) => item.compressed)
+        .map((item) => ({ blob: item.compressed!, filename: downloadName(item, item.compressed!) }))
+    );
   }
 
   const allDone = images.length > 0 && images.every((i) => i.compressed);
@@ -156,6 +149,7 @@ export default function CompressImage({ locale, t, editorial }: Props) {
 
       <div className="max-w-3xl mx-auto space-y-6">
         <FileDropZone
+            locale={locale}
           accept="image/jpeg,image/png,image/webp"
           multiple
           onFiles={handleFiles}
@@ -246,8 +240,9 @@ export default function CompressImage({ locale, t, editorial }: Props) {
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
                   </svg>
-                  {t.compressBtn.replace('{count}', String(images.length))}
-                  {images.length !== 1 ? t.images.toLowerCase() !== t.image.toLowerCase() ? '' : 's' : ''}
+                  {t.compressBtn
+                    .replace('{count}', String(images.length))
+                    .replace(t.image, images.length !== 1 ? t.images : t.image)}
                 </button>
               )}
               {allDone && (

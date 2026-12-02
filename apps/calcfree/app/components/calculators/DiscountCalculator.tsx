@@ -10,7 +10,7 @@ export function DiscountCalculator({ locale, t }: { locale: Locale; t: Dictionar
   const [discountPercent, setDiscountPercent] = useState('25');
 
   const price = parseFloat(originalPrice) || 0;
-  const discount = parseFloat(discountPercent) || 0;
+  const discount = Math.min(100, Math.max(0, parseFloat(discountPercent) || 0)); // a discount > 100% would give a negative price
 
   const savings = price * (discount / 100);
   const finalPrice = price - savings;

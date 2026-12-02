@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Validador de CPF Online Grátis - Verificação Módulo 11 | GeradorFacil',
@@ -18,10 +19,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/validadores/cpf',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Validador de CPF Online Grátis - Verificação Módulo 11',
     description: 'Valide CPFs em tempo real pelo módulo 11. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/validadores/cpf',
   },
+  twitter: twitterCard(
+    'Validador de CPF Online Grátis - Verificação Módulo 11',
+    'Valide CPFs em tempo real pelo módulo 11. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

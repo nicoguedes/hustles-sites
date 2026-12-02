@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import { formatFileSize } from '../../utils/format';
+import { isPdfFile, downloadBlob, downloadMany } from '../../utils/files';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -56,7 +57,7 @@ export default function PDFToImages({ locale, t, editorial }: Props) {
 
   const handleFiles = useCallback(
     (files: File[]) => {
-      const pdf = files.find((f) => f.type === 'application/pdf');
+      const pdf = files.find(isPdfFile);
       if (!pdf) {
         setError(t.errorInvalid);
         return;
@@ -74,14 +75,19 @@ export default function PDFToImages({ locale, t, editorial }: Props) {
     setProcessing(true);
     setProgress(5);
     setError('');
+    // Release previous results before re-converting (e.g. after changing format/scale).
+    for (const img of images) URL.revokeObjectURL(img.url);
     setImages([]);
 
+    let pdfDoc: import('pdfjs-dist').PDFDocumentProxy | null = null;
     try {
       const pdfjsLib = await import('pdfjs-dist');
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
+      // Self-hosted worker (copied from pdfjs-dist into /public), so the tool
+      // doesn't depend on a third-party CDN that ad/content blockers can block.
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
 
       const arrayBuffer = await file.arrayBuffer();
-      const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
       const numPages = pdfDoc.numPages;
       setTotalPages(numPages);
 
@@ -92,8 +98,8 @@ export default function PDFToImages({ locale, t, editorial }: Props) {
         const viewport = page.getViewport({ scale });
 
         const canvas = document.createElement('canvas');
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
         const ctx = canvas.getContext('2d')!;
 
         await page.render({ canvasContext: ctx, viewport }).promise;
@@ -111,6 +117,11 @@ export default function PDFToImages({ locale, t, editorial }: Props) {
             quality
           );
         });
+
+        // Free page resources and canvas memory as we go (large PDFs otherwise exhaust memory).
+        page.cleanup();
+        canvas.width = 0;
+        canvas.height = 0;
 
         const url = URL.createObjectURL(blob);
         results.push({
@@ -130,23 +141,23 @@ export default function PDFToImages({ locale, t, editorial }: Props) {
       console.error(err);
       setError(t.errorFailed);
     } finally {
+      // Terminates the worker-side document and frees its memory.
+      pdfDoc?.destroy();
       setProcessing(false);
     }
   }
 
+  // Extension from the encoded blob, not the currently selected format (which may have changed).
+  function imageName(img: PageImage) {
+    return `page-${img.pageNum}.${img.blob.type === 'image/jpeg' ? 'jpg' : 'png'}`;
+  }
+
   function downloadImage(img: PageImage) {
-    const a = document.createElement('a');
-    a.href = img.url;
-    a.download = `page-${img.pageNum}.${format === 'jpg' ? 'jpg' : 'png'}`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    downloadBlob(img.blob, imageName(img));
   }
 
   function downloadAllImages() {
-    for (const img of images) {
-      downloadImage(img);
-    }
+    downloadMany(images.map((img) => ({ blob: img.blob, filename: imageName(img) })));
   }
 
   function reset() {
@@ -190,6 +201,7 @@ export default function PDFToImages({ locale, t, editorial }: Props) {
       <div className="max-w-3xl mx-auto space-y-6">
         {!file ? (
           <FileDropZone
+            locale={locale}
             accept=".pdf,application/pdf"
             onFiles={handleFiles}
             label={t.dropLabel}

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Gerador de CEP Online Grátis - Códigos Postais Válidos | GeradorFacil',
@@ -18,10 +19,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/geradores/cep',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Gerador de CEP Online Grátis - Códigos Postais Válidos',
     description: 'Gere CEPs válidos no padrão dos Correios. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/cep',
   },
+  twitter: twitterCard(
+    'Gerador de CEP Online Grátis - Códigos Postais Válidos',
+    'Gere CEPs válidos no padrão dos Correios. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

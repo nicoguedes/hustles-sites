@@ -2,6 +2,45 @@
 
 import { useState, useMemo } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import rates from '../../data/rates.json';
+
+// Taxas de referência (BCB/SGS), atualizadas no prebuild por scripts/fetch-rates.mjs.
+const fmtPct = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const CDI = rates.cdi.valor;
+const CDI_MENSAL = (Math.pow(1 + CDI / 100, 1 / 12) - 1) * 100;
+const RATES_REF = new Date(rates.atualizadoEm + 'T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+// FAQ única: usada no texto visível e no JSON-LD (o FAQPage precisa refletir o conteúdo da página).
+const FAQS: { q: string; a: string }[] = [
+  {
+    q: 'Como funciona a fórmula dos juros compostos?',
+    a: 'A fórmula é M = C(1+i)^t, onde M é o montante final, C o capital inicial, i a taxa por período e t o número de períodos. Quando há aportes mensais, soma-se PMT × [((1+i)^n − 1) / i].',
+  },
+  {
+    q: 'Posso usar para simular CDB e Tesouro Direto?',
+    a: 'Sim. Basta usar a taxa líquida do investimento (já com IR descontado) e o prazo desejado. A calculadora mostra montante, total investido e juros gerados.',
+  },
+  {
+    q: 'Como converter taxa anual em mensal?',
+    a: 'A calculadora faz a conversão automaticamente quando você marca "anual". A fórmula correta é (1 + i_anual)^(1/12) − 1, e não simplesmente dividir por 12.',
+  },
+  {
+    q: 'Como converter taxa CDI para mensal?',
+    a: `Se um CDB rende 100% do CDI e o CDI está em ${fmtPct(CDI)}% a.a. (referência de ${RATES_REF}, segundo o Banco Central), converta para mensal usando (1 + ${(CDI / 100).toLocaleString('pt-BR', { maximumFractionDigits: 4 })})^(1/12) − 1 ≈ ${fmtPct(CDI_MENSAL)}% a.m. Não basta dividir ${fmtPct(CDI)} por 12.`,
+  },
+  {
+    q: 'Os valores consideram inflação?',
+    a: `Não. Os valores apresentados são nominais. Para o resultado real, desconte a inflação do período — o IPCA acumulado em 12 meses estava em ${fmtPct(rates.ipca.valor)}% na última divulgação do Banco Central.`,
+  },
+  {
+    q: 'Devo informar a taxa bruta ou líquida?',
+    a: 'Use a taxa líquida (já com IR descontado) para resultados realistas. No Tesouro IPCA, por exemplo, considere a alíquota de IR aplicável ao prazo do título.',
+  },
+  {
+    q: 'Por que a tabela mês a mês não aparece em prazos longos?',
+    a: 'Para preservar a performance, a tabela detalhada só é exibida para períodos de até 120 meses (10 anos). Para prazos maiores, use os cards de resumo no topo.',
+  },
+];
 
 const fmtBRL = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
@@ -19,7 +58,8 @@ export default function JurosCompostosPage() {
   const [showTable, setShowTable] = useState(false);
 
   const result = useMemo(() => {
-    const meses = periodoTipo === 'meses' ? periodo : periodo * 12;
+    // Limita a 100 anos (1.200 meses): prazos absurdos travavam o navegador no laço abaixo.
+    const meses = Math.min(1200, Math.max(0, Math.floor(periodoTipo === 'meses' ? periodo : periodo * 12) || 0));
     const iMensal =
       taxaTipo === 'mensal'
         ? taxa / 100
@@ -94,40 +134,11 @@ export default function JurosCompostosPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Como funciona a fórmula dos juros compostos?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A fórmula é M = C(1+i)^t, onde M é o montante final, C o capital inicial, i a taxa por período e t o número de períodos. Quando há aportes mensais, soma-se PMT × [((1+i)^n − 1) / i].',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Posso usar para simular CDB e Tesouro Direto?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim. Basta usar a taxa líquida do investimento (já com IR descontado) e o prazo desejado. A calculadora mostra montante, total investido e juros gerados.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como converter taxa anual em mensal?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A calculadora faz a conversão automaticamente quando você marca "anual". A fórmula correta é (1 + i_anual)^(1/12) − 1, e não simplesmente dividir por 12.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Os valores consideram inflação?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não. Os valores apresentados são nominais. Para resultado real, descontar o IPCA acumulado do período após o cálculo.',
-                },
-              },
-            ],
+            mainEntity: FAQS.map((f) => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: { '@type': 'Answer', text: f.a },
+            })),
           }),
         }}
       />
@@ -301,8 +312,8 @@ export default function JurosCompostosPage() {
           <p>
             Imagine investir R$ 500 por mês a 0,8% ao mês durante 30 anos (360
             meses). Ao final do período, o saldo será de aproximadamente R$
-            762 mil — sendo R$ 180 mil de aportes e R$ 582 mil de juros
-            acumulados. O efeito é tão poderoso que mais de 75% do patrimônio
+            1,04 milhão — sendo R$ 180 mil de aportes e cerca de R$ 858 mil de
+            juros acumulados. O efeito é tão poderoso que mais de 80% do patrimônio
             vem dos juros, não dos aportes. É por isso que começar cedo, mesmo
             com pouco, faz tanta diferença.
           </p>
@@ -313,7 +324,9 @@ export default function JurosCompostosPage() {
             brasileiro. Em CDBs e Tesouro Direto, use a taxa líquida (já com
             IR e taxa de custódia descontados) e o prazo de aplicação. Para
             poupança, use 0,5% a.m. + TR (atualmente próxima de zero) ou
-            70% da Selic quando ela está abaixo de 8,5% a.a. Para fundos de
+            70% da Selic quando ela está abaixo de 8,5% a.a. (com a meta Selic em{' '}
+            {fmtPct(rates.selic.valor)}% a.a. na última atualização do Banco Central, vale a
+            regra de {rates.selic.valor > 8.5 ? '0,5% a.m. + TR' : '70% da Selic + TR'}). Para fundos de
             investimento, considere a rentabilidade média histórica menos
             taxa de administração. Em todos os casos, o resultado mostra o
             quanto seu dinheiro pode crescer com disciplina e tempo.
@@ -343,24 +356,12 @@ export default function JurosCompostosPage() {
           </p>
 
           <h2>Perguntas frequentes</h2>
-          <h3>Como converter taxa CDI para mensal?</h3>
-          <p>
-            Se um CDB rende 100% do CDI e o CDI atual está em 11,15% a.a.,
-            converta para mensal usando (1,1115)^(1/12) − 1 ≈ 0,884% a.m.
-            Não basta dividir 11,15 por 12.
-          </p>
-          <h3>Devo informar a taxa bruta ou líquida?</h3>
-          <p>
-            Use a taxa líquida (já com IR descontado) para resultados realistas.
-            No Tesouro IPCA, por exemplo, considere a alíquota de IR aplicável
-            ao prazo do título.
-          </p>
-          <h3>Por que a tabela mês a mês não aparece em prazos longos?</h3>
-          <p>
-            Para preservar a performance, a tabela detalhada só é exibida para
-            períodos de até 120 meses (10 anos). Para prazos maiores, use os
-            cards de resumo no topo.
-          </p>
+          {FAQS.map((f) => (
+            <div key={f.q}>
+              <h3>{f.q}</h3>
+              <p>{f.a}</p>
+            </div>
+          ))}
         </div>
       </div>
     </>

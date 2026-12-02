@@ -1,3 +1,33 @@
+# Cloudflare Pages headers for vidtweak.com
+#
+# Cross-origin isolation (COOP/COEP) is intentionally NOT enabled.
+# - The site loads the *single-threaded* ffmpeg.wasm core (app/utils/ffmpeg.ts), which
+#   does not use SharedArrayBuffer, so cross-origin isolation buys nothing.
+# - COEP (require-corp, and even credentialless) blocks cross-origin iframes that don't
+#   opt in themselves — that includes AdSense ad frames — and COOP: same-origin severs
+#   window.opener for ad click-through popups. Both can silently break monetization.
+# If the multi-threaded core (@ffmpeg/core-mt) is ever adopted, re-enable on the tool
+# pages only, e.g.:
+#   /*/*
+#     Cross-Origin-Opener-Policy: same-origin
+#     Cross-Origin-Embedder-Policy: credentialless
+# and verify ads still render.
+
 /*
-  Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Embedder-Policy: credentialless
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), display-capture=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Content-Security-Policy: frame-ancestors 'self' https://adsense.google.com https://www.google.com; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests
+
+# Os domínios *.pages.dev são cópias do site: não indexar.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

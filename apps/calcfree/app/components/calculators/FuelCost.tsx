@@ -4,23 +4,38 @@ import { useState } from 'react';
 import { type Locale, localeConfig } from '../../i18n/config';
 import { type Dictionary } from '../../i18n/dictionaries';
 
+// Default fuel prices (users can edit them). No free keyless API covers all markets, so these are
+// maintained by hand — refresh a couple of times a year. Sources, checked 2026-12-02:
+// - US: AAA national average regular, $3.75/gal (Nov 18, 2026) — https://gasprices.aaa.com/
+// - BR: ANP Levantamento de Preços, média Brasil gasolina comum R$ 6,54/l (out/2026)
+// - DE/FR/ES: EU Weekly Oil Bulletin, Euro-super 95 (week of Nov 16, 2026): DE €2.03, FR €2.05, ES €1.62
+//   https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en
+const DEFAULTS: Record<Locale, { distance: string; efficiency: string; price: string }> = {
+  en: { distance: '300', efficiency: '25', price: '3.75' }, // miles, mpg, $/gal
+  'pt-br': { distance: '500', efficiency: '12', price: '6.54' }, // km, km/l, R$/l
+  es: { distance: '500', efficiency: '7', price: '1.62' }, // km, L/100 km, €/l
+  de: { distance: '500', efficiency: '7', price: '2.03' },
+  fr: { distance: '500', efficiency: '7', price: '2.05' },
+};
+
 export function FuelCost({ locale, t }: { locale: Locale; t: Dictionary['fuelCost'] }) {
   const cfg = localeConfig[locale];
-  const isUS = locale === 'en';
+  // Efficiency unit per market: US = miles per gallon, Brazil = km per liter, Europe = L/100 km.
+  const mode: 'mpg' | 'kml' | 'l100' = locale === 'en' ? 'mpg' : locale === 'pt-br' ? 'kml' : 'l100';
+  const def = DEFAULTS[locale];
 
-  const [distance, setDistance] = useState(isUS ? '300' : '500');
-  const [efficiency, setEfficiency] = useState(isUS ? '25' : '8');
-  const [fuelPrice, setFuelPrice] = useState(isUS ? '3.50' : '1.80');
+  const [distance, setDistance] = useState(def.distance);
+  const [efficiency, setEfficiency] = useState(def.efficiency);
+  const [fuelPrice, setFuelPrice] = useState(def.price);
 
-  const dist = parseFloat(distance) || 0;
-  const eff = parseFloat(efficiency) || 0;
-  const price = parseFloat(fuelPrice) || 0;
+  const dist = Math.max(0, parseFloat(distance) || 0);
+  const eff = Math.max(0, parseFloat(efficiency) || 0);
+  const price = Math.max(0, parseFloat(fuelPrice) || 0);
 
-  // US: miles per gallon -> gallons = distance / efficiency
-  // Metric: L/100km -> liters = distance * efficiency / 100
-  const fuelNeeded = isUS
-    ? (eff > 0 ? dist / eff : 0)
-    : (dist * eff / 100);
+  // mpg / km/l -> fuel = distance / efficiency; L/100km -> liters = distance * efficiency / 100
+  const fuelNeeded = mode === 'l100'
+    ? (dist * eff / 100)
+    : (eff > 0 ? dist / eff : 0);
   const totalCost = fuelNeeded * price;
   const costPerUnit = dist > 0 ? totalCost / dist : 0;
 

@@ -1,11 +1,61 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { generateCertidao } from '../certidao/_generator';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
+
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é a matrícula da certidão de casamento?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A matrícula da certidão de casamento é um número único de 32 dígitos estabelecido pelo CNJ que identifica o registro civil de um casamento no Brasil. O tipo do livro “2” (Livro B), na 15ª posição, é o que diferencia a certidão de casamento das de nascimento (1) e óbito (4).',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'O que muda na matrícula em caso de averbação (separação, divórcio, alteração de nome)?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A matrícula do registro original permanece a mesma. Averbações (divórcio, alteração de nome, conversão de união estável, regime de bens) são anotadas no registro original e a certidão atualizada continua referindo-se à mesma matrícula de 32 dígitos.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual dígito identifica a certidão de casamento na matrícula?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'É o 15º dígito, o tipo do livro: “2” corresponde ao Livro B (casamento civil) e “3” ao Livro B Auxiliar (casamento religioso com efeito civil). O “01” ou “02” logo após os 6 dígitos da serventia é o código do acervo (próprio ou incorporado), e não o tipo de certidão.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Em quais cenários desenvolvedores precisam gerar certidões de casamento?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sistemas de inventário, previdência (pensão por morte), divórcio, alteração de nome, INSS, declaração conjunta de IR e qualquer aplicação jurídica ou cartorial que exija matrícula válida no formato CNJ.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'É legal gerar certidão de casamento para teste?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, para fins exclusivos de testes de software e desenvolvimento. Os números gerados são fictícios. Usá-los para simular um casamento real, fraudar cadastros ou induzir terceiros a erro configura falsificação de documento público, crime previsto no artigo 297 do Código Penal.',
+      },
+    },
+];
 
 export default function GeradorCertidaoCasamentoPage() {
-  const [results, setResults] = useState<string[]>(() => [generateCertidao('casamento', true)]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [results, setResults] = useState<string[]>([]);
+  useEffect(() => {
+    setResults([generateCertidao('casamento', true)]);
+  }, []);
   const [formatted, setFormatted] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -22,13 +72,13 @@ export default function GeradorCertidaoCasamentoPage() {
   }, [formatted, quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(results.join('\n'));
+    await copyText(results.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [results]);
@@ -58,48 +108,7 @@ export default function GeradorCertidaoCasamentoPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é a matrícula da certidão de casamento?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A matrícula da certidão de casamento é um número único de 32 dígitos estabelecido pelo CNJ que identifica o registro civil de um casamento no Brasil. O código de acervo “02” é o que diferencia a certidão de casamento das de nascimento (01) e óbito (03).',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'O que muda na matrícula em caso de averbação (separação, divórcio, alteração de nome)?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A matrícula do registro original permanece a mesma. Averbações (divórcio, alteração de nome, conversão de união estável, regime de bens) são anotadas no registro original e a certidão atualizada continua referindo-se à mesma matrícula de 32 dígitos.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Prefixo 02 significa o quê na matrícula da certidão?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O prefixo “02” é o código de acervo que identifica as certidões de casamento no padrão nacional definido pelo CNJ. Ele aparece logo após os 6 dígitos que identificam a serventia (cartório).',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Em quais cenários desenvolvedores precisam gerar certidões de casamento?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sistemas de inventário, previdência (pensão por morte), divórcio, alteração de nome, INSS, declaração conjunta de IR e qualquer aplicação jurídica ou cartorial que exija matrícula válida no formato CNJ.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'É legal gerar certidão de casamento para teste?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, para fins exclusivos de testes de software e desenvolvimento. Os números gerados são fictícios. Usá-los para simular um casamento real, fraudar cadastros ou induzir terceiros a erro configura falsificação de documento público, crime previsto no artigo 297 do Código Penal.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -127,7 +136,7 @@ export default function GeradorCertidaoCasamentoPage() {
             Gerador de Certidão de Casamento
           </h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">
-            Gere números de matrícula de certidão de casamento (tipo de acervo 02) válidos no padrão de 32 dígitos do CNJ, prontos para uso em testes de software.
+            Gere números de matrícula de certidão de casamento (Livro B, tipo 2) válidos no padrão de 32 dígitos do CNJ, prontos para uso em testes de software.
           </p>
         </div>
 
@@ -269,15 +278,15 @@ export default function GeradorCertidaoCasamentoPage() {
             A matrícula de 32 dígitos aplicada ao casamento
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Assim como todas as certidões de registro civil no Brasil, a certidão de casamento possui uma matrícula única de 32 dígitos definida pelo Provimento nº 3/2009 do CNJ. A estrutura é idêntica à da certidão de nascimento, mas o <strong>código de acervo é 02</strong>, marcando o registro como sendo de casamento. O formato completo é <code>SSSSSS.TT.DD.AAAA.V.NNNNN.NNN.NNNNNNN-DD</code>:
+            Assim como todas as certidões de registro civil no Brasil, a certidão de casamento possui uma matrícula única de 32 dígitos definida pelo Provimento nº 3/2009 do CNJ. A estrutura é idêntica à da certidão de nascimento, mas o <strong>tipo do livro é 2</strong> (Livro B), marcando o registro como sendo de casamento. O formato completo é <code>CCCCCC.AA.55.YYYY.L.NNNNN.FFF.TTTTTTT-DD</code>:
           </p>
           <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
-            <li><strong>SSSSSS:</strong> código da serventia onde o casamento foi registrado</li>
-            <li><strong>TT = 02:</strong> código de acervo específico para casamento</li>
-            <li><strong>DD:</strong> tipo de livro</li>
-            <li><strong>AAAA:</strong> ano do registro</li>
-            <li><strong>V:</strong> tipo de via emitida</li>
-            <li><strong>15 dígitos:</strong> número sequencial do registro no livro/ano</li>
+            <li><strong>CCCCCC:</strong> Código Nacional da Serventia (CNS) onde o casamento foi registrado</li>
+            <li><strong>AA:</strong> código do acervo (01 próprio, 02 incorporado)</li>
+            <li><strong>55:</strong> código do Registro Civil das Pessoas Naturais</li>
+            <li><strong>YYYY:</strong> ano do registro</li>
+            <li><strong>L = 2:</strong> tipo do livro — Livro B, específico para casamento</li>
+            <li><strong>15 dígitos:</strong> número do livro (5), da folha (3) e do termo (7)</li>
             <li><strong>2 dígitos finais:</strong> verificadores calculados em módulo 11</li>
           </ul>
           <p className="text-gray-600 dark:text-gray-400">
@@ -314,6 +323,7 @@ export default function GeradorCertidaoCasamentoPage() {
             As matrículas geradas são combinações numéricas fictícias, matematicamente coerentes com o padrão do CNJ. Elas não correspondem a registros reais em cartórios brasileiros. O uso legítimo é restrito a testes de software, ambientes de desenvolvimento, QA, homologação e demonstrações técnicas. Qualquer tentativa de utilizar um número gerado para simular um casamento real, fraudar processos judiciais, obter benefícios previdenciários indevidos ou enganar sistemas em produção configura falsificação de documento público, crime previsto no artigo 297 do Código Penal, com pena de reclusão de 2 a 6 anos e multa. Use a ferramenta com responsabilidade.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

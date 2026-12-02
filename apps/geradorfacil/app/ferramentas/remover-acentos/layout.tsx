@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Remover Acentos Online Grátis - Texto sem Acentuação | GeradorFacil',
@@ -18,10 +19,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/ferramentas/remover-acentos',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Remover Acentos Online Grátis - Texto sem Acentuação',
     description: 'Remova acentos e caracteres especiais via Unicode NFD. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/ferramentas/remover-acentos',
   },
+  twitter: twitterCard(
+    'Remover Acentos Online Grátis - Texto sem Acentuação',
+    'Remova acentos e caracteres especiais via Unicode NFD. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

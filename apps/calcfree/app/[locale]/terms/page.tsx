@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { locales, localeConfig, type Locale } from '../../i18n/config';
+import { locales, localeConfig, getPageAlternateUrls, type Locale } from '../../i18n/config';
 import { getDictionary } from '../../i18n/dictionaries';
 
 export function generateStaticParams() {
@@ -30,6 +30,7 @@ export async function generateMetadata({
     },
     alternates: {
       canonical: `https://calcfree.org/${locale}/terms`,
+      languages: getPageAlternateUrls('terms'),
     },
   };
 }

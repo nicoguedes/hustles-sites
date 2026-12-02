@@ -6,3 +6,8 @@ out
 .env.local
 .DS_Store
 *.tsbuildinfo
+.claude/settings.local.json
+.dev.vars
+.wrangler/
+*.pem
+.env.*

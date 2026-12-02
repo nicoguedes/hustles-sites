@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 type SortOrder = 'asc' | 'desc';
 
@@ -38,6 +40,34 @@ function sortText(
   return lines.join('\n');
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'Como funciona a ordenação alfabética?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A ferramenta ordena cada linha do texto em ordem alfabética usando a comparação de localidade brasileira (pt-BR), que respeita a ordem correta dos caracteres acentuados na língua portuguesa.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Acentos afetam a ordem?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A ferramenta usa a comparação de localidade pt-BR, que trata caracteres acentuados de forma inteligente. Por exemplo, "á" é considerado equivalente a "a" para fins de ordenação, seguindo as convenções da língua portuguesa.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Posso remover duplicatas ao ordenar?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim! Ative a opção "Remover duplicatas" para eliminar linhas repetidas automaticamente durante a ordenação. Você pode escolher se a comparação de duplicatas deve ser sensível a maiúsculas/minúsculas.',
+      },
+    },
+];
+
 export default function OrdemAlfabeticaPage() {
   const [text, setText] = useState('');
   const [order, setOrder] = useState<SortOrder>('asc');
@@ -50,7 +80,7 @@ export default function OrdemAlfabeticaPage() {
   const lineCount = text ? text.split('\n').filter((l) => l.trim()).length : 0;
 
   const copyResult = () => {
-    navigator.clipboard.writeText(result);
+    copyText(result);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -79,32 +109,7 @@ export default function OrdemAlfabeticaPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Como funciona a ordenação alfabética?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A ferramenta ordena cada linha do texto em ordem alfabética usando a comparação de localidade brasileira (pt-BR), que respeita a ordem correta dos caracteres acentuados na língua portuguesa.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Acentos afetam a ordem?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A ferramenta usa a comparação de localidade pt-BR, que trata caracteres acentuados de forma inteligente. Por exemplo, "á" é considerado equivalente a "a" para fins de ordenação, seguindo as convenções da língua portuguesa.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Posso remover duplicatas ao ordenar?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim! Ative a opção "Remover duplicatas" para eliminar linhas repetidas automaticamente durante a ordenação. Você pode escolher se a comparação de duplicatas deve ser sensível a maiúsculas/minúsculas.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -267,6 +272,7 @@ export default function OrdemAlfabeticaPage() {
             Não. Todo o processamento é feito localmente no seu navegador. Seus dados nunca saem do seu dispositivo, garantindo total privacidade e segurança.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

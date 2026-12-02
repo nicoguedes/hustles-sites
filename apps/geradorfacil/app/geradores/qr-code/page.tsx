@@ -3,6 +3,43 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import QRCode from 'qrcode';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é um QR Code e como funciona?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'QR Code (Quick Response Code) é um código de barras bidimensional que armazena informações como URLs, textos e dados de contato. Ele pode ser lido instantaneamente pela câmera de qualquer smartphone, redirecionando o usuário para o conteúdo codificado.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Como criar um QR Code para Pix?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Para criar um QR Code de pagamento Pix, você precisa da chave Pix ou do código copia-e-cola gerado pelo seu banco. Cole esse texto no gerador e o QR Code será criado automaticamente. Porém, para QR Codes Pix oficiais, recomendamos usar o aplicativo do seu banco.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual o melhor tamanho para imprimir um QR Code?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Para impressão, recomenda-se um tamanho mínimo de 2x2 cm para leitura a curta distância. Para cartazes e banners, aumente proporcionalmente. Use nosso gerador com 512px para obter a melhor qualidade de imagem para impressão.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'O QR Code gerado tem validade ou expira?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não, QR Codes estáticos como os gerados aqui não expiram. Eles simplesmente codificam um texto ou URL e funcionarão enquanto o conteúdo de destino estiver disponível. Apenas QR Codes dinâmicos (com redirecionamento) podem ser desativados.',
+      },
+    },
+];
 
 export default function GeradorQRCodePage() {
   const [text, setText] = useState('https://geradorfacil.com');
@@ -70,40 +107,7 @@ export default function GeradorQRCodePage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é um QR Code e como funciona?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'QR Code (Quick Response Code) é um código de barras bidimensional que armazena informações como URLs, textos e dados de contato. Ele pode ser lido instantaneamente pela câmera de qualquer smartphone, redirecionando o usuário para o conteúdo codificado.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como criar um QR Code para Pix?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Para criar um QR Code de pagamento Pix, você precisa da chave Pix ou do código copia-e-cola gerado pelo seu banco. Cole esse texto no gerador e o QR Code será criado automaticamente. Porém, para QR Codes Pix oficiais, recomendamos usar o aplicativo do seu banco.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual o melhor tamanho para imprimir um QR Code?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Para impressão, recomenda-se um tamanho mínimo de 2x2 cm para leitura a curta distância. Para cartazes e banners, aumente proporcionalmente. Use nosso gerador com 512px para obter a melhor qualidade de imagem para impressão.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'O QR Code gerado tem validade ou expira?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não, QR Codes estáticos como os gerados aqui não expiram. Eles simplesmente codificam um texto ou URL e funcionarão enquanto o conteúdo de destino estiver disponível. Apenas QR Codes dinâmicos (com redirecionamento) podem ser desativados.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -296,6 +300,8 @@ export default function GeradorQRCodePage() {
             Os QR Codes gerados pelo GeradorFacil são <strong>estáticos</strong>: a informação é codificada diretamente no padrão visual e não pode ser alterada depois da criação. Eles não expiram e funcionam para sempre, desde que o conteúdo de destino (como um site) continue disponível. QR Codes dinâmicos, por outro lado, utilizam um serviço de redirecionamento que permite alterar o destino após a criação, mas geralmente exigem assinatura paga.
           </p>
         </div>
+
+        <FaqList items={FAQ_LD} />
 
       </div>
     </>

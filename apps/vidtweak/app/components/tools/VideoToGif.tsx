@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { fetchFile } from '@ffmpeg/util';
 import VideoToolLayout, { type ToolTranslations, getExtension } from '../VideoToolLayout';
+import { execOrThrow } from '../../utils/ffmpeg';
+import { getToolUi } from '../../i18n/toolUi';
 
 const FPS_OPTIONS = [
   { label: '10 fps', value: 10 },
@@ -17,18 +19,20 @@ const WIDTH_OPTIONS = [
 ];
 
 export default function VideoToGif({ locale, t }: { locale: string; t: ToolTranslations }) {
+  const ui = getToolUi(locale);
   const [fps, setFps] = useState(15);
   const [width, setWidth] = useState(480);
 
   return (
     <VideoToolLayout
+      locale={locale}
       toolName="VideoToGif"
       t={t}
       renderOptions={() => (
         <>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Frame Rate
+              {ui.frameRate}
             </label>
             <div className="grid grid-cols-3 gap-3">
               {FPS_OPTIONS.map((opt) => (
@@ -49,7 +53,7 @@ export default function VideoToGif({ locale, t }: { locale: string; t: ToolTrans
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Width
+              {ui.width}
             </label>
             <div className="grid grid-cols-3 gap-3">
               {WIDTH_OPTIONS.map((opt) => (
@@ -73,7 +77,7 @@ export default function VideoToGif({ locale, t }: { locale: string; t: ToolTrans
         const input = 'input' + getExtension(file.name);
         const output = 'output.gif';
         await ffmpeg.writeFile(input, await fetchFile(file));
-        await ffmpeg.exec([
+        await execOrThrow(ffmpeg, [
           '-i', input,
           '-vf', `fps=${fps},scale=${width}:-1:flags=lanczos`,
           output,

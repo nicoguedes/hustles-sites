@@ -1,20 +1,39 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { MoneyInput } from '@hustles/ui';
 
 function formatBRL(v: number) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v); }
 function monthsBetween(start: Date, end: Date) { return (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()); }
+
+/**
+ * Months counted for férias/13º proporcionais (CLT): each full month, plus one more when the
+ * remaining fraction is 15 days or more.
+ */
+function avosEntre(start: Date, end: Date): { completos: number; avos: number } {
+  // `end` is inclusive (last day worked): count up to the following day.
+  const fim = new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1);
+  let completos = monthsBetween(start, fim);
+  if (new Date(start.getFullYear(), start.getMonth() + completos, start.getDate()) > fim) completos -= 1;
+  completos = Math.max(completos, 0);
+  const base = new Date(start.getFullYear(), start.getMonth() + completos, start.getDate());
+  const diasRestantes = Math.round((fim.getTime() - base.getTime()) / 86400000);
+  return { completos, avos: completos + (diasRestantes >= 15 ? 1 : 0) };
+}
 
 type MotivoDesligamento = 'sem_justa_causa' | 'pedido_demissao' | 'justa_causa';
 type TipoAvisoPrevio = 'trabalhado' | 'indenizado' | 'nao_se_aplica';
 interface RescisaoResult { label: string; value: number; applicable: boolean; }
 
 export function Rescisao() {
-  const today = new Date().toISOString().split('T')[0];
   const [salario, setSalario] = useState(3000);
   const [dataAdmissao, setDataAdmissao] = useState('2022-01-10');
-  const [dataDesligamento, setDataDesligamento] = useState(today);
+  // Default to today, set after mount (computing it during render caused a hydration mismatch).
+  const [dataDesligamento, setDataDesligamento] = useState('');
+  useEffect(() => {
+    const now = new Date();
+    setDataDesligamento((v) => v || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`);
+  }, []);
   const [motivo, setMotivo] = useState<MotivoDesligamento>('sem_justa_causa');
   const [avisoPrevio, setAvisoPrevio] = useState<TipoAvisoPrevio>('indenizado');
   const [saldoFGTS, setSaldoFGTS] = useState(0);
@@ -24,16 +43,25 @@ export function Rescisao() {
     const admissao = new Date(dataAdmissao + 'T00:00:00');
     const desligamento = new Date(dataDesligamento + 'T00:00:00');
     if (isNaN(admissao.getTime()) || isNaN(desligamento.getTime()) || desligamento <= admissao) return null;
-    const totalMeses = monthsBetween(admissao, desligamento);
-    const diaNoMes = desligamento.getDate();
-    const saldoSalario = (salario / 30) * diaNoMes;
-    const mesesDesdeUltimaFerias = totalMeses % 12 || (totalMeses >= 12 ? 12 : totalMeses);
-    const feriasProporcionais = (salario / 12) * mesesDesdeUltimaFerias;
+    const { completos: totalMeses } = avosEntre(admissao, desligamento);
+    // Days worked in the dismissal month (from admission day if hired that same month).
+    const inicioMes = admissao.getFullYear() === desligamento.getFullYear() && admissao.getMonth() === desligamento.getMonth()
+      ? admissao.getDate() : 1;
+    const diasTrabalhadosNoMes = Math.min(desligamento.getDate() - inicioMes + 1, 30);
+    const saldoSalario = (salario / 30) * diasTrabalhadosNoMes;
+    // Férias: months of the current (incomplete) aquisitivo period, with the 15-day rule.
+    // Previously, at exactly 12/24/... months it counted a full proportional period on top of
+    // the férias vencidas (double counting).
+    const anosCompletos = Math.floor(totalMeses / 12);
+    const inicioPeriodo = new Date(admissao.getFullYear() + anosCompletos, admissao.getMonth(), admissao.getDate());
+    const mesesPeriodoAtual = Math.min(avosEntre(inicioPeriodo, desligamento).avos, 12);
+    const feriasProporcionais = (salario / 12) * (mesesPeriodoAtual % 12);
     const feriasProporcionaisTotal = feriasProporcionais + feriasProporcionais / 3;
     const feriasVencidas = salario + salario / 3;
-    const mesesNoAno = desligamento.getMonth() + 1;
+    // 13º: months worked in the dismissal year (from admission if hired that year), 15-day rule.
+    const inicioAno = admissao.getFullYear() === desligamento.getFullYear() ? admissao : new Date(desligamento.getFullYear(), 0, 1);
+    const mesesNoAno = Math.min(avosEntre(inicioAno, desligamento).avos, 12);
     const decimoTerceiro = (salario / 12) * mesesNoAno;
-    const anosCompletos = Math.floor(totalMeses / 12);
     const diasAviso = Math.min(30 + 3 * anosCompletos, 90);
     const valorAviso = (salario / 30) * diasAviso;
     const saldoFGTSCalc = saldoFGTS > 0 ? saldoFGTS : 0.08 * salario * totalMeses;
@@ -42,7 +70,7 @@ export function Rescisao() {
     const items: RescisaoResult[] = [
       { label: 'Saldo de salário', value: saldoSalario, applicable: true },
       { label: 'Férias proporcionais + 1/3', value: feriasProporcionaisTotal, applicable: motivo !== 'justa_causa' },
-      { label: 'Férias vencidas + 1/3', value: feriasVencidas, applicable: motivo !== 'justa_causa' && totalMeses >= 12 },
+      { label: 'Férias vencidas + 1/3', value: feriasVencidas, applicable: totalMeses >= 12 },
       { label: '13º salário proporcional', value: decimoTerceiro, applicable: motivo !== 'justa_causa' },
       { label: 'Aviso prévio indenizado', value: valorAviso, applicable: motivo === 'sem_justa_causa' && avisoPrevio === 'indenizado' },
       { label: 'Multa de 40% do FGTS', value: multaFGTS, applicable: motivo === 'sem_justa_causa' },
@@ -54,37 +82,6 @@ export function Rescisao() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Calculadora de Rescisão Trabalhista', url: 'https://calcfree.org/pt-br/rescisao', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: 'pt-BR', offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' } }) }} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Quais verbas são devidas na rescisão sem justa causa?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Na demissão sem justa causa, o trabalhador tem direito a: saldo de salário, férias proporcionais + 1/3, férias vencidas + 1/3 (se houver), 13º salário proporcional, aviso prévio (trabalhado ou indenizado), multa de 40% sobre o saldo do FGTS e saque do FGTS.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como é calculado o aviso prévio?',
-                acceptedAnswer: { '@type': 'Answer', text: 'O aviso prévio mínimo é de 30 dias, acrescido de 3 dias para cada ano completo de trabalho na empresa, até o máximo de 90 dias. Se o aviso for indenizado, o valor é calculado com base no salário proporcionalmente aos dias de aviso.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual a diferença entre pedir demissão e ser demitido?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Ao pedir demissão, o trabalhador perde o direito à multa de 40% do FGTS, ao saque do FGTS e ao seguro-desemprego. Mantém o direito ao saldo de salário, férias proporcionais + 1/3, férias vencidas e 13º proporcional.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'O que acontece com o FGTS na rescisão?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Na demissão sem justa causa, o empregador deve pagar multa de 40% sobre o saldo total do FGTS, e o trabalhador pode sacar o saldo acumulado. No pedido de demissão, o FGTS fica retido na conta e não há multa.' },
-              },
-            ],
-          }),
-        }}
-      />
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Calculadora de Rescisão Trabalhista</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">Calcule o valor da sua rescisão trabalhista com saldo de salário, férias, 13º, aviso prévio e multa do FGTS.</p>

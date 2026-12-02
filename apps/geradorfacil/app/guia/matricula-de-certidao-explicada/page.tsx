@@ -6,27 +6,28 @@ export default function GuiaMatriculaCertidaoPage() {
       title="Matrícula da Certidão CNJ: os 32 dígitos explicados"
       slug="matricula-de-certidao-explicada"
       datePublished="2026-04-13"
-      description="Entenda o que cada um dos 32 dígitos da matrícula CNJ de certidões significa: serventia, código de acervo (01, 02, 03), ano, via, sequencial e checksum."
+      dateModified="2026-12-02"
+      description="Entenda o que cada um dos 32 dígitos da matrícula CNJ de certidões significa: serventia (CNS), código do acervo, código 55, ano, tipo do livro, livro, folha, termo e dígitos verificadores."
       faqs={[
         {
           question: 'Por que a matrícula tem exatamente 32 dígitos?',
           answer:
-            'Porque o Provimento 3/2009 do CNJ definiu uma estrutura padronizada com sete blocos numéricos, totalizando 32 posições. Esse formato permite identificar exclusivamente qualquer registro civil emitido em qualquer cartório do Brasil.',
+            'Porque o Provimento 3/2009 do CNJ definiu uma estrutura padronizada com nove blocos numéricos, totalizando 32 posições. Esse formato permite identificar exclusivamente qualquer registro civil emitido em qualquer cartório do Brasil.',
         },
         {
-          question: 'Qual a diferença entre acervo 01, 02 e 03?',
+          question: 'Qual a diferença entre acervo 01 e 02?',
           answer:
-            'O código de acervo identifica o tipo de registro: 01 corresponde a nascimentos, 02 a casamentos e 03 a óbitos. Esses códigos aparecem nas posições 7 e 8 da matrícula.',
+            'O código do acervo, nas posições 7 e 8, indica a origem do livro: 01 corresponde ao acervo próprio do cartório e 02 a um acervo incorporado de outra serventia. Ele não indica o tipo de certidão — isso fica a cargo do tipo do livro, na posição 15.',
         },
         {
-          question: 'O que é o tipo de via dentro da matrícula?',
+          question: 'Como saber se a matrícula é de nascimento, casamento ou óbito?',
           answer:
-            'O dígito de via, na posição 15, indica se o documento é a primeira via, segunda via, ou outra emissão posterior. Cada solicitação de nova via incrementa esse contador.',
+            'Pelo dígito da posição 15, o tipo do livro: 1 (Livro A) é nascimento, 2 (Livro B) é casamento, 3 (Livro B Auxiliar) é casamento religioso com efeito civil, 4 (Livro C) é óbito, 5 (Livro C Auxiliar) é natimorto, 6 (Livro D) são proclamas e 7 (Livro E) são os demais atos. A matrícula não muda entre a primeira e a segunda via.',
         },
         {
           question: 'Como o checksum funciona?',
           answer:
-            'Os dois últimos dígitos são verificadores calculados pelo módulo 11 sobre os 30 anteriores. Eles permitem que sistemas detectem digitação errada antes de consultar o cadastro nacional.',
+            'Os dois últimos dígitos são verificadores calculados pelo módulo 11: o primeiro sobre os 30 dígitos anteriores e o segundo sobre os 31 (incluindo o primeiro verificador). Eles permitem que sistemas detectem digitação errada antes de consultar o cadastro nacional.',
         },
       ]}
       related={[
@@ -39,12 +40,13 @@ export default function GuiaMatriculaCertidaoPage() {
       <p>
         A partir de 2010, todas as certidões de registro civil emitidas no Brasil
         passaram a ter uma matrícula única padronizada de 32 dígitos. Antes disso,
-        os cartórios identificavam registros por número de livro, folha e termo —
-        o que dificultava buscas, segundas vias e a integração com a Central de
-        Informações do Registro Civil (CRC Nacional). O novo formato foi
-        estabelecido pelo <strong>Provimento 3/2009 do CNJ</strong> e organiza os
-        32 dígitos em sete blocos visualmente separáveis, geralmente
-        representados como SSSSSS.TT.AA.AAAA.V.NNNNN.NNN.NNNNNNN-DD.
+        os cartórios identificavam registros apenas por número de livro, folha e
+        termo — o que dificultava buscas, segundas vias e a integração com a
+        Central de Informações do Registro Civil (CRC Nacional). O novo formato
+        foi estabelecido pelo <strong>Provimento 3/2009 do CNJ</strong> (hoje
+        consolidado no Código Nacional de Normas da Corregedoria) e incorpora
+        esses dados, junto com o cartório e o ano, em 32 dígitos geralmente
+        representados como CCCCCC.AA.55.YYYY.L.NNNNN.FFF.TTTTTTT-DD.
       </p>
 
       <h2>O que cada bloco da matrícula significa</h2>
@@ -56,59 +58,69 @@ export default function GuiaMatriculaCertidaoPage() {
       </p>
       <ul>
         <li>
-          <strong>Serventia (6 dígitos)</strong>: identifica o cartório de
-          registro civil emissor. Cada cartório do país recebe um código único
-          atribuído pelo CNJ.
+          <strong>Serventia (6 dígitos)</strong>: o Código Nacional da Serventia
+          (CNS), que identifica o cartório de registro civil emissor. Cada
+          cartório do país recebe um código único atribuído pelo CNJ.
         </li>
         <li>
-          <strong>Código de acervo (2 dígitos)</strong>: indica o tipo de
-          registro. <strong>01</strong> para nascimento, <strong>02</strong>{' '}
-          para casamento e <strong>03</strong> para óbito.
+          <strong>Código do acervo (2 dígitos)</strong>: <strong>01</strong>{' '}
+          para o acervo próprio do cartório e <strong>02</strong> para acervos
+          incorporados de outras serventias.
         </li>
         <li>
-          <strong>Tipo de livro (2 dígitos)</strong>: identifica o livro físico
-          ou eletrônico onde o registro está armazenado.
+          <strong>Código do serviço (2 dígitos)</strong>: sempre{' '}
+          <strong>55</strong>, que identifica o Registro Civil das Pessoas
+          Naturais.
         </li>
         <li>
           <strong>Ano do registro (4 dígitos)</strong>: ano em que o ato foi
           lavrado.
         </li>
         <li>
-          <strong>Tipo de via (1 dígito)</strong>: 1 indica primeira via, 2
-          segunda via, e assim por diante.
+          <strong>Tipo do livro (1 dígito)</strong>: indica a natureza do
+          registro — 1 para nascimento (Livro A), 2 para casamento (Livro B), 4
+          para óbito (Livro C), entre outros.
         </li>
         <li>
-          <strong>Número sequencial (15 dígitos)</strong>: composto por três
-          subgrupos (folha, termo e ordem). É a parte que diferencia registros
-          dentro do mesmo cartório, ano e tipo.
+          <strong>Livro, folha e termo (15 dígitos)</strong>: número do livro (5
+          dígitos), da folha (3) e do termo (7). É a parte que diferencia
+          registros dentro do mesmo cartório, ano e tipo de livro.
         </li>
         <li>
           <strong>Dígitos verificadores (2 dígitos)</strong>: calculados pelo
-          algoritmo módulo 11 sobre os 30 dígitos anteriores. Detectam
-          digitação errada e protegem a integridade do número.
+          algoritmo módulo 11 sobre os dígitos anteriores. Detectam digitação
+          errada e protegem a integridade do número.
         </li>
       </ul>
 
-      <h2>Códigos de acervo: 01, 02 e 03</h2>
+      <h2>Tipo do livro: como diferenciar nascimento, casamento e óbito</h2>
       <p>
-        O código de acervo merece atenção especial porque é o que distingue
+        O dígito da posição 15 merece atenção especial porque é o que distingue
         certidões de tipos diferentes mesmo quando emitidas pela mesma serventia.
-        O código <strong>01</strong> identifica certidões de nascimento — o
-        primeiro documento de qualquer brasileiro. O <strong>02</strong> marca
-        casamentos e contém referência aos cônjuges, regime de bens e mudanças de
-        nome. O <strong>03</strong> identifica óbitos, indispensáveis para
-        inventário, pensão e encerramento de obrigações.
+        O tipo <strong>1</strong> (Livro A) identifica certidões de nascimento — o
+        primeiro documento de qualquer brasileiro. O <strong>2</strong> (Livro B)
+        marca casamentos e contém referência aos cônjuges, regime de bens e
+        mudanças de nome; o <strong>3</strong> é o Livro B Auxiliar, de
+        casamentos religiosos com efeito civil. O <strong>4</strong> (Livro C)
+        identifica óbitos, indispensáveis para inventário, pensão e encerramento
+        de obrigações, e o <strong>5</strong> (Livro C Auxiliar) registra
+        natimortos. Os tipos <strong>6</strong> (Livro D, proclamas) e{' '}
+        <strong>7</strong> (Livro E, demais atos) completam a tabela. Um erro
+        comum é confundir o código do acervo (01 ou 02, logo após o CNS) com o
+        tipo de certidão: o acervo indica apenas se o livro é próprio do
+        cartório ou foi incorporado de outra serventia.
       </p>
 
       <h2>Como funciona o checksum (módulo 11)</h2>
       <p>
         Os dois últimos dígitos protegem a matrícula contra erros de digitação. O
-        cálculo segue o algoritmo módulo 11 da Receita Federal: cada um dos 30
-        primeiros dígitos é multiplicado por um peso cíclico (de 2 a 11), os
-        produtos são somados, e o resto da divisão por 11 determina o dígito
-        verificador. Quando o resto é 0 ou 1, o dígito também é 0 (regra de
-        normalização). O segundo verificador repete o processo incluindo o
-        primeiro já calculado.
+        cálculo usa o módulo 11 com pesos cíclicos: o primeiro dígito da
+        matrícula é multiplicado por 2, o segundo por 3, e assim por diante até
+        10; depois do 10, o peso volta a 0 e recomeça a subir. Os produtos dos 30
+        primeiros dígitos são somados, e o resto da divisão por 11 é o primeiro
+        verificador — quando o resto é 10, o dígito passa a ser 1. O segundo
+        verificador repete o processo sobre 31 dígitos (incluindo o primeiro
+        verificador), com pesos que começam em 1.
       </p>
 
       <h2>Por que a matrícula CNJ importa</h2>

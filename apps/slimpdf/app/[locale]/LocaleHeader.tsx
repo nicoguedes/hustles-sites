@@ -1,7 +1,19 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
+import { tools as toolDefs, pages as pageDefs, type Locale } from '../i18n/config';
+
+/** Link the language switcher to the same tool/page in the other language, not just its homepage. */
+function localizedPath(pathname: string | null, from: string, to: string): string {
+  const home = to === 'en' ? '/' : `/${to}`;
+  if (!pathname) return home;
+  const slug = pathname.replace(/\/+$/, '').split('/')[2];
+  if (!slug) return home;
+  const def = [...toolDefs, ...pageDefs].find((d) => d.slugs[from as Locale] === slug);
+  return def ? `/${to}/${def.slugs[to as Locale]}` : home;
+}
 
 interface NavTool {
   name: string;
@@ -24,6 +36,7 @@ interface Props {
 export default function LocaleHeader({ locale, tools, locales, localeConfig }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  const pathname = usePathname();
 
   function toggleDark() {
     const isDark = document.documentElement.classList.toggle('dark');
@@ -35,7 +48,7 @@ export default function LocaleHeader({ locale, tools, locales, localeConfig }: P
     <header className="sticky top-0 z-50 bg-white/80 dark:bg-gray-950/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link href={`/${locale}`} className="flex items-center gap-2 group font-display">
+          <Link href={locale === 'en' ? '/' : `/${locale}`} className="flex items-center gap-2 group font-display">
             <svg viewBox="0 0 200 40" className="h-8" aria-label="SlimPDF">
               <defs>
                 <linearGradient id="sp-grad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -65,7 +78,7 @@ export default function LocaleHeader({ locale, tools, locales, localeConfig }: P
               {locales.map((loc) => (
                 <a
                   key={loc}
-                  href={`/${loc}`}
+                  href={localizedPath(pathname, locale, loc)}
                   className={`rounded px-1.5 py-1 text-xs font-medium transition-colors ${
                     loc === locale
                       ? 'bg-brand-100 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400'
@@ -140,7 +153,7 @@ export default function LocaleHeader({ locale, tools, locales, localeConfig }: P
               {locales.map((loc) => (
                 <a
                   key={loc}
-                  href={`/${loc}`}
+                  href={localizedPath(pathname, locale, loc)}
                   className={`rounded px-2 py-1 text-xs font-medium transition-colors ${
                     loc === locale
                       ? 'bg-brand-100 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400'

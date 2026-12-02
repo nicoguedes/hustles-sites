@@ -1,48 +1,55 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
+import { generateCNPJ } from '../../lib/cnpj';
 
-function generateCNPJ(formatted: boolean): string {
-  const digits: number[] = [];
-
-  // Generate 8 random digits for company number
-  for (let i = 0; i < 8; i++) {
-    digits.push(Math.floor(Math.random() * 10));
-  }
-
-  // Branch number (usually 0001)
-  digits.push(0, 0, 0, 1);
-
-  // Calculate first check digit (digit 13)
-  const weights1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-  let sum = 0;
-  for (let i = 0; i < 12; i++) {
-    sum += digits[i] * weights1[i];
-  }
-  let remainder = sum % 11;
-  digits.push(remainder < 2 ? 0 : 11 - remainder);
-
-  // Calculate second check digit (digit 14)
-  const weights2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-  sum = 0;
-  for (let i = 0; i < 13; i++) {
-    sum += digits[i] * weights2[i];
-  }
-  remainder = sum % 11;
-  digits.push(remainder < 2 ? 0 : 11 - remainder);
-
-  const cnpj = digits.join('');
-
-  if (formatted) {
-    return `${cnpj.slice(0, 2)}.${cnpj.slice(2, 5)}.${cnpj.slice(5, 8)}/${cnpj.slice(8, 12)}-${cnpj.slice(12, 14)}`;
-  }
-  return cnpj;
-}
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é CNPJ e qual sua estrutura?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'CNPJ (Cadastro Nacional da Pessoa Jurídica) é o registro que identifica empresas na Receita Federal. Ele possui 14 dígitos: os 8 primeiros identificam a empresa, os 4 seguintes indicam a filial (0001 para matriz) e os 2 últimos são dígitos verificadores.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Para que serve um gerador de CNPJ?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O gerador de CNPJ é utilizado por desenvolvedores de software para testar formulários, sistemas de emissão de notas fiscais e aplicações que exigem validação de CNPJ. Os números gerados são matematicamente válidos mas não correspondem a empresas reais.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'O CNPJ gerado pode ser usado para abrir empresa?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não. O CNPJ gerado é apenas um número fictício válido matematicamente. Para abrir uma empresa, é necessário fazer o registro nos órgãos competentes como Junta Comercial e Receita Federal, que atribuirão um CNPJ real à sua empresa.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual a diferença entre CNPJ de matriz e filial?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A diferença está nos dígitos 9 a 12 do CNPJ. A matriz sempre possui o código 0001, enquanto as filiais recebem numeração sequencial como 0002, 0003 e assim por diante. Nosso gerador sempre cria CNPJs com código de matriz (0001).',
+      },
+    },
+];
 
 export default function GeradorCNPJPage() {
-  const [cnpjs, setCnpjs] = useState<string[]>(() => [generateCNPJ(true)]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [cnpjs, setCnpjs] = useState<string[]>([]);
+  useEffect(() => {
+    setCnpjs([generateCNPJ(true)]);
+  }, []);
   const [formatted, setFormatted] = useState(true);
+  const [alfanumerico, setAlfanumerico] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
@@ -50,21 +57,21 @@ export default function GeradorCNPJPage() {
   const generate = useCallback(() => {
     const results: string[] = [];
     for (let i = 0; i < quantity; i++) {
-      results.push(generateCNPJ(formatted));
+      results.push(generateCNPJ(formatted, alfanumerico));
     }
     setCnpjs(results);
     setCopiedIndex(null);
     setCopiedAll(false);
-  }, [formatted, quantity]);
+  }, [formatted, alfanumerico, quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(cnpjs.join('\n'));
+    await copyText(cnpjs.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [cnpjs]);
@@ -93,40 +100,7 @@ export default function GeradorCNPJPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é CNPJ e qual sua estrutura?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'CNPJ (Cadastro Nacional da Pessoa Jurídica) é o registro que identifica empresas na Receita Federal. Ele possui 14 dígitos: os 8 primeiros identificam a empresa, os 4 seguintes indicam a filial (0001 para matriz) e os 2 últimos são dígitos verificadores.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Para que serve um gerador de CNPJ?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O gerador de CNPJ é utilizado por desenvolvedores de software para testar formulários, sistemas de emissão de notas fiscais e aplicações que exigem validação de CNPJ. Os números gerados são matematicamente válidos mas não correspondem a empresas reais.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'O CNPJ gerado pode ser usado para abrir empresa?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não. O CNPJ gerado é apenas um número fictício válido matematicamente. Para abrir uma empresa, é necessário fazer o registro nos órgãos competentes como Junta Comercial e Receita Federal, que atribuirão um CNPJ real à sua empresa.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual a diferença entre CNPJ de matriz e filial?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A diferença está nos dígitos 9 a 12 do CNPJ. A matriz sempre possui o código 0001, enquanto as filiais recebem numeração sequencial como 0002, 0003 e assim por diante. Nosso gerador sempre cria CNPJs com código de matriz (0001).',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -164,6 +138,18 @@ export default function GeradorCNPJPage() {
               />
               <span className="text-sm text-gray-700 dark:text-gray-300">
                 Com formatação (xx.xxx.xxx/xxxx-xx)
+              </span>
+            </label>
+
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={alfanumerico}
+                onChange={(e) => setAlfanumerico(e.target.checked)}
+                className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+              />
+              <span className="text-sm text-gray-700 dark:text-gray-300">
+                CNPJ alfanumérico (novo formato 2026)
               </span>
             </label>
 
@@ -314,6 +300,27 @@ export default function GeradorCNPJPage() {
           </p>
 
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
+            CNPJ alfanumérico: o novo formato
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400">
+            Desde julho de 2026, a Receita Federal passou a emitir CNPJs alfanuméricos para novas
+            inscrições (Instrução Normativa RFB nº 2.229/2024). O tamanho continua sendo de 14
+            posições, mas as 12 primeiras (raiz e ordem do estabelecimento) podem conter letras de A
+            a Z além de números; os dois dígitos verificadores continuam numéricos. Os CNPJs já
+            existentes não mudam.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400">
+            O cálculo dos dígitos verificadores segue o mesmo módulo 11, com uma diferença: cada
+            caractere é convertido pelo seu código ASCII menos 48 — os números valem de 0 a 9 e as
+            letras de 17 (A) a 42 (Z). No exemplo oficial 12.ABC.345/01DE-35, os dígitos
+            verificadores &quot;35&quot; são obtidos dessa forma. Marque a opção &quot;CNPJ
+            alfanumérico&quot; acima para gerar números no novo formato e testar se o seu sistema
+            já aceita letras no campo de CNPJ — use o{' '}
+            <a href="/validadores/cnpj" className="text-emerald-600 dark:text-emerald-400 hover:underline">validador de CNPJ</a>{' '}
+            para conferir.
+          </p>
+
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
             Perguntas Frequentes sobre CNPJ
           </h2>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mt-4">Qual a diferença entre CNPJ de matriz e filial?</h3>
@@ -329,6 +336,8 @@ export default function GeradorCNPJPage() {
             Não. O CNPJ real é atribuído exclusivamente pela Receita Federal durante o processo de registro da empresa. O número gerado aqui é fictício e serve apenas para testes de software. Para abrir uma empresa, procure um contador ou acesse o portal da Receita Federal.
           </p>
         </div>
+
+        <FaqList items={FAQ_LD} />
 
       </div>
     </>

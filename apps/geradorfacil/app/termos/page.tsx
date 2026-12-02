@@ -1,15 +1,23 @@
 import type { Metadata } from 'next';
+import { twitterCard } from '../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Termos de Uso',
   description:
     'Termos de Uso do GeradorFacil. Conheça as regras e condições para utilização das nossas ferramentas online gratuitas.',
+  alternates: {
+    canonical: 'https://geradorfacil.com/termos',
+  },
   openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: 'GeradorFacil',
     title: 'Termos de Uso - GeradorFacil',
     description: 'Termos de Uso do GeradorFacil. Conheça as regras e condições para utilização das nossas ferramentas.',
     url: 'https://geradorfacil.com/termos',
     images: [{ url: 'https://geradorfacil.com/og-image.jpg', width: 1200, height: 630, alt: 'Termos de Uso - GeradorFacil' }],
   },
+  twitter: twitterCard('Termos de Uso - GeradorFacil', 'Termos de Uso do GeradorFacil. Conheça as regras e condições para utilização das nossas ferramentas.'),
 };
 
 export default function TermosPage() {

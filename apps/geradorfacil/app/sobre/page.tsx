@@ -1,16 +1,24 @@
 import type { Metadata } from 'next';
+import { twitterCard } from '../lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Sobre o GeradorFacil',
+  title: { absolute: 'Sobre o GeradorFacil' },
   description:
     'Conheça o GeradorFacil: ferramentas online gratuitas para desenvolvedores e profissionais. Geradores de CPF, CNPJ, senhas, QR Code e muito mais.',
+  alternates: {
+    canonical: 'https://geradorfacil.com/sobre',
+  },
   openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: 'GeradorFacil',
     title: 'Sobre o GeradorFacil',
     description:
       'Conheça o GeradorFacil: ferramentas online gratuitas para desenvolvedores e profissionais.',
     url: 'https://geradorfacil.com/sobre',
     images: [{ url: 'https://geradorfacil.com/og-image.jpg', width: 1200, height: 630, alt: 'Sobre o GeradorFacil' }],
   },
+  twitter: twitterCard('Sobre o GeradorFacil', 'Conheça o GeradorFacil: ferramentas online gratuitas para desenvolvedores e profissionais.'),
 };
 
 export default function SobrePage() {

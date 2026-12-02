@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Gerador de Cartão de Crédito Online Grátis - Algoritmo Luhn | GeradorFacil',
@@ -18,10 +19,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/geradores/cartao-credito',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Gerador de Cartão de Crédito Online Grátis - Algoritmo Luhn',
     description: 'Gere cartões Visa, Mastercard e Amex pelo algoritmo de Luhn. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/cartao-credito',
   },
+  twitter: twitterCard(
+    'Gerador de Cartão de Crédito Online Grátis - Algoritmo Luhn',
+    'Gere cartões Visa, Mastercard e Amex pelo algoritmo de Luhn. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

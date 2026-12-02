@@ -4,6 +4,7 @@ export const metadata: Metadata = {
   title: 'Termos de Uso',
   description:
     'Termos de uso do CustoKm. Condições para utilização da calculadora gratuita de custo por km para motoristas de aplicativo.',
+  alternates: { canonical: '/termos' },
   openGraph: {
     type: 'website',
     locale: 'pt_BR',

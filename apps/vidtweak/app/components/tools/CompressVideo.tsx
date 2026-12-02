@@ -3,24 +3,28 @@
 import { useState } from 'react';
 import { fetchFile } from '@ffmpeg/util';
 import VideoToolLayout, { type ToolTranslations, getExtension } from '../VideoToolLayout';
+import { execOrThrow, outputFilename } from '../../utils/ffmpeg';
+import { getToolUi } from '../../i18n/toolUi';
 
 const QUALITY_OPTIONS = [
-  { label: 'Small File', value: '35' },
-  { label: 'Balanced', value: '28' },
-  { label: 'High Quality', value: '23' },
-];
+  { key: 'qualitySmall', value: '35' },
+  { key: 'qualityBalanced', value: '28' },
+  { key: 'qualityHigh', value: '23' },
+] as const;
 
 export default function CompressVideo({ locale, t }: { locale: string; t: ToolTranslations }) {
+  const ui = getToolUi(locale);
   const [quality, setQuality] = useState('28');
 
   return (
     <VideoToolLayout
+      locale={locale}
       toolName="CompressVideo"
       t={t}
       renderOptions={() => (
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            Quality
+            {ui.quality}
           </label>
           <div className="grid grid-cols-3 gap-3">
             {QUALITY_OPTIONS.map((opt) => (
@@ -33,7 +37,7 @@ export default function CompressVideo({ locale, t }: { locale: string; t: ToolTr
                     : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
                 }`}
               >
-                {opt.label}
+                {ui[opt.key]}
               </button>
             ))}
           </div>
@@ -43,7 +47,7 @@ export default function CompressVideo({ locale, t }: { locale: string; t: ToolTr
         const input = 'input' + getExtension(file.name);
         const output = 'output.mp4';
         await ffmpeg.writeFile(input, await fetchFile(file));
-        const ret = await ffmpeg.exec([
+        await execOrThrow(ffmpeg, [
           '-i', input,
           '-c:v', 'libx264',
           '-crf', quality,
@@ -52,11 +56,10 @@ export default function CompressVideo({ locale, t }: { locale: string; t: ToolTr
           '-b:a', '128k',
           output,
         ]);
-        if (ret !== 0) throw new Error('FFmpeg exited with code ' + ret);
         const data = await ffmpeg.readFile(output);
         await ffmpeg.deleteFile(input);
         await ffmpeg.deleteFile(output);
-        return { data: data as Uint8Array, filename: `compressed_${file.name}`, mime: 'video/mp4' };
+        return { data: data as Uint8Array, filename: outputFilename(file.name, 'compressed_', '.mp4'), mime: 'video/mp4' };
       }}
     />
   );

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/app/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/calculadoras/custo-km-motorista',
   title: 'Calculadora Motorista de App — Custo por Km e Lucro Real',
   description:
     'Calcule o custo real por km rodado como motorista de app (Uber, 99, iFood). Inclui combustível, manutenção, depreciação, impostos e lucro líquido por corrida.',
@@ -16,13 +18,8 @@ export const metadata: Metadata = {
     'calculadora corrida uber',
     'motorista de aplicativo impostos',
   ],
-  openGraph: {
-    type: 'website',
-    title: 'Calculadora Motorista de App — Custo por Km e Lucro Real',
-    description: 'Descubra o custo real por km e o lucro líquido como motorista de app.',
-    url: 'https://calculepro.com.br/calculadoras/custo-km-motorista',
-  },
-};
+  ogDescription: 'Descubra o custo real por km e o lucro líquido como motorista de app.',
+});
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

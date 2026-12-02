@@ -73,7 +73,16 @@ export async function generateMetadata({
       title: `${title} | ${cfg.siteName}`,
       description,
       url: `https://calcfree.org/${locale}/${slug}`,
+      siteName: cfg.siteName,
       locale: cfg.ogLocale,
+      type: 'website',
+      images: [{ url: 'https://calcfree.org/og-image.jpg', width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | ${cfg.siteName}`,
+      description,
+      images: ['https://calcfree.org/og-image.jpg'],
     },
     alternates: {
       canonical: `https://calcfree.org/${locale}/${slug}`,
@@ -171,8 +180,26 @@ export default async function ToolPage({
       notFound();
   }
 
+  // FAQPage structured data generated from the FAQ that is actually visible on the page
+  // (SEOContentSection), in the page's language.
+  const faqJsonLd = seoContent && seoContent.faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        inLanguage: localeConfig[locale].lang,
+        mainEntity: seoContent.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      }
+    : null;
+
   return (
     <>
+      {faqJsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      )}
       {calculatorElement}
       {seoContent && <SEOContentSection content={seoContent} />}
     </>

@@ -1,55 +1,61 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { calcINSS, calcIRRF, IR_DEDUCAO_DEPENDENTE, TAX_VERSION, MoneyInput } from '@hustles/ui';
+import { MoneyInput } from '@hustles/ui';
+import { calcINSS, calcIRRF, fmtBRL as fmt, IR_REDUCAO, TAX_YEAR } from '@/app/data/tributos';
 
-const fmt = (v: number) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
+const brl = (v: number) => fmt(v).replace(/\u00a0/g, ' ');
+
+/** Dias de férias conforme faltas injustificadas no período aquisitivo (CLT, art. 130). */
+const OPCOES_DIREITO = [
+  { dias: 30, label: '30 dias (até 5 faltas)' },
+  { dias: 24, label: '24 dias (6 a 14 faltas)' },
+  { dias: 18, label: '18 dias (15 a 23 faltas)' },
+  { dias: 12, label: '12 dias (24 a 32 faltas)' },
+];
+
+function calcularFerias(salario: number, mediaVariaveis: number, diasDireito: number, abonoPecuniario: boolean, dependentes: number) {
+  const remuneracao = Math.max(0, salario || 0) + Math.max(0, mediaVariaveis || 0);
+  const remuneracaoDia = remuneracao / 30;
+
+  // Abono pecuniário: conversão de 1/3 dos dias de direito em dinheiro (CLT, art. 143)
+  const diasAbono = abonoPecuniario ? Math.floor(diasDireito / 3) : 0;
+  const diasGozados = diasDireito - diasAbono;
+
+  const valorFerias = remuneracaoDia * diasGozados;
+  const tercoFerias = valorFerias / 3;
+  const valorAbono = remuneracaoDia * diasAbono;
+  const tercoAbono = valorAbono / 3;
+  const totalBruto = valorFerias + tercoFerias + valorAbono + tercoAbono;
+
+  // INSS e IRRF incidem sobre férias gozadas + 1/3; abono pecuniário e seu 1/3 são isentos.
+  // O IRRF das férias é apurado em separado dos demais rendimentos do mês.
+  const baseTributavel = valorFerias + tercoFerias;
+  const inss = calcINSS(baseTributavel);
+  const ir = calcIRRF({ rendimentos: baseTributavel, inss, dependentes });
+
+  const totalDescontos = inss + ir.irrf;
+  return {
+    valorFerias, tercoFerias, valorAbono, tercoAbono, totalBruto, inss, ir,
+    totalDescontos, totalLiquido: totalBruto - totalDescontos, diasGozados, diasAbono,
+  };
+}
+
+const ex = calcularFerias(5000, 0, 30, false, 0);
+const exAbono = calcularFerias(5000, 0, 30, true, 0);
 
 export default function FeriasPage() {
   const [salario, setSalario] = useState(5000);
-  const [diasFerias, setDiasFerias] = useState(30);
+  const [mediaVariaveis, setMediaVariaveis] = useState(0);
+  const [diasDireito, setDiasDireito] = useState(30);
   const [abonoPecuniario, setAbonoPecuniario] = useState(false);
   const [dependentes, setDependentes] = useState(0);
 
-  const resultado = useMemo(() => {
-    const salarioDia = salario / 30;
-
-    // Férias (proporcional aos dias)
-    const diasGozados = abonoPecuniario ? diasFerias - 10 : diasFerias;
-    const valorFerias = salarioDia * diasGozados;
-    const tercoFerias = valorFerias / 3;
-
-    // Abono pecuniário (vender 10 dias)
-    const valorAbono = abonoPecuniario ? salarioDia * 10 : 0;
-    const tercoAbono = valorAbono / 3;
-
-    // Total bruto
-    const totalBruto = valorFerias + tercoFerias + valorAbono + tercoAbono;
-
-    // Descontos (INSS e IRRF incidem sobre férias + 1/3, excluindo abono pecuniário)
-    const baseINSS = valorFerias + tercoFerias;
-    const inss = calcINSS(baseINSS);
-    const baseIR = baseINSS - inss - IR_DEDUCAO_DEPENDENTE * dependentes;
-    const irrf = calcIRRF(Math.max(0, baseIR));
-
-    const totalDescontos = inss + irrf;
-    const totalLiquido = totalBruto - totalDescontos;
-
-    return {
-      valorFerias,
-      tercoFerias,
-      valorAbono,
-      tercoAbono,
-      totalBruto,
-      inss,
-      irrf,
-      baseIR: Math.max(0, baseIR),
-      totalDescontos,
-      totalLiquido,
-      diasGozados,
-    };
-  }, [salario, diasFerias, abonoPecuniario, dependentes]);
+  const resultado = useMemo(
+    () => calcularFerias(salario, mediaVariaveis, diasDireito, abonoPecuniario, Math.max(0, dependentes || 0)),
+    [salario, mediaVariaveis, diasDireito, abonoPecuniario, dependentes],
+  );
+  const irrf = resultado.ir.irrf;
 
   const inputClass =
     'w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
@@ -123,7 +129,7 @@ export default function FeriasPage() {
             Calculadora de Férias
           </h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">
-            Calcule o valor líquido das suas férias CLT com abono de 1/3 e descontos. Tabelas atualizadas para {TAX_VERSION}.
+            Calcule o valor líquido das suas férias CLT com abono de 1/3 e descontos. Tabelas de INSS e IRRF de {TAX_YEAR}, com a isenção do IR até R$ 5.000.
           </p>
         </div>
 
@@ -138,23 +144,29 @@ export default function FeriasPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Dias de férias
+                Média de horas extras e adicionais
+              </label>
+              <MoneyInput value={mediaVariaveis} onChange={setMediaVariaveis} locale="pt-BR" className={inputClass} />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Dias de férias de direito
               </label>
               <select
-                value={diasFerias}
-                onChange={(e) => setDiasFerias(Number(e.target.value))}
+                value={diasDireito}
+                onChange={(e) => setDiasDireito(Number(e.target.value))}
                 className={inputClass}
               >
-                <option value={30}>30 dias</option>
-                <option value={20}>20 dias</option>
-                <option value={15}>15 dias (mínimo permitido)</option>
+                {OPCOES_DIREITO.map((o) => (
+                  <option key={o.dias} value={o.dias}>{o.label}</option>
+                ))}
               </select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Dependentes (IR)
               </label>
-              <input type="number" min={0} max={10} value={dependentes} onChange={(e) => setDependentes(Number(e.target.value))} className={inputClass} />
+              <input type="number" min={0} max={10} value={dependentes} onChange={(e) => setDependentes(Math.max(0, Math.floor(Number(e.target.value) || 0)))} className={inputClass} />
             </div>
           </div>
           <div className="mt-4">
@@ -165,7 +177,7 @@ export default function FeriasPage() {
                 onChange={(e) => setAbonoPecuniario(e.target.checked)}
                 className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
               />
-              Vender 10 dias (abono pecuniário)
+              Vender 1/3 das férias (abono pecuniário — {Math.floor(diasDireito / 3)} dias)
             </label>
           </div>
         </div>
@@ -185,7 +197,7 @@ export default function FeriasPage() {
             {abonoPecuniario && (
               <>
                 <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-                  <span className="text-green-600 dark:text-green-400">Abono pecuniário (10 dias)</span>
+                  <span className="text-green-600 dark:text-green-400">Abono pecuniário ({resultado.diasAbono} dias)</span>
                   <span className="text-green-600 dark:text-green-400">{fmt(resultado.valorAbono)}</span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
@@ -203,8 +215,10 @@ export default function FeriasPage() {
               <span className="text-red-500">{fmt(resultado.inss)}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-              <span className="text-red-500">(-) IRRF</span>
-              <span className="text-red-500">{fmt(resultado.irrf)}</span>
+              <span className="text-red-500">
+                (-) IRRF{resultado.ir.reducao > 0 ? ` (já com redução de ${fmt(resultado.ir.reducao)})` : ''}
+              </span>
+              <span className="text-red-500">{fmt(irrf)}</span>
             </div>
             <div className="flex justify-between py-3 bg-indigo-50 dark:bg-indigo-950 rounded-xl px-4 mt-2">
               <span className="font-bold text-indigo-700 dark:text-indigo-300 text-base">Valor líquido das férias</span>
@@ -273,12 +287,34 @@ export default function FeriasPage() {
 
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Exemplo prático</h3>
           <p className="text-gray-600 dark:text-gray-400">
-            Um trabalhador com salário de R$ 5.000 que tira 30 dias de férias sem vender dias receberá:
-            R$ 5.000 (férias) + R$ 1.666,67 (1/3) = R$ 6.666,67 bruto. Sobre esse valor incidem INSS
-            (aproximadamente R$ 675) e IRRF (variável conforme dependentes), resultando em um valor
-            líquido de aproximadamente R$ 5.600 a R$ 5.800. Se optar por vender 10 dias, receberá
-            adicionalmente R$ 1.666,67 (abono) + R$ 555,56 (1/3 do abono) = R$ 2.222,23 isentos de
-            impostos, mas terá apenas 20 dias de descanso.
+            Um trabalhador com salário de R$ 5.000 que tira 30 dias de férias sem vender dias receberá
+            {' '}{brl(ex.valorFerias)} (férias) + {brl(ex.tercoFerias)} (1/3) = {brl(ex.totalBruto)} brutos. Sobre esse
+            valor incidem INSS de {brl(ex.inss)} e IRRF de {brl(ex.ir.irrf)} (já descontada a redução de
+            {' '}{brl(ex.ir.reducao)} da Lei 15.270/2025), resultando em {brl(ex.totalLiquido)} líquidos. Se optar por
+            vender 10 dias, receberá {brl(exAbono.valorFerias + exAbono.tercoFerias)} pelos 20 dias gozados + 1/3 e mais
+            {' '}{brl(exAbono.valorAbono + exAbono.tercoAbono)} de abono pecuniário isento, totalizando {brl(exAbono.totalLiquido)} líquidos,
+            mas terá apenas 20 dias de descanso.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Imposto de Renda nas férias em {TAX_YEAR}</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            O IRRF das férias é calculado no mês do pagamento, separadamente do salário. Desde janeiro de {TAX_YEAR},
+            a Lei 15.270/2025 também vale para as férias: se o valor das férias + 1/3 não passar de
+            {' '}{brl(IR_REDUCAO.limiteIsencao)}, o imposto é zerado; entre {brl(IR_REDUCAO.limiteIsencao + 0.01)} e
+            {' '}{brl(IR_REDUCAO.limiteReducao)}, há redução parcial. Como o terço constitucional aumenta a base, um
+            salário de R$ 4.000 gera férias de R$ 5.333,33 e já entra na faixa de redução parcial. A calculadora também
+            compara as deduções legais (INSS e dependentes) com o desconto simplificado e usa a mais vantajosa,
+            como fazem os sistemas de folha de pagamento.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Horas extras e adicionais entram nas férias</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            A remuneração das férias não é só o salário-base. Pelo art. 142 da CLT, horas extras habituais, adicional
+            noturno, insalubridade, periculosidade e comissões integram o valor das férias pela média do período
+            aquisitivo (normalmente os últimos 12 meses). Por isso a calculadora tem o campo &quot;Média de horas extras
+            e adicionais&quot;: some o que você recebeu dessas verbas nos 12 meses e divida por 12. Faltas
+            injustificadas também importam: acima de 5 faltas no período aquisitivo, os dias de direito caem para
+            24, 18 ou 12 (art. 130), e o abono pecuniário passa a ser 1/3 desse total.
           </p>
 
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Pagamento antecipado</h3>

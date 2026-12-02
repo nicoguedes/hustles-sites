@@ -1,9 +1,17 @@
 import Link from 'next/link';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
-import { getToolsForLocale } from './i18n/config';
+import type { Metadata } from 'next';
+import { getToolsForLocale, getHomeAlternateUrls } from './i18n/config';
 import { getDictionary } from './i18n/dictionaries';
 import { toolIcons } from './components/ToolIcons';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: 'https://calcfree.org',
+    languages: getHomeAlternateUrls(),
+  },
+};
 
 const dict = getDictionary('en');
 const tools = getToolsForLocale('en');

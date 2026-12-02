@@ -6,6 +6,7 @@ import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize, percentReduction } from '../../utils/format';
+import { isPdfFile, loadPdf } from '../../utils/files';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { ToolTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -28,7 +29,7 @@ export default function CompressPDF({ locale, t, editorial }: Props) {
 
   const handleFiles = useCallback((files: File[]) => {
     const f = files[0];
-    if (f && f.type === 'application/pdf') {
+    if (f && isPdfFile(f)) {
       setFile(f);
       setResult(null);
       setError('');
@@ -47,7 +48,7 @@ export default function CompressPDF({ locale, t, editorial }: Props) {
       const arrayBuffer = await file.arrayBuffer();
       setProgress(30);
 
-      const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const srcDoc = await loadPdf(arrayBuffer);
       setPageCount(srcDoc.getPageCount());
       setProgress(50);
 
@@ -129,6 +130,7 @@ export default function CompressPDF({ locale, t, editorial }: Props) {
       <div className="max-w-3xl mx-auto space-y-6">
         {!file ? (
           <FileDropZone
+            locale={locale}
             accept=".pdf,application/pdf"
             onFiles={handleFiles}
             label={t.dropLabel}

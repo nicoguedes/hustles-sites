@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/app/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Calculadora de Férias 2025 — Valor Líquido com Descontos',
+export const metadata: Metadata = pageMetadata({
+  path: '/calculadoras/ferias',
+  title: 'Calculadora de Férias 2026 — Valor Líquido com INSS e IRRF',
   description:
-    'Calcule o valor das férias CLT com abono de 1/3, descontos de INSS e IRRF. Inclui opção de abono pecuniário (vender 10 dias). Atualizado para 2025.',
+    'Calcule as férias CLT 2026 com 1/3 constitucional, abono pecuniário (vender 1/3), desconto de INSS e IRRF com a isenção até R$ 5.000. Simulação grátis.',
   keywords: [
     'calculadora de férias',
     'calcular férias',
@@ -12,16 +14,12 @@ export const metadata: Metadata = {
     'terço de férias',
     'abono pecuniário',
     'vender férias',
-    'férias 2025',
+    'férias 2026',
     'valor líquido férias',
   ],
-  openGraph: {
-    type: 'website',
-    title: 'Calculadora de Férias 2025 — Valor Líquido com Descontos',
-    description: 'Calcule o valor líquido das suas férias CLT. Gratuito e atualizado.',
-    url: 'https://calculepro.com.br/calculadoras/ferias',
-  },
-};
+  ogTitle: 'Calculadora de Férias 2026 — Valor Líquido com Descontos',
+  ogDescription: 'Calcule o valor líquido das suas férias CLT. Gratuito e atualizado.',
+});
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

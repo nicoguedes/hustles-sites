@@ -6,6 +6,7 @@ import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize } from '../../utils/format';
+import { isPdfFile, loadPdf } from '../../utils/files';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { OrganizeToolTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -25,7 +26,7 @@ export default function OrganizePages({ locale, t, editorial }: Props) {
   const [error, setError] = useState('');
 
   const handleFiles = useCallback(async (newFiles: File[]) => {
-    const pdf = newFiles.find((f) => f.type === 'application/pdf');
+    const pdf = newFiles.find(isPdfFile);
     if (!pdf) {
       setError(t.errorInvalid);
       return;
@@ -36,12 +37,13 @@ export default function OrganizePages({ locale, t, editorial }: Props) {
 
     try {
       const arrayBuffer = await pdf.arrayBuffer();
-      const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const doc = await loadPdf(arrayBuffer);
       const count = doc.getPageCount();
       setTotalPages(count);
       setPageOrder(Array.from({ length: count }, (_, i) => i));
     } catch {
       setError(t.errorFailed);
+      setFile(null);
     }
   }, [t.errorInvalid, t.errorFailed]);
 
@@ -74,7 +76,7 @@ export default function OrganizePages({ locale, t, editorial }: Props) {
 
     try {
       const arrayBuffer = await file.arrayBuffer();
-      const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const srcDoc = await loadPdf(arrayBuffer);
       setProgress(30);
 
       const newDoc = await PDFDocument.create();
@@ -133,6 +135,7 @@ export default function OrganizePages({ locale, t, editorial }: Props) {
       <div className="max-w-3xl mx-auto space-y-6">
         {!file ? (
           <FileDropZone
+            locale={locale}
             accept=".pdf,application/pdf"
             onFiles={handleFiles}
             label={t.dropLabel}

@@ -1817,6 +1817,326 @@ const dictionaries: Record<Locale, SiteTranslations> = {
           { question: 'Posso converter múltiplas imagens de uma vez?', answer: 'Sim. Adicione quantas imagens quiser e converta todas para o formato escolhido de uma vez.' },
         ],
       },
+      'split-pdf': {
+        heading: 'Dividir PDF: Guia Completo para Separar Páginas de Documentos',
+        sections: [
+          {
+            heading: 'Como Funciona a Divisão de PDF',
+            text: 'A ferramenta de divisão de PDF do SlimPDF utiliza a biblioteca pdf-lib para analisar a estrutura interna do seu documento PDF e extrair páginas específicas em arquivos separados. Quando você seleciona um intervalo de páginas, a ferramenta cria um novo documento PDF e copia as páginas escolhidas mantendo intactos todos os elementos originais: texto, imagens, fontes incorporadas, anotações e marcadores. O processo acontece inteiramente no seu navegador por meio de JavaScript, sem necessidade de enviar o arquivo para nenhum servidor externo.',
+          },
+          {
+            heading: 'Casos de Uso Comuns',
+            text: 'Dividir PDFs é essencial em diversos cenários profissionais e pessoais. Advogados frequentemente precisam extrair cláusulas específicas de contratos extensos. Estudantes podem separar capítulos de livros didáticos digitais para estudar seções individuais. Empresas dividem relatórios anuais para distribuir as seções relevantes a diferentes departamentos. Também é útil para extrair páginas de formulários governamentais ou separar notas fiscais individuais de um lote consolidado.',
+          },
+          {
+            heading: 'Métodos de Divisão Disponíveis',
+            text: 'O SlimPDF oferece vários modos de divisão para se adaptar às suas necessidades. Você pode extrair páginas individuais informando números separados por vírgulas, definir intervalos contínuos de páginas ou dividir o documento em partes iguais automaticamente. Também é possível extrair separadamente as páginas pares ou ímpares, o que é útil para impressão frente e verso. Cada método gera arquivos PDF independentes que você pode baixar individualmente ou todos juntos em um arquivo ZIP.',
+          },
+          {
+            heading: 'Privacidade e Segurança na Divisão',
+            text: 'Todo o processamento da divisão é feito localmente no seu navegador, com tecnologia do lado do cliente. Seu documento PDF nunca é transmitido para servidores externos, o que garante máxima privacidade e segurança. Isso é especialmente importante quando você trabalha com documentos confidenciais, como contratos jurídicos, prontuários médicos, informações financeiras ou dados pessoais sensíveis. Depois que você fecha a aba do navegador, não fica nenhum vestígio dos seus arquivos.',
+          },
+          {
+            heading: 'Dicas para Melhores Resultados',
+            text: 'Para obter os melhores resultados ao dividir PDFs, visualize primeiro o documento completo para identificar exatamente quais páginas você precisa. Verifique se o PDF não está protegido por senha, pois documentos criptografados precisam ser desbloqueados antes. Se você precisa dividir um PDF grande em muitas partes, considere usar a divisão automática por número de páginas. Lembre-se de que os arquivos resultantes mantêm a qualidade original do documento, sem nenhuma perda de fidelidade.',
+          },
+        ],
+        faq: [
+          { question: 'Posso dividir um PDF protegido por senha?', answer: 'PDFs protegidos com senha de proprietário geralmente podem ser divididos sem problemas. No entanto, se o PDF tiver uma senha de abertura, você precisará desbloquear o documento antes de dividi-lo. O SlimPDF não consegue contornar a proteção por criptografia.' },
+          { question: 'A qualidade do documento é mantida ao dividir?', answer: 'Sim, a divisão de PDF é um processo sem perda de qualidade. As páginas extraídas mantêm exatamente o mesmo conteúdo, resolução de imagens, fontes e formatação do documento original. Nenhuma recompressão ou modificação é aplicada ao conteúdo.' },
+          { question: 'Existe um limite de tamanho para o PDF?', answer: 'Não há um limite rígido imposto pelo SlimPDF, já que o processamento depende da memória disponível no seu navegador. Porém, PDFs muito grandes (mais de 200 MB) podem deixar o processo lento. Para documentos extremamente grandes, considere dividi-los em várias sessões.' },
+          { question: 'Meus arquivos são enviados para algum servidor?', answer: 'Não. Todo o processamento é feito inteiramente no seu navegador usando JavaScript. Seus arquivos PDF nunca saem do seu dispositivo, garantindo total privacidade. O SlimPDF não possui servidores de processamento de arquivos.' },
+          { question: 'Posso extrair páginas não consecutivas?', answer: 'Sim. Você pode informar páginas individuais separadas por vírgulas (por exemplo, 1, 3, 7, 12) para extrair páginas não consecutivas. Também é possível combinar intervalos e páginas individuais para ter máxima flexibilidade na seleção.' },
+        ],
+      },
+      'rotate-pdf': {
+        heading: 'Girar PDF: Corrija a Orientação dos Seus Documentos com Facilidade',
+        sections: [
+          {
+            heading: 'Como Funciona a Rotação de PDF',
+            text: 'A ferramenta de rotação de PDF do SlimPDF modifica o atributo de rotação de cada página selecionada dentro da estrutura do documento PDF. Em vez de recriar a página, esse processo simplesmente atualiza os metadados de orientação, o que significa que não há perda de qualidade nem alterações no conteúdo. Você pode girar páginas em 90°, 180° ou 270° no sentido horário. A biblioteca pdf-lib manipula o documento diretamente no seu navegador, sem enviar dados para servidores externos.',
+          },
+          {
+            heading: 'Situações em que Você Precisa Girar PDFs',
+            text: 'Girar PDFs é necessário com frequência quando você digitaliza documentos e algumas páginas ficam com a orientação errada. Documentos digitalizados com alimentadores automáticos muitas vezes produzem páginas misturadas na horizontal e na vertical. Também é comum receber PDFs de fontes diferentes com orientações inconsistentes, ou precisar mudar um documento do modo retrato para paisagem em apresentações. Formulários governamentais e plantas arquitetônicas frequentemente exigem rotação.',
+          },
+          {
+            heading: 'Rotação Seletiva e Individual',
+            text: 'O SlimPDF permite girar páginas individualmente ou em lote. Você pode selecionar páginas específicas que precisam de correção sem afetar as demais, ou aplicar a mesma rotação a todas as páginas do documento. A pré-visualização em miniatura permite conferir a orientação atual de cada página antes de aplicar as alterações, garantindo que você modifique apenas as páginas que realmente precisam. Essa flexibilidade é valiosa ao trabalhar com documentos digitalizados com orientações mistas.',
+          },
+          {
+            heading: 'Processamento Local e Privacidade',
+            text: 'Toda a rotação é processada diretamente no seu navegador por meio de JavaScript e da biblioteca pdf-lib. Não é necessária conexão com a internet depois que a ferramenta é carregada, e seus documentos nunca são transmitidos para servidores externos. Isso garante a privacidade total dos seus arquivos, algo especialmente importante ao lidar com documentos confidenciais, médicos, jurídicos ou financeiros. O processamento local também significa velocidade instantânea, sem depender da largura de banda.',
+          },
+          {
+            heading: 'Dicas para uma Rotação Eficiente',
+            text: 'Antes de girar, revise todas as páginas do documento para identificar quais precisam de correção. Se você estiver digitalizando documentos novos, procure manter uma orientação consistente durante a digitalização para minimizar correções posteriores. Lembre-se de que a rotação de 180° é útil para documentos digitalizados de cabeça para baixo, enquanto a de 90° corrige páginas em orientação paisagem. Depois de girar, baixe e confira o resultado para garantir que todas as páginas estejam na orientação correta.',
+          },
+        ],
+        faq: [
+          { question: 'A rotação afeta a qualidade do PDF?', answer: 'Não. A rotação apenas modifica o atributo de orientação nos metadados da página. O conteúdo, as imagens, o texto e as fontes permanecem exatamente iguais. Nenhuma recompressão ou renderização é aplicada, portanto a qualidade é idêntica à do original.' },
+          { question: 'Posso girar apenas algumas páginas do documento?', answer: 'Sim. O SlimPDF permite selecionar páginas específicas para girar individualmente. Você pode girar uma única página, um grupo selecionado ou todas as páginas de uma vez, conforme o que precisar corrigir.' },
+          { question: 'Em quais ângulos posso girar as páginas?', answer: 'Você pode girar as páginas em 90° (um quarto de volta), 180° (meia volta) ou 270° (três quartos de volta) no sentido horário. Isso cobre todas as orientações possíveis de que você possa precisar.' },
+          { question: 'Funciona com PDFs digitalizados?', answer: 'Sim. A ferramenta funciona com qualquer tipo de PDF, incluindo documentos digitalizados, PDFs gerados digitalmente e documentos com conteúdo misto. A rotação é aplicada igualmente a todos os tipos de conteúdo da página.' },
+          { question: 'Preciso criar uma conta para usar a ferramenta?', answer: 'Não. O SlimPDF é totalmente grátis e não exige cadastro nem conta. Basta abrir a ferramenta, carregar seu PDF, aplicar a rotação desejada e baixar o resultado. Sem assinaturas nem limitações.' },
+        ],
+      },
+      'delete-pages': {
+        heading: 'Excluir Páginas de PDF: Remova Páginas Indesejadas Rapidamente',
+        sections: [
+          {
+            heading: 'Como Funciona a Exclusão de Páginas',
+            text: 'A ferramenta de exclusão de páginas do SlimPDF cria um novo documento PDF contendo apenas as páginas que você deseja manter, deixando de fora as que você marcou para excluir. Usando a biblioteca pdf-lib, o processo copia seletivamente as páginas desejadas para o novo documento, mantendo toda a fidelidade do conteúdo original: texto, imagens, fontes, anotações e links. O arquivo resultante é um PDF totalmente funcional e mais compacto, processado inteiramente no seu navegador.',
+          },
+          {
+            heading: 'Casos de Uso Frequentes',
+            text: 'Excluir páginas de um PDF é uma tarefa comum em muitos contextos. Profissionais precisam remover capas, contracapas ou páginas de aviso legal antes de compartilhar documentos. Estudantes eliminam páginas de anúncios de livros didáticos digitais. Empresas removem páginas em branco geradas por impressoras ou scanners. Também é útil para limpar formulários quando você só precisa de determinadas seções, ou para eliminar páginas duplicadas de documentos mesclados de forma incorreta.',
+          },
+          {
+            heading: 'Seleção Visual de Páginas',
+            text: 'O SlimPDF exibe uma pré-visualização em miniatura de todas as páginas do documento, permitindo identificar visualmente quais você deseja excluir. Você pode clicar em páginas individuais para marcá-las, selecionar intervalos contínuos ou usar seleção múltipla. Essa interface visual elimina o risco de apagar as páginas erradas, pois você pode conferir o conteúdo de cada página antes de confirmar a exclusão. A pré-visualização é gerada localmente, sem enviar dados a nenhum servidor.',
+          },
+          {
+            heading: 'Segurança e Privacidade do Processamento',
+            text: 'Assim como todas as ferramentas do SlimPDF, a exclusão de páginas é processada inteiramente no seu navegador. Seu documento PDF nunca é enviado para servidores externos, o que garante confidencialidade absoluta. Isso é fundamental quando você trabalha com documentos sensíveis, como prontuários médicos, contratos jurídicos, demonstrativos financeiros ou informações pessoais. O processamento local também oferece velocidade superior em comparação com ferramentas online que exigem upload e download de arquivos.',
+          },
+          {
+            heading: 'Recomendações para Excluir Páginas',
+            text: 'Antes de excluir páginas, é recomendável guardar uma cópia do documento original como backup. Revise as miniaturas com atenção para ter certeza de que selecionou as páginas corretas. Se precisar excluir muitas páginas não consecutivas, reserve um tempo para conferir cada seleção. Lembre-se de que a exclusão é permanente no arquivo baixado — não é possível desfazê-la depois de salvo. Para documentos importantes, sempre confira o resultado final abrindo o PDF baixado.',
+          },
+        ],
+        faq: [
+          { question: 'Posso recuperar as páginas excluídas?', answer: 'Não. Depois que você baixa o PDF sem as páginas excluídas, a alteração é permanente nesse arquivo. No entanto, seu arquivo original não é modificado — o SlimPDF cria um novo arquivo. Sempre guarde o documento original como backup antes de excluir páginas.' },
+          { question: 'O tamanho do arquivo diminui ao excluir páginas?', answer: 'Sim. Ao excluir páginas, o arquivo resultante fica menor porque todo o conteúdo associado a essas páginas é removido, incluindo imagens, texto e fontes exclusivas das páginas excluídas.' },
+          { question: 'Posso excluir páginas de um PDF protegido?', answer: 'Se o PDF tiver proteção por senha de abertura, você precisará desbloqueá-lo primeiro. PDFs com permissões de edição restritas geralmente podem ser processados, mas os resultados podem variar de acordo com o nível de proteção aplicado.' },
+          { question: 'A exclusão afeta os marcadores ou links do PDF?', answer: 'Marcadores e links que apontam para páginas excluídas deixarão de funcionar no documento resultante. Marcadores e links que apontam para páginas mantidas continuarão funcionando corretamente com a nova numeração de páginas.' },
+          { question: 'Existe um limite de páginas que posso excluir?', answer: 'Não há um limite específico. Você pode excluir quantas páginas quiser, desde que mantenha pelo menos uma página no documento. O processamento depende da memória do seu navegador, mas funciona de forma eficiente mesmo com documentos extensos.' },
+        ],
+      },
+      'organize-pdf': {
+        heading: 'Organizar PDF: Reordene as Páginas do Seu Documento',
+        sections: [
+          {
+            heading: 'Como Funciona a Reorganização de Páginas',
+            text: 'A ferramenta de organização de PDF do SlimPDF permite mudar a ordem das páginas de um documento PDF por meio de uma interface intuitiva de arrastar e soltar. Internamente, a ferramenta utiliza a pdf-lib para criar um novo documento PDF com as páginas dispostas na ordem que você definir. Cada página é copiada com todos os seus elementos originais intactos — texto, imagens, fontes, anotações e metadados —, garantindo que não haja perda de qualidade nem de conteúdo durante a reorganização.',
+          },
+          {
+            heading: 'Cenários de Uso Práticos',
+            text: 'Reorganizar páginas de PDF é necessário em inúmeras situações profissionais. Depois de digitalizar um documento, as páginas podem ficar fora de ordem. Apresentações muitas vezes precisam ser reordenadas para públicos diferentes. Relatórios compostos por seções de vários autores exigem uma ordem final lógica. Portfólios criativos se beneficiam de uma sequência otimizada. Também é útil quando você recebe um documento com anexos que deveriam estar em outras posições.',
+          },
+          {
+            heading: 'Interface de Arrastar e Soltar',
+            text: 'A interface visual do SlimPDF mostra miniaturas de cada página, que você pode arrastar e soltar para reorganizar. Essa experiência intuitiva torna a reordenação de páginas tão simples quanto mover cartas sobre uma mesa. Você vê o conteúdo de cada página enquanto a move, o que reduz erros de organização. A interface responde em tempo real, mostrando exatamente como o documento final ficará antes de processá-lo e baixá-lo.',
+          },
+          {
+            heading: 'Privacidade no Processamento',
+            text: 'Todo o processo de reorganização acontece no seu navegador, sem conexão com servidores externos. Seu documento PDF permanece no seu dispositivo durante todo o processo, do carregamento até o download do arquivo reorganizado. Essa arquitetura de processamento do lado do cliente é ideal para documentos confidenciais, jurídicos, médicos ou financeiros. Nenhuma cópia do seu arquivo é armazenada e, depois que você fecha o navegador, não resta nenhum vestígio do processamento.',
+          },
+          {
+            heading: 'Dicas para Organizar com Eficiência',
+            text: 'Para documentos extensos, planeje a ordem desejada antes de começar a mover as páginas. Se precisar de uma mudança drástica na ordem, pode ser mais eficiente mover primeiro as páginas que vão para o início do documento. Confira as miniaturas com atenção antes de confirmar as alterações. Em apresentações, considere o fluxo narrativo ao reorganizar os slides. Depois de baixar o documento reorganizado, abra-o para verificar se a ordem final está correta.',
+          },
+        ],
+        faq: [
+          { question: 'Posso mover várias páginas de uma vez?', answer: 'Você pode mover as páginas uma a uma usando a interface de arrastar e soltar. Embora não seja possível mover várias páginas simultaneamente, a interface visual torna a reorganização rápida e intuitiva, mesmo em documentos extensos.' },
+          { question: 'Há perda de qualidade ao reorganizar as páginas?', answer: 'Não. A reorganização apenas muda a ordem em que as páginas aparecem no documento. Todo o conteúdo — texto, imagens, fontes e anotações — permanece exatamente igual. É um processo totalmente sem perda de qualidade.' },
+          { question: 'Funciona com PDFs grandes?', answer: 'Sim. A ferramenta funciona com PDFs de qualquer tamanho, limitada apenas pela memória disponível no seu navegador. Para documentos muito extensos (centenas de páginas), o processamento pode levar alguns segundos a mais.' },
+          { question: 'Posso desfazer as alterações depois de reorganizar?', answer: 'Antes de baixar, você pode continuar reorganizando as páginas. No entanto, depois que o arquivo é baixado, as alterações são permanentes nesse novo documento. Seu arquivo original não é modificado, então você sempre pode recomeçar.' },
+          { question: 'Os marcadores e links são atualizados automaticamente?', answer: 'Marcadores e links internos podem não ser atualizados automaticamente ao mudar a ordem das páginas. Se o seu documento depende de links internos, verifique se eles continuam funcionando corretamente após a reorganização.' },
+        ],
+      },
+      'watermark-pdf': {
+        heading: 'Marca d\'Água em PDF: Proteja Seus Documentos com Marcas Personalizadas',
+        sections: [
+          {
+            heading: 'Como Funciona a Marca d\'Água',
+            text: 'A ferramenta de marca d\'água do SlimPDF sobrepõe um texto personalizado em cada página do seu documento PDF usando a biblioteca pdf-lib. O texto é renderizado com a opacidade, o tamanho, o ângulo de rotação e a cor que você configurar, criando uma marca visível que não atrapalha a leitura do conteúdo principal. A marca d\'água é incorporada diretamente na estrutura do PDF como uma camada adicional de conteúdo, o que dificulta sua remoção sem ferramentas especializadas.',
+          },
+          {
+            heading: 'Usos Profissionais das Marcas d\'Água',
+            text: 'As marcas d\'água cumprem várias funções no ambiente profissional. Empresas as utilizam para marcar documentos como "Confidencial", "Rascunho" ou "Somente para uso interno", deixando claro o nível de sensibilidade. Profissionais criativos protegem portfólios e propostas com marcas d\'água antes de compartilhá-los com potenciais clientes. Instituições de ensino marcam provas e materiais protegidos. Advogados identificam cópias de documentos jurídicos para cada destinatário, criando um rastro de distribuição.',
+          },
+          {
+            heading: 'Opções de Personalização',
+            text: 'O SlimPDF oferece ampla personalização para suas marcas d\'água. Você pode definir o texto exato a ser exibido, ajustar o tamanho da fonte para que fique visível mas discreta, configurar a opacidade para equilibrar a visibilidade e a legibilidade do conteúdo abaixo, escolher a cor da marca e definir o ângulo de rotação. A marca diagonal a 45 graus é a mais comum em documentos confidenciais, enquanto marcas horizontais funcionam melhor para indicações de status como "Rascunho" ou "Aprovado".',
+          },
+          {
+            heading: 'Segurança e Processamento Local',
+            text: 'Todo o processo de adicionar marcas d\'água é feito no seu navegador, sem enviar o documento para servidores externos. Isso é especialmente relevante quando você aplica marcas d\'água em documentos confidenciais — justamente o tipo de documento que mais precisa dessa proteção. Seu arquivo permanece no seu dispositivo durante todo o processo. A marca d\'água é aplicada instantaneamente graças ao processamento local, sem tempo de espera para upload ou download de arquivos.',
+          },
+          {
+            heading: 'Boas Práticas para Marcas d\'Água',
+            text: 'Para marcas d\'água eficazes, use uma opacidade entre 10% e 30% — suficiente para ficar visível sem dificultar a leitura. Escolha um tamanho de fonte proporcional à página. Em documentos jurídicos, inclua o nome do destinatário para rastrear distribuições não autorizadas. Teste a marca d\'água visualizando o documento na tela e, se possível, imprimindo uma página de teste. Lembre-se de que marcas d\'água de texto desencorajam o uso não autorizado, mas não são uma proteção absoluta contra cópias.',
+          },
+        ],
+        faq: [
+          { question: 'É possível remover a marca d\'água depois de aplicada?', answer: 'A marca d\'água é incorporada à estrutura do PDF como conteúdo sobreposto. Embora ferramentas especializadas possam tentar removê-la, não é um processo simples. Para máxima proteção, combine marcas d\'água com proteção por senha usando nossa ferramenta de proteger PDF.' },
+          { question: 'Posso adicionar marca d\'água apenas em algumas páginas?', answer: 'O SlimPDF aplica a marca d\'água em todas as páginas do documento de forma uniforme. Se você precisa marcar apenas determinadas páginas, pode dividir o PDF primeiro, aplicar a marca d\'água ao grupo desejado e depois juntar os arquivos novamente.' },
+          { question: 'Que texto posso usar como marca d\'água?', answer: 'Você pode usar qualquer texto como marca d\'água: "Confidencial", "Rascunho", "Cópia", o nome da sua empresa, a data, o nome do destinatário ou qualquer outra indicação de que precisar. Não há restrições quanto ao conteúdo do texto.' },
+          { question: 'A marca d\'água afeta o tamanho do arquivo?', answer: 'O impacto no tamanho do arquivo é mínimo. Marcas d\'água de texto acrescentam pouquíssimos kilobytes ao documento, independentemente do número de páginas. Você não notará diferença significativa no tamanho do arquivo resultante.' },
+          { question: 'Funciona com PDFs que já têm conteúdo colorido?', answer: 'Sim. A marca d\'água é sobreposta ao conteúdo existente com a opacidade que você configurar. Para documentos com fundos escuros ou coloridos, ajuste a cor da marca d\'água para um tom que contraste adequadamente e mantenha a visibilidade.' },
+        ],
+      },
+      'crop-pdf': {
+        heading: 'Recortar PDF: Ajuste as Margens e a Área Visível das Suas Páginas',
+        sections: [
+          {
+            heading: 'Como Funciona o Recorte de PDF',
+            text: 'A ferramenta de recorte de PDF do SlimPDF modifica a caixa de recorte (CropBox) das páginas do documento, definindo qual área do conteúdo ficará visível ao abrir o PDF. Usando a biblioteca pdf-lib, a ferramenta ajusta os limites de exibição sem eliminar o conteúdo fora da área recortada — ele simplesmente fica oculto. Isso permite um recorte não destrutivo, que pode ser revertido com ferramentas de edição de PDF. Todo o processamento é feito localmente no seu navegador.',
+          },
+          {
+            heading: 'Casos de Uso do Recorte',
+            text: 'O recorte de PDF tem várias aplicações práticas. É ideal para eliminar margens excessivas de documentos digitalizados, aproveitando ao máximo a área útil de leitura em telas pequenas ou tablets. Designers recortam PDFs para ajustar a área visível de apresentações e portfólios. Pesquisadores recortam artigos acadêmicos para remover cabeçalhos, rodapés e números de página antes de incluí-los em coletâneas. Também é útil para preparar documentos para impressão com margens específicas.',
+          },
+          {
+            heading: 'Configuração da Área de Recorte',
+            text: 'O SlimPDF permite definir as margens de recorte para cada lado da página: superior, inferior, esquerda e direita. Você pode informar valores específicos em pontos ou milímetros para um recorte preciso. A pré-visualização mostra o resultado antes de aplicar as alterações, permitindo ajustar os valores até obter o recorte perfeito. Você pode aplicar o mesmo recorte a todas as páginas ou configurar valores diferentes para páginas individuais, conforme sua necessidade.',
+          },
+          {
+            heading: 'Privacidade do Processamento',
+            text: 'Como todas as ferramentas do SlimPDF, o recorte é processado inteiramente no seu navegador, sem enviar dados para servidores externos. Seu documento PDF permanece no seu dispositivo durante todo o processo. Essa garantia de privacidade é fundamental quando você trabalha com documentos que contêm informações sensíveis, dados pessoais ou conteúdo confidencial. Nenhuma cópia temporária nem registro do processamento é armazenado em qualquer servidor.',
+          },
+          {
+            heading: 'Dicas para um Recorte Ideal',
+            text: 'Antes de recortar, identifique exatamente quanta margem você deseja eliminar de cada lado. Em documentos digitalizados com bordas pretas, o recorte melhora significativamente a aparência. Se você vai imprimir o documento depois do recorte, deixe margem suficiente para a impressora (geralmente no mínimo 5-10 mm). Para leitura no celular, recorte ao máximo as margens para aproveitar toda a tela. Lembre-se de que o recorte não elimina o conteúdo, apenas o oculta.',
+          },
+        ],
+        faq: [
+          { question: 'O recorte elimina o conteúdo permanentemente?', answer: 'Não. O recorte modifica a área visível do PDF (CropBox), mas não elimina o conteúdo subjacente. O conteúdo fora da área de recorte fica oculto, mas continua existindo no arquivo. Alguns leitores de PDF permitem restaurar a área original.' },
+          { question: 'Posso recortar páginas diferentes com medidas diferentes?', answer: 'Você pode aplicar um recorte uniforme a todas as páginas do documento. Se precisar de recortes diferentes por página, pode processar as páginas individualmente: divida o PDF primeiro, recorte cada parte e depois junte tudo novamente.' },
+          { question: 'O recorte reduz o tamanho do arquivo?', answer: 'Geralmente não, porque o recorte apenas modifica a área visível sem eliminar o conteúdo oculto. Para reduzir o tamanho do arquivo, use nossa ferramenta de compressão de PDF depois de recortar. O conteúdo oculto permanece no arquivo.' },
+          { question: 'Funciona com PDFs que contêm imagens?', answer: 'Sim. O recorte funciona com qualquer tipo de conteúdo PDF, incluindo texto, imagens, gráficos e elementos vetoriais. A área de recorte é aplicada uniformemente a todo o conteúdo visível da página.' },
+          { question: 'Posso ver uma pré-visualização antes de recortar?', answer: 'Sim. O SlimPDF mostra uma pré-visualização do resultado do recorte antes de você baixar o arquivo. Assim, você pode ajustar as margens de recorte até obter exatamente o resultado desejado, sem risco de erros.' },
+        ],
+      },
+      'sign-pdf': {
+        heading: 'Assinar PDF: Adicione Sua Assinatura Digital a Documentos',
+        sections: [
+          {
+            heading: 'Como Funciona a Assinatura de PDF',
+            text: 'A ferramenta de assinatura de PDF do SlimPDF permite adicionar uma representação visual da sua assinatura a qualquer documento PDF. Você pode desenhar sua assinatura diretamente na tela usando o mouse ou a tela sensível ao toque, ou digitar seu nome e escolher um estilo de fonte caligráfica. A assinatura é sobreposta na posição do documento que você escolher, usando a pdf-lib. Todo o processo é local — sua assinatura e seu documento nunca são enviados para servidores externos.',
+          },
+          {
+            heading: 'Tipos de Assinatura Disponíveis',
+            text: 'O SlimPDF oferece vários métodos para criar sua assinatura. O modo de desenho permite traçar sua assinatura à mão livre com o mouse, uma caneta stylus ou o dedo em telas sensíveis ao toque, capturando seu estilo único de assinar. O modo de texto permite digitar seu nome e escolher entre várias fontes caligráficas que simulam uma assinatura manuscrita. Ambos os métodos produzem uma imagem de assinatura de alta qualidade que se integra perfeitamente ao documento PDF.',
+          },
+          {
+            heading: 'Usos Comuns da Assinatura Digital',
+            text: 'Assinar PDFs digitalmente é essencial no ambiente de trabalho moderno. Contratos, acordos de confidencialidade, autorizações e formulários costumam ser trocados como PDFs que exigem assinatura. Profissionais autônomos assinam propostas e orçamentos. Inquilinos assinam contratos de locação. Pais assinam autorizações escolares. Empresas agilizam seus processos eliminando a necessidade de imprimir, assinar à mão, digitalizar e reenviar documentos.',
+          },
+          {
+            heading: 'Privacidade e Segurança da Sua Assinatura',
+            text: 'Sua assinatura é um dado biométrico pessoal que merece proteção máxima. Com o SlimPDF, sua assinatura é criada e aplicada inteiramente no seu navegador. Ela nunca é armazenada em servidores nem transmitida pela internet. Isso elimina o risco de sua assinatura ser interceptada, roubada ou usada sem o seu consentimento. Diferentemente de serviços em nuvem que armazenam sua assinatura para facilitar usos futuros, o SlimPDF prioriza sua privacidade ao não reter nenhum dado.',
+          },
+          {
+            heading: 'Considerações Legais e Práticas',
+            text: 'É importante entender que a assinatura visual adicionada pelo SlimPDF é uma representação gráfica da sua assinatura, e não uma assinatura digital criptográfica com certificado. Para muitos fins informais e contratuais, essa assinatura visual é suficiente e amplamente aceita. No entanto, para documentos que exigem validação legal com certificado digital (como escrituras em cartório ou documentos oficiais), você precisará de uma solução de assinatura digital certificada. Verifique os requisitos legais da sua jurisdição.',
+          },
+        ],
+        faq: [
+          { question: 'A assinatura tem validade legal?', answer: 'A assinatura visual adicionada pelo SlimPDF é aceita em muitos contextos informais e contratuais. No entanto, ela não é uma assinatura digital criptográfica com certificado. Para documentos que exigem validade legal certificada, consulte os requisitos específicos da sua jurisdição e considere soluções com certificado digital.' },
+          { question: 'Minha assinatura fica armazenada em algum servidor?', answer: 'Não. Sua assinatura é criada e aplicada inteiramente no seu navegador. Ela não é armazenada, transmitida nem registrada em nenhum servidor. Cada vez que usar a ferramenta, você precisará criar sua assinatura novamente, o que garante máxima privacidade.' },
+          { question: 'Posso posicionar a assinatura em qualquer lugar do documento?', answer: 'Sim. Você pode colocar sua assinatura em qualquer posição de qualquer página do documento. Basta clicar ou arrastar a assinatura até o local exato onde deseja que ela apareça. Também é possível ajustar o tamanho da assinatura.' },
+          { question: 'Posso assinar um PDF que já tem outras assinaturas?', answer: 'Sim. Você pode adicionar sua assinatura a um documento que já contenha assinaturas de outras pessoas. Sua assinatura é adicionada como uma camada extra, sem afetar as assinaturas existentes nem o conteúdo original do documento.' },
+          { question: 'Funciona no celular?', answer: 'Sim. A ferramenta funciona em qualquer dispositivo com um navegador moderno. Em celulares e tablets com tela sensível ao toque, você pode desenhar sua assinatura diretamente com o dedo, o que proporciona uma experiência natural e uma assinatura mais autêntica do que com o mouse.' },
+        ],
+      },
+      'pdf-to-images': {
+        heading: 'PDF para Imagens: Converta Páginas de PDF em Imagens de Alta Qualidade',
+        sections: [
+          {
+            heading: 'Como Funciona a Conversão de PDF para Imagens',
+            text: 'A ferramenta de conversão de PDF para imagens do SlimPDF renderiza cada página do seu documento PDF como uma imagem individual no formato PNG ou JPEG. O processo utiliza tecnologia de renderização do navegador para interpretar cada elemento do PDF — texto, gráficos vetoriais, imagens incorporadas e fontes — e gerar uma imagem rasterizada de alta resolução. Você pode controlar a qualidade e a resolução das imagens resultantes para equilibrar fidelidade visual e tamanho do arquivo.',
+          },
+          {
+            heading: 'Aplicações Práticas da Conversão',
+            text: 'Converter PDFs em imagens é útil em diversos cenários. As redes sociais não aceitam PDFs, mas aceitam imagens — converta as páginas principais de apresentações para compartilhá-las no LinkedIn ou no Instagram. Professores convertem slides para inseri-los em plataformas educacionais. Designers extraem páginas específicas para incluí-las em portfólios na web. Empresas convertem documentos para pré-visualização em sites. Também é útil para enviar informações por aplicativos de mensagem quando o destinatário não consegue abrir PDFs.',
+          },
+          {
+            heading: 'Opções de Formato e Qualidade',
+            text: 'O SlimPDF permite escolher entre o formato PNG (sem perda, ideal para textos e gráficos nítidos) e JPEG (comprimido, ideal para páginas com muitas fotografias). Você pode ajustar a resolução para obter imagens em alta definição para impressão ou imagens otimizadas para a web, com tamanhos de arquivo reduzidos. A configuração de qualidade do JPEG dá controle sobre o equilíbrio entre fidelidade visual e peso do arquivo, com opções que vão da qualidade baixa à máxima.',
+          },
+          {
+            heading: 'Processamento Seguro no Navegador',
+            text: 'Toda a conversão de PDF para imagens é feita localmente no seu navegador. Seu documento PDF nunca é enviado para servidores externos, garantindo a privacidade total do seu conteúdo. Isso é especialmente importante quando você converte documentos com informações confidenciais, dados pessoais, informações financeiras ou conteúdo protegido por direitos autorais. O processamento local também significa velocidade instantânea, sem depender da velocidade da sua conexão com a internet.',
+          },
+          {
+            heading: 'Dicas para Obter Melhores Resultados',
+            text: 'Para obter imagens de alta qualidade, selecione uma resolução maior (200-300 DPI) se pretende imprimir as imagens ou exibi-las em telas grandes. Para uso na web ou em redes sociais, 72-150 DPI é suficiente e gera arquivos mais leves. Escolha PNG para páginas com predominância de texto ou gráficos com linhas nítidas, e JPEG para páginas com fotografias. Se precisar converter muitas páginas, baixe todas as imagens juntas em um arquivo ZIP para mais praticidade.',
+          },
+        ],
+        faq: [
+          { question: 'Em quais formatos posso converter as páginas?', answer: 'Você pode converter as páginas do PDF para o formato PNG (sem perda, ideal para textos e gráficos) ou JPEG (comprimido, ideal para fotografias). Cada formato tem vantagens conforme o tipo de conteúdo e o uso previsto das imagens resultantes.' },
+          { question: 'Posso converter apenas algumas páginas do PDF?', answer: 'Sim. Você pode selecionar páginas específicas para converter ou converter todas as páginas do documento. Assim, é possível extrair apenas as imagens de que você precisa, sem processar o documento inteiro.' },
+          { question: 'Qual é a resolução das imagens geradas?', answer: 'Você pode configurar a resolução conforme sua necessidade. Opções de alta resolução produzem imagens nítidas, ideais para impressão, enquanto resoluções menores geram arquivos mais leves, perfeitos para uso na web e em meios digitais.' },
+          { question: 'A qualidade do texto é preservada nas imagens?', answer: 'Sim, com resoluções adequadas. A partir de 200 DPI, o texto fica nítido e legível. Escolha o formato PNG para a melhor fidelidade em textos, já que é um formato sem perda que preserva cada detalhe da renderização.' },
+          { question: 'Posso baixar todas as imagens de uma vez?', answer: 'Sim. O SlimPDF permite baixar as imagens individualmente ou todas juntas em um arquivo ZIP compactado, o que é especialmente prático ao converter documentos com muitas páginas.' },
+        ],
+      },
+      'images-to-pdf': {
+        heading: 'Imagens para PDF: Crie Documentos PDF a Partir das Suas Imagens',
+        sections: [
+          {
+            heading: 'Como Funciona a Conversão de Imagens para PDF',
+            text: 'A ferramenta de imagens para PDF do SlimPDF recebe uma ou mais imagens (JPEG, PNG, WebP) e as combina em um documento PDF em que cada imagem ocupa uma página. Usando a biblioteca pdf-lib, cada imagem é incorporada a uma página PDF com dimensões ajustadas para um enquadramento ideal. O processo calcula automaticamente a orientação e o tamanho de página adequados com base nas proporções de cada imagem, garantindo que o conteúdo visual não seja cortado nem distorcido.',
+          },
+          {
+            heading: 'Casos de Uso Populares',
+            text: 'Criar PDFs a partir de imagens é uma necessidade frequente. Fotógrafos reúnem seleções de fotos em portfólios PDF profissionais. Estudantes combinam fotos de anotações à mão ou do quadro em um único documento organizado. Empresas criam catálogos de produtos a partir de fotografias individuais. Corretores de imóveis geram documentos com fotos dos imóveis. Profissionais de saúde digitalizam registros fotográficos em documentos estruturados para prontuários.',
+          },
+          {
+            heading: 'Opções de Configuração',
+            text: 'O SlimPDF oferece controle sobre como as imagens são organizadas no PDF resultante. Você pode reordenar as imagens arrastando-as para a posição desejada antes de gerar o PDF. A ferramenta ajusta automaticamente a orientação da página (retrato ou paisagem) de acordo com cada imagem, ou você pode forçar uma orientação uniforme. Também é possível configurar as margens e o ajuste da imagem dentro da página para obter a aparência profissional desejada.',
+          },
+          {
+            heading: 'Privacidade e Processamento Local',
+            text: 'Todas as imagens são processadas e combinadas diretamente no seu navegador. Elas não são enviadas para servidores externos, o que garante a privacidade absoluta do seu conteúdo visual. Isso é fundamental quando você trabalha com fotografias pessoais, documentos de identidade digitalizados, imagens médicas, evidências fotográficas ou qualquer conteúdo visual sensível. O processamento local também significa que a velocidade da conversão não depende da sua conexão com a internet.',
+          },
+          {
+            heading: 'Recomendações para Melhores Resultados',
+            text: 'Para obter PDFs de alta qualidade, use imagens com boa resolução (pelo menos 300 DPI para impressão e 150 DPI para tela). Organize as imagens na ordem desejada antes de gerar o PDF. Se as imagens tiverem orientações diferentes, a ferramenta as ajustará automaticamente. Para documentos profissionais, use imagens com dimensões consistentes. Confira o PDF gerado antes de compartilhá-lo para garantir que todas as imagens estejam corretas.',
+          },
+        ],
+        faq: [
+          { question: 'Quais formatos de imagem posso usar?', answer: 'O SlimPDF aceita imagens nos formatos JPEG, PNG e WebP. Esses são os formatos de imagem mais comuns e atendem à maioria das necessidades. As imagens podem ter qualquer resolução e proporção.' },
+          { question: 'Posso mudar a ordem das imagens no PDF?', answer: 'Sim. Você pode arrastar e soltar as imagens para reorganizá-las na ordem desejada antes de gerar o PDF. A ordem em que elas aparecem na pré-visualização será a ordem das páginas no documento final.' },
+          { question: 'A qualidade das imagens diminui ao convertê-las para PDF?', answer: 'As imagens são incorporadas ao PDF com sua qualidade original. Nenhuma recompressão adicional é aplicada às imagens JPEG, e as imagens PNG mantêm sua qualidade sem perda. O resultado é um PDF com a mesma fidelidade visual das imagens originais.' },
+          { question: 'Existe um limite de quantidade de imagens?', answer: 'Não há um limite rígido imposto pelo SlimPDF. Você pode combinar quantas imagens seu navegador conseguir manipular na memória. Para coleções muito grandes, considere processá-las em lotes para um desempenho ideal.' },
+          { question: 'O PDF resultante é compatível com todos os leitores?', answer: 'Sim. O PDF gerado segue o padrão PDF e é compatível com todos os leitores de PDF populares: Adobe Acrobat, navegadores web, leitores de documentos para celular e qualquer aplicativo que suporte o formato PDF.' },
+        ],
+      },
+      'protect-pdf': {
+        heading: 'Proteger PDF: Criptografe Seus Documentos com Senha',
+        sections: [
+          {
+            heading: 'Como Funciona a Proteção de PDF',
+            text: 'A ferramenta de proteção de PDF do SlimPDF aplica criptografia baseada em senha ao seu documento PDF. O processo utiliza algoritmos de criptografia padrão do formato PDF para proteger o conteúdo do documento. Você pode definir uma senha de abertura, exigida para visualizar o documento, e/ou uma senha de proprietário, que controla as permissões de edição, impressão e cópia. Toda a criptografia é feita localmente no seu navegador com a pdf-lib, sem enviar seu documento nem sua senha para nenhum servidor.',
+          },
+          {
+            heading: 'Tipos de Proteção Disponíveis',
+            text: 'O SlimPDF oferece dois níveis de proteção por senha. A senha de abertura (de usuário) impede que qualquer pessoa sem a senha abra e visualize o documento — é a proteção mais forte. A senha de proprietário permite visualizar o documento, mas restringe ações específicas, como editar, imprimir, copiar texto ou extrair páginas. Você pode usar as duas senhas ao mesmo tempo para máxima segurança: uma para abrir e outra, diferente, para controlar as permissões de edição.',
+          },
+          {
+            heading: 'Cenários de Uso para Proteção',
+            text: 'Proteger PDFs com senha é essencial em muitas situações. Empresas protegem relatórios financeiros, planos estratégicos e documentos de recursos humanos. Advogados criptografam contratos e documentos jurídicos sensíveis. Profissionais de saúde protegem prontuários e resultados de exames. Professores protegem provas e gabaritos. Freelancers protegem propostas e orçamentos antes de o cliente aceitar. A proteção é crucial ao enviar documentos por e-mail ou armazená-los na nuvem.',
+          },
+          {
+            heading: 'Segurança do Processo de Criptografia',
+            text: 'O aspecto mais importante ao proteger um PDF é a segurança do próprio processo. Com o SlimPDF, tanto o seu documento quanto a senha escolhida são processados exclusivamente no seu navegador. Nenhum dado é transmitido para servidores externos, o que elimina completamente o risco de interceptação. Diferentemente de serviços em nuvem, em que seu documento e sua senha passam por servidores de terceiros, o SlimPDF garante que só você conheça a senha do seu documento o tempo todo.',
+          },
+          {
+            heading: 'Dicas para Senhas Seguras',
+            text: 'Para máxima segurança, use senhas com pelo menos 12 caracteres que combinem letras maiúsculas, minúsculas, números e símbolos especiais. Evite senhas previsíveis, como nomes, datas de nascimento ou sequências simples. Use senhas diferentes para a senha de abertura e a de proprietário. Guarde suas senhas em um gerenciador de senhas seguro — se você esquecer a senha de abertura, não conseguirá recuperar o acesso ao documento. Compartilhe a senha por um canal diferente daquele usado para enviar o documento.',
+          },
+        ],
+        faq: [
+          { question: 'O que acontece se eu esquecer a senha?', answer: 'Se você esquecer a senha de abertura, não conseguirá acessar o conteúdo do documento protegido. O SlimPDF não armazena senhas nem tem como recuperá-las. É fundamental guardar a senha em um local seguro, como um gerenciador de senhas.' },
+          { question: 'Quão segura é a criptografia?', answer: 'O SlimPDF utiliza os algoritmos de criptografia padrão do formato PDF. Para documentos altamente sensíveis, combine a proteção por senha com outras medidas de segurança, como armazenamento criptografado e transmissão segura do arquivo.' },
+          { question: 'Minha senha é enviada para algum servidor?', answer: 'Não. Tanto o seu documento quanto a senha são processados inteiramente no seu navegador. Nenhum dado sai do seu dispositivo. Esse é o método mais seguro possível para proteger um PDF, pois elimina qualquer risco de interceptação.' },
+          { question: 'Posso restringir apenas a impressão ou a cópia?', answer: 'Sim. Com a senha de proprietário, você pode configurar permissões específicas, como permitir a visualização, mas restringir a impressão, a cópia de texto, a edição ou a extração de páginas. Isso é útil quando você quer que outras pessoas leiam o documento sem modificá-lo.' },
+          { question: 'Os leitores de PDF respeitam a proteção?', answer: 'Leitores de PDF confiáveis, como o Adobe Acrobat, navegadores web e aplicativos oficiais para celular, respeitam a proteção por senha. No entanto, é importante saber que a proteção por senha de proprietário é mais fácil de contornar do que a senha de abertura.' },
+        ],
+      },
     },
   },
 

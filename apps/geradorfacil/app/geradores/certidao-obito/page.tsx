@@ -1,11 +1,61 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { generateCertidao } from '../certidao/_generator';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
+
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é a matrícula da certidão de óbito?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A matrícula da certidão de óbito é um número único de 32 dígitos atribuído a cada registro de falecimento nos Cartórios de Registro Civil, seguindo o padrão nacional definido pelo CNJ. O tipo do livro “4” (Livro C), na 15ª posição, identifica o registro como certidão de óbito.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Em quanto tempo a certidão de óbito deve ser emitida?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O registro de óbito deve ser feito em até 24 horas após o falecimento, com base na Declaração de Óbito emitida pelo médico. A certidão em si pode ser solicitada imediatamente após o registro e é necessária para o sepultamento ou cremação.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Qual dígito identifica a certidão de óbito na matrícula?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'É o 15º dígito, o tipo do livro: “4” corresponde ao Livro C (óbito) e “5” ao Livro C Auxiliar (natimorto). A 9ª e a 10ª posições trazem sempre o código 55, que identifica o Registro Civil das Pessoas Naturais.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Em quais sistemas desenvolvedores geram certidões de óbito fictícias?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Inventário digital, pensão por morte no INSS, encerramento de contas bancárias, cancelamento de documentos (CPF, título de eleitor, CNH), integrações com o SIM (Sistema de Informações sobre Mortalidade) e sistemas funerários.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'É legal gerar certidão de óbito para teste?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, para fins exclusivos de testes de software e desenvolvimento. Os números são fictícios e não correspondem a registros reais. Usá-los para simular um óbito real, fraudar pensões ou cancelar documentos de terceiros é crime previsto no artigo 297 do Código Penal.',
+      },
+    },
+];
 
 export default function GeradorCertidaoObitoPage() {
-  const [results, setResults] = useState<string[]>(() => [generateCertidao('obito', true)]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [results, setResults] = useState<string[]>([]);
+  useEffect(() => {
+    setResults([generateCertidao('obito', true)]);
+  }, []);
   const [formatted, setFormatted] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -22,13 +72,13 @@ export default function GeradorCertidaoObitoPage() {
   }, [formatted, quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(results.join('\n'));
+    await copyText(results.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [results]);
@@ -58,48 +108,7 @@ export default function GeradorCertidaoObitoPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é a matrícula da certidão de óbito?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A matrícula da certidão de óbito é um número único de 32 dígitos atribuído a cada registro de falecimento nos Cartórios de Registro Civil, seguindo o padrão nacional definido pelo CNJ. O código de acervo “03” identifica o registro como certidão de óbito.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Em quanto tempo a certidão de óbito deve ser emitida?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O registro de óbito deve ser feito em até 24 horas após o falecimento, com base na Declaração de Óbito emitida pelo médico. A certidão em si pode ser solicitada imediatamente após o registro e é necessária para o sepultamento ou cremação.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Prefixo 03 significa o quê na matrícula da certidão?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O prefixo “03” é o código de acervo que identifica as certidões de óbito no padrão nacional da CRC. Ele ocupa a 9ª e 10ª posições da matrícula de 32 dígitos.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Em quais sistemas desenvolvedores geram certidões de óbito fictícias?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Inventário digital, pensão por morte no INSS, encerramento de contas bancárias, cancelamento de documentos (CPF, título de eleitor, CNH), integrações com o SIM (Sistema de Informações sobre Mortalidade) e sistemas funerários.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'É legal gerar certidão de óbito para teste?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, para fins exclusivos de testes de software e desenvolvimento. Os números são fictícios e não correspondem a registros reais. Usá-los para simular um óbito real, fraudar pensões ou cancelar documentos de terceiros é crime previsto no artigo 297 do Código Penal.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -127,7 +136,7 @@ export default function GeradorCertidaoObitoPage() {
             Gerador de Certidão de Óbito
           </h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">
-            Gere números de matrícula de certidão de óbito (tipo de acervo 03) válidos no padrão de 32 dígitos do CNJ, prontos para uso em testes de software.
+            Gere números de matrícula de certidão de óbito (Livro C, tipo 4) válidos no padrão de 32 dígitos do CNJ, prontos para uso em testes de software.
           </p>
         </div>
 
@@ -269,15 +278,15 @@ export default function GeradorCertidaoObitoPage() {
             Como funciona a matrícula da certidão de óbito
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            A matrícula da certidão de óbito segue o mesmo padrão de 32 dígitos definido pelo CNJ para todas as certidões de registro civil. O que a distingue é o <strong>código de acervo 03</strong>, que aparece na 9ª e 10ª posições da matrícula. A estrutura completa é <code>SSSSSS.TT.DD.AAAA.V.NNNNN.NNN.NNNNNNN-DD</code>:
+            A matrícula da certidão de óbito segue o mesmo padrão de 32 dígitos definido pelo CNJ para todas as certidões de registro civil. O que a distingue é o <strong>tipo do livro 4</strong> (Livro C), que aparece na 15ª posição da matrícula. A estrutura completa é <code>CCCCCC.AA.55.YYYY.L.NNNNN.FFF.TTTTTTT-DD</code>:
           </p>
           <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
-            <li><strong>SSSSSS:</strong> código da serventia responsável pelo registro do óbito</li>
-            <li><strong>TT = 03:</strong> código de acervo específico para óbito</li>
-            <li><strong>DD:</strong> tipo de livro (livro C, folha e termo antigos foram unificados)</li>
-            <li><strong>AAAA:</strong> ano do registro do óbito</li>
-            <li><strong>V:</strong> tipo de via da certidão</li>
-            <li><strong>15 dígitos:</strong> número sequencial do registro</li>
+            <li><strong>CCCCCC:</strong> Código Nacional da Serventia (CNS) responsável pelo registro do óbito</li>
+            <li><strong>AA:</strong> código do acervo (01 próprio, 02 incorporado)</li>
+            <li><strong>55:</strong> código do Registro Civil das Pessoas Naturais</li>
+            <li><strong>YYYY:</strong> ano do registro do óbito</li>
+            <li><strong>L = 4:</strong> tipo do livro — Livro C, específico para óbito</li>
+            <li><strong>15 dígitos:</strong> número do livro (5), da folha (3) e do termo (7)</li>
             <li><strong>2 dígitos finais:</strong> verificadores calculados por módulo 11</li>
           </ul>
           <p className="text-gray-600 dark:text-gray-400">
@@ -315,6 +324,7 @@ export default function GeradorCertidaoObitoPage() {
             Os números são fictícios. O algoritmo gera combinações válidas no formato exigido pelo CNJ, mas nenhuma delas corresponde a um registro real em cartórios brasileiros. O uso legítimo é exclusivo para testes de software, QA, ambientes de homologação e simulações técnicas em desenvolvimento. O uso indevido — como tentar receber pensão por morte fraudulentamente, simular o falecimento de alguém ainda vivo ou cancelar documentos de terceiros — é crime gravíssimo previsto no artigo 297 do Código Penal (falsificação de documento público), com pena de reclusão de 2 a 6 anos e multa, podendo ainda configurar estelionato e fraude contra a Previdência Social. Nunca use essa ferramenta para nada além do propósito técnico.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

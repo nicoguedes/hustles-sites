@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { locales, localeConfig, findToolBySlug, findPageBySlug, getAllStaticParams, pages, type Locale } from '../../i18n/config';
+import { locales, findToolBySlug, findPageBySlug, getAllStaticParams, slugLanguageAlternates, ogLocale, BASE_URL, type Locale } from '../../i18n/config';
 import { getDictionary, type ToolEditorialContent } from '../../i18n/dictionaries';
 import CompressPDF from '../../components/tools/CompressPDF';
 import MergePDF from '../../components/tools/MergePDF';
@@ -36,10 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const dict = getDictionary(locale);
     const toolT = dict.tools[tool.id as keyof typeof dict.tools];
 
-    const alternates: Record<string, string> = {};
-    for (const loc of locales) {
-      alternates[localeConfig[loc].lang] = `https://slimpdf.org/${loc}/${tool.slugs[loc]}`;
-    }
+    const url = `${BASE_URL}/${locale}/${tool.slugs[locale]}`;
 
     return {
       title: toolT.metaTitle,
@@ -48,20 +45,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       openGraph: {
         title: toolT.metaTitle,
         description: toolT.metaDescription,
-        url: `https://slimpdf.org/${locale}/${tool.slugs[locale]}`,
+        url,
         siteName: 'SlimPDF',
         type: 'website',
-        locale: localeConfig[locale].lang.replace('-', '_'),
-        images: [{ url: '/og-image.jpg' }],
+        locale: ogLocale[locale],
+        images: [{ url: 'https://slimpdf.org/og-image.jpg', width: 1200, height: 630 }],
       },
       twitter: {
         card: 'summary_large_image',
         title: toolT.metaTitle,
         description: toolT.metaDescription,
-        images: ['/og-image.jpg'],
+        images: ['https://slimpdf.org/og-image.jpg'],
       },
       alternates: {
-        languages: alternates,
+        canonical: url,
+        languages: slugLanguageAlternates(tool.slugs),
       },
     };
   }
@@ -71,10 +69,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const dict = getDictionary(locale);
     const pageT = dict.pages[page.id as keyof typeof dict.pages];
 
-    const alternates: Record<string, string> = {};
-    for (const loc of locales) {
-      alternates[localeConfig[loc].lang] = `https://slimpdf.org/${loc}/${page.slugs[loc]}`;
-    }
+    const url = `${BASE_URL}/${locale}/${page.slugs[locale]}`;
 
     return {
       title: pageT.metaTitle,
@@ -83,20 +78,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       openGraph: {
         title: pageT.metaTitle,
         description: pageT.metaDescription,
-        url: `https://slimpdf.org/${locale}/${page.slugs[locale]}`,
+        url,
         siteName: 'SlimPDF',
         type: 'website',
-        locale: localeConfig[locale].lang.replace('-', '_'),
-        images: [{ url: '/og-image.jpg' }],
+        locale: ogLocale[locale],
+        images: [{ url: 'https://slimpdf.org/og-image.jpg', width: 1200, height: 630 }],
       },
       twitter: {
         card: 'summary_large_image',
         title: pageT.metaTitle,
         description: pageT.metaDescription,
-        images: ['/og-image.jpg'],
+        images: ['https://slimpdf.org/og-image.jpg'],
       },
       alternates: {
-        languages: alternates,
+        canonical: url,
+        languages: slugLanguageAlternates(page.slugs),
       },
     };
   }

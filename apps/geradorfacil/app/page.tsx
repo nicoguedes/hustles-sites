@@ -16,7 +16,12 @@ export const metadata: Metadata = {
     'validador de cpf',
     'contador de caracteres',
   ],
+  alternates: {
+    canonical: 'https://geradorfacil.com',
+  },
   openGraph: {
+    locale: 'pt_BR',
+    siteName: 'GeradorFacil',
     type: 'website',
     title: 'GeradorFacil - Ferramentas Online Gratuitas',
     description:
@@ -78,6 +83,38 @@ export default function HomePage() {
               priceCurrency: 'BRL',
             },
             inLanguage: 'pt-BR',
+          }),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: 'GeradorFacil',
+            url: 'https://geradorfacil.com',
+            inLanguage: 'pt-BR',
+          }),
+        }}
+      />
+      {/* FAQPage espelha a seção "Perguntas Frequentes" visível no fim da página */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              ['O GeradorFacil é gratuito?', `Sim, todas as ${totalTools}+ ferramentas são 100% gratuitas e sem limites de uso.`],
+              ['Os documentos gerados são reais?', 'Não. Todos os números são fictícios, gerados por algoritmos de validação. Destinam-se exclusivamente a testes de software.'],
+              ['Meus dados estão seguros?', 'Sim. Tudo funciona no seu navegador. Nenhum dado é enviado para servidores.'],
+              ['Funciona no celular?', 'Sim. O site é responsivo e funciona em qualquer dispositivo com navegador.'],
+            ].map(([q, a]) => ({
+              '@type': 'Question',
+              name: q,
+              acceptedAnswer: { '@type': 'Answer', text: a },
+            })),
           }),
         }}
       />

@@ -1,0 +1,9 @@
+{
+  "valor": 1621,
+  "ano": 2026,
+  "vigenciaDesde": "2026-01-01",
+  "referencia": "2026-12-01",
+  "fonte": "Banco Central do Brasil - SGS, série 1619 (Salário mínimo)",
+  "fonteUrl": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1619/dados/ultimos/20?formato=json",
+  "fetchedAt": "2026-12-02T23:21:33.072Z"
+}

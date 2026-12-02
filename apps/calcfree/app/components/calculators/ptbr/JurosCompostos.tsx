@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useBrazilRates, MoneyInput } from '@hustles/ui';
+import { MoneyInput } from '@hustles/ui';
+import { useBrazilRates } from '../../../data/useBrazilRates';
 
 function formatBRL(v: number) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v); }
 function formatPct(v: number) { return v.toFixed(2).replace('.', ',') + '%'; }
@@ -12,7 +13,8 @@ export function JurosCompostos() {
   const liveRates = useBrazilRates();
   const [principal, setPrincipal] = useState(1000);
   const [monthly, setMonthly] = useState(500);
-  const [rate, setRate] = useState('');
+  // Initial value comes from build-time BCB data (app/data/brazil-rates.json), refreshed live after mount.
+  const [rate, setRate] = useState(() => liveRates.cdi.toFixed(2));
   const [periodValue, setPeriodValue] = useState('5');
   const [periodUnit, setPeriodUnit] = useState<'anos' | 'meses'>('anos');
   const [ratePreset, setRatePreset] = useState<RatePreset>('cdi');
@@ -36,65 +38,31 @@ export function JurosCompostos() {
   const p = principal;
   const m = monthly;
   const annualRate = parseFloat(rate) || 0;
-  const r = annualRate / 100 / 12;
+  // CDI, Selic, poupança and IPCA are effective annual rates: convert to the equivalent monthly
+  // rate with (1 + i)^(1/12) - 1 instead of dividing by 12 (which overstates the yield).
+  const r = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
   const n = periodUnit === 'anos' ? (parseFloat(periodValue) || 0) * 12 : parseFloat(periodValue) || 0;
   const totalInvestido = p + m * n;
   let valorFinal = 0;
-  if (r > 0 && n > 0) { valorFinal = p * Math.pow(1 + r, n) + m * ((Math.pow(1 + r, n) - 1) / r); } else if (n > 0) { valorFinal = p + m * n; }
+  if (r !== 0 && r > -1 && n > 0) { valorFinal = p * Math.pow(1 + r, n) + m * ((Math.pow(1 + r, n) - 1) / r); } else if (n > 0) { valorFinal = p + m * n; }
   const jurosAcumulados = valorFinal - totalInvestido;
   const rentabilidade = totalInvestido > 0 ? (jurosAcumulados / totalInvestido) * 100 : 0;
   const investidoPct = valorFinal > 0 ? (totalInvestido / valorFinal) * 100 : 0;
   const jurosPct = valorFinal > 0 ? (jurosAcumulados / valorFinal) * 100 : 0;
 
   const rateLabel = (preset: RatePreset) => {
-    if (liveRates.loading) {
-      return preset === 'poupanca' ? 'Poupança (carregando...)' : preset === 'cdi' ? 'CDI/Selic (carregando...)' : preset === 'ipca' ? 'IPCA (carregando...)' : 'Personalizado';
-    }
     return preset === 'poupanca' ? `Poupança (${formatPct(liveRates.poupanca)} a.a.)` : preset === 'cdi' ? `CDI/Selic (${formatPct(liveRates.cdi)} a.a.)` : preset === 'ipca' ? `IPCA (${formatPct(liveRates.ipca)} a.a.)` : 'Personalizado';
   };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Calculadora de Juros Compostos', url: 'https://calcfree.org/pt-br/juros-compostos', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: 'pt-BR', offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' } }) }} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que são juros compostos?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Juros compostos são os juros calculados sobre o valor principal mais os juros acumulados de períodos anteriores. Diferente dos juros simples, os juros compostos fazem seu dinheiro crescer de forma exponencial ao longo do tempo.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual a diferença entre juros simples e juros compostos?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Nos juros simples, o rendimento é calculado apenas sobre o valor inicial. Nos juros compostos, o rendimento é calculado sobre o valor inicial mais os juros já acumulados. Por isso, os juros compostos geram retornos significativamente maiores a longo prazo.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'O CDI e a Selic são juros compostos?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Sim. Investimentos atrelados ao CDI e à Selic rendem juros compostos. O CDI acompanha de perto a taxa Selic e serve como referência para a maioria dos investimentos de renda fixa no Brasil, como CDBs, LCIs e fundos DI.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'A poupança rende juros compostos?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Sim, a poupança rende juros compostos mensais. Quando a Selic está acima de 8,5% ao ano, o rendimento é de 0,5% ao mês + TR. Quando a Selic está igual ou abaixo de 8,5%, o rendimento é de 70% da Selic + TR.' },
-              },
-            ],
-          }),
-        }}
-      />
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Calculadora de Juros Compostos</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">Simule seus investimentos e veja o poder dos juros compostos ao longo do tempo. Compare com CDI, Selic e poupança.</p>
-        {!liveRates.loading && !liveRates.error && (
-          <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">
-            Taxas atualizadas em tempo real via Banco Central do Brasil (Selic: {formatPct(liveRates.selic)})
-          </p>
-        )}
+        <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400">
+          Taxas de referência do Banco Central do Brasil (Selic: {formatPct(liveRates.selic)} a.a.)
+        </p>
       </div>
       <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
         <div className="space-y-8">

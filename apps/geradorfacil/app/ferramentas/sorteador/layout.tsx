@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Sorteador de Números Online Grátis - Rifas e Sorteios | GeradorFacil',
@@ -18,10 +19,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/ferramentas/sorteador',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Sorteador de Números Online Grátis - Rifas e Sorteios',
     description: 'Sorteie números aleatórios para rifas e sorteios. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/ferramentas/sorteador',
   },
+  twitter: twitterCard(
+    'Sorteador de Números Online Grátis - Rifas e Sorteios',
+    'Sorteie números aleatórios para rifas e sorteios. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

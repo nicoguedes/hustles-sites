@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 function generateRENAVAM(): string {
   const digits: number[] = [];
@@ -25,8 +27,48 @@ function generateRENAVAM(): string {
   return digits.join('');
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é o RENAVAM?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O RENAVAM (Registro Nacional de Veículos Automotores) é o número de identificação único atribuído a cada veículo registrado no Brasil. Composto por 11 dígitos, ele acompanha o veículo durante toda a sua vida útil, independentemente de mudanças de proprietário ou estado.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Como funciona o algoritmo de geração do RENAVAM?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O gerador cria 10 dígitos aleatórios e calcula 1 dígito verificador. Os dígitos são multiplicados pelos pesos 3,2,9,8,7,6,5,4,3,2, a soma é multiplicada por 10 e o módulo 11 é calculado. Se o resultado for 10, o dígito verificador é 0.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Onde encontro o RENAVAM do meu veículo?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O número do RENAVAM pode ser encontrado no CRLV (Certificado de Registro e Licenciamento de Veículo), no CRV (Certificado de Registro de Veículo) e também pode ser consultado pelo aplicativo Carteira Digital de Trânsito ou no site do Detran do seu estado.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'É legal usar um gerador de RENAVAM?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Os números gerados são fictícios e matematicamente válidos. Usar RENAVAM falso para cometer fraudes é crime previsto no Código Penal e no Código de Trânsito Brasileiro.',
+      },
+    },
+];
+
 export default function GeradorRENAVAMPage() {
-  const [results, setResults] = useState<string[]>(() => [generateRENAVAM()]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [results, setResults] = useState<string[]>([]);
+  useEffect(() => {
+    setResults([generateRENAVAM()]);
+  }, []);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
@@ -42,13 +84,13 @@ export default function GeradorRENAVAMPage() {
   }, [quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(results.join('\n'));
+    await copyText(results.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [results]);
@@ -77,40 +119,7 @@ export default function GeradorRENAVAMPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é o RENAVAM?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O RENAVAM (Registro Nacional de Veículos Automotores) é o número de identificação único atribuído a cada veículo registrado no Brasil. Composto por 11 dígitos, ele acompanha o veículo durante toda a sua vida útil, independentemente de mudanças de proprietário ou estado.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como funciona o algoritmo de geração do RENAVAM?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O gerador cria 10 dígitos aleatórios e calcula 1 dígito verificador. Os dígitos são multiplicados pelos pesos 3,2,9,8,7,6,5,4,3,2, a soma é multiplicada por 10 e o módulo 11 é calculado. Se o resultado for 10, o dígito verificador é 0.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Onde encontro o RENAVAM do meu veículo?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O número do RENAVAM pode ser encontrado no CRLV (Certificado de Registro e Licenciamento de Veículo), no CRV (Certificado de Registro de Veículo) e também pode ser consultado pelo aplicativo Carteira Digital de Trânsito ou no site do Detran do seu estado.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'É legal usar um gerador de RENAVAM?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Os números gerados são fictícios e matematicamente válidos. Usar RENAVAM falso para cometer fraudes é crime previsto no Código Penal e no Código de Trânsito Brasileiro.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -305,6 +314,7 @@ export default function GeradorRENAVAMPage() {
             O RENAVAM é um número nacional fixo de 11 dígitos que identifica o veículo no sistema do Denatran. A placa é a identificação visual externa do veículo, composta por letras e números no formato Mercosul (ABC1D23). A placa pode mudar (por exemplo, quando o veículo é transferido entre estados), mas o RENAVAM permanece sempre o mesmo. Ambos são essenciais para identificação, mas o RENAVAM é o identificador oficial nos sistemas informatizados.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

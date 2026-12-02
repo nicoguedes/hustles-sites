@@ -2,7 +2,8 @@
 
 import { useState, useCallback, type ReactNode } from 'react';
 import { fetchFile } from '@ffmpeg/util';
-import { getFFmpeg } from '../utils/ffmpeg';
+import { getFFmpeg, cleanupFS, resetFFmpeg } from '../utils/ffmpeg';
+import { getToolUi } from '../i18n/toolUi';
 import { formatFileSize } from '../utils/format';
 import { captureError } from '@hustles/ui/sentry';
 import FileDropZone from './FileDropZone';
@@ -37,6 +38,7 @@ interface ProcessResult {
 
 interface VideoToolLayoutProps {
   toolName: string;
+  locale: string;
   t: ToolTranslations;
   accept?: string;
   multiple?: boolean;
@@ -50,6 +52,7 @@ interface VideoToolLayoutProps {
 
 export default function VideoToolLayout({
   toolName,
+  locale,
   t,
   accept = '.mp4,.webm,.mov,.avi,.mkv,video/*',
   multiple,
@@ -75,15 +78,20 @@ export default function VideoToolLayout({
     setProcessing(true);
     setProgress(0);
     setError('');
+    let ffmpeg: Awaited<ReturnType<typeof getFFmpeg>> | null = null;
     try {
       setLoading(true);
-      const ffmpeg = await getFFmpeg(setProgress);
+      ffmpeg = await getFFmpeg(setProgress);
       setLoading(false);
       const res = await processFile(ffmpeg, file);
+      await cleanupFS(ffmpeg);
       setResult(res);
     } catch (err) {
       captureError(err, { tool: toolName });
       setError(t.errorFailed);
+      // A failed exec (e.g. WASM out-of-memory abort) can leave the shared instance
+      // unusable and its FS full of partial files; start fresh on the next attempt.
+      if (ffmpeg) resetFFmpeg();
     } finally {
       setProcessing(false);
       setLoading(false);
@@ -132,7 +140,7 @@ export default function VideoToolLayout({
       {loading && (
         <div className="card text-center py-12">
           <div className="animate-spin w-8 h-8 border-4 border-brand-200 border-t-brand-500 rounded-full mx-auto mb-4" />
-          <p className="text-gray-600 dark:text-gray-400">Loading video engine...</p>
+          <p className="text-gray-600 dark:text-gray-400">{getToolUi(locale).loadingEngine}</p>
         </div>
       )}
 

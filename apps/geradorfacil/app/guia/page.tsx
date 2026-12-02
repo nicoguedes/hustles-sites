@@ -9,7 +9,7 @@ const guides = [
   {
     href: '/guia/matricula-de-certidao-explicada',
     title: 'Matrícula de Certidão CNJ: 32 dígitos explicados',
-    description: 'Saiba o que cada segmento dos 32 dígitos significa, do código de serventia ao tipo de acervo (01, 02, 03).',
+    description: 'Saiba o que cada segmento dos 32 dígitos significa, do código da serventia ao tipo do livro (1 = nascimento, 2 = casamento, 4 = óbito).',
   },
   {
     href: '/guia/o-que-e-renavam',

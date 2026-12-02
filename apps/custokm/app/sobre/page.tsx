@@ -4,6 +4,7 @@ export const metadata: Metadata = {
   title: 'Sobre o CustoKm — Calculadora para Motoristas de App',
   description:
     'Conheça o CustoKm: calculadora gratuita de custo por km para motoristas de Uber, 99 e outros aplicativos. Ferramenta 100% online e gratuita.',
+  alternates: { canonical: '/sobre' },
   openGraph: {
     type: 'website',
     locale: 'pt_BR',

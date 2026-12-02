@@ -1,11 +1,61 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { generateCertidao } from '../certidao/_generator';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
+
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é a matrícula da certidão de nascimento?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A matrícula da certidão de nascimento é um número único de 32 dígitos, definido pelo Provimento nº 3/2009 do CNJ, que identifica cada registro de nascimento de forma exclusiva no país. Substituiu o antigo sistema de livro, folha e termo utilizado pelos cartórios.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Como identificar uma certidão de nascimento pelo número da matrícula?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O dígito na 15ª posição da matrícula indica o tipo do livro: “1” (Livro A) identifica uma certidão de nascimento. Certidões de casamento usam “2” (Livro B) e de óbito “4” (Livro C). O restante da matrícula contém serventia, acervo, código 55, ano, livro, folha, termo e dígitos verificadores.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'O que significa o “01” logo após o código do cartório?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O “01” nas posições 7 e 8 é o código do acervo: indica que o registro pertence ao acervo próprio do cartório (02 indica acervo incorporado de outra serventia). Ele não identifica o tipo de certidão — quem faz isso é o dígito do tipo do livro, na 15ª posição.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Em quais sistemas é útil gerar certidões de nascimento fictícias?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'É comum precisar em sistemas de matrícula escolar, cadastros do CadÚnico e Bolsa Família, softwares para cartórios digitais, integrações com a CRC Nacional e em qualquer aplicação que valide o formato da matrícula de 32 dígitos.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'É legal gerar certidão de nascimento para teste?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, desde que seja exclusivamente para testes de software e desenvolvimento. Os números são matematicamente válidos no formato, mas não correspondem a qualquer registro real. Utilizar esses números para simular documentos reais é crime conforme o artigo 297 do Código Penal.',
+      },
+    },
+];
 
 export default function GeradorCertidaoNascimentoPage() {
-  const [results, setResults] = useState<string[]>(() => [generateCertidao('nascimento', true)]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [results, setResults] = useState<string[]>([]);
+  useEffect(() => {
+    setResults([generateCertidao('nascimento', true)]);
+  }, []);
   const [formatted, setFormatted] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -22,13 +72,13 @@ export default function GeradorCertidaoNascimentoPage() {
   }, [formatted, quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(results.join('\n'));
+    await copyText(results.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [results]);
@@ -58,48 +108,7 @@ export default function GeradorCertidaoNascimentoPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é a matrícula da certidão de nascimento?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'A matrícula da certidão de nascimento é um número único de 32 dígitos, definido pelo Provimento nº 3/2009 do CNJ, que identifica cada registro de nascimento de forma exclusiva no país. Substituiu o antigo sistema de livro, folha e termo utilizado pelos cartórios.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como identificar uma certidão de nascimento pelo número da matrícula?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O código de acervo “01” (nona e décima posições da matrícula) indica que se trata de uma certidão de nascimento. Certidões de casamento usam “02” e de óbito “03”. O restante da matrícula contém serventia, tipo de livro, ano, tipo de via e número sequencial.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Prefixo 01 significa o quê na certidão de nascimento?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O prefixo “01” é o código de acervo que identifica as certidões de nascimento no padrão nacional da CRC. Ele aparece logo após os 6 dígitos da serventia (cartório).',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Em quais sistemas é útil gerar certidões de nascimento fictícias?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'É comum precisar em sistemas de matrícula escolar, cadastros do CadÚnico e Bolsa Família, softwares para cartórios digitais, integrações com a CRC Nacional e em qualquer aplicação que valide o formato da matrícula de 32 dígitos.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'É legal gerar certidão de nascimento para teste?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, desde que seja exclusivamente para testes de software e desenvolvimento. Os números são matematicamente válidos no formato, mas não correspondem a qualquer registro real. Utilizar esses números para simular documentos reais é crime conforme o artigo 297 do Código Penal.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -127,7 +136,7 @@ export default function GeradorCertidaoNascimentoPage() {
             Gerador de Certidão de Nascimento
           </h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">
-            Gere números de matrícula de certidão de nascimento (tipo de acervo 01) válidos no padrão de 32 dígitos do CNJ, prontos para uso em testes de software.
+            Gere números de matrícula de certidão de nascimento (Livro A, tipo 1) válidos no padrão de 32 dígitos do CNJ, prontos para uso em testes de software.
           </p>
         </div>
 
@@ -272,19 +281,19 @@ export default function GeradorCertidaoNascimentoPage() {
             Como funciona a matrícula de 32 dígitos
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Desde 2010, por determinação do CNJ (Provimento nº 3/2009), toda certidão de nascimento emitida no Brasil possui uma matrícula única de 32 dígitos, que substitui o antigo sistema de livro, folha e termo. A matrícula segue o formato <code>SSSSSS.TT.DD.AAAA.V.NNNNN.NNN.NNNNNNN-DD</code>, com as seguintes partes:
+            Desde 2010, por determinação do CNJ (Provimento nº 3/2009), toda certidão de nascimento emitida no Brasil possui uma matrícula única de 32 dígitos, que reúne em um único número os antigos dados de livro, folha e termo. A matrícula segue o formato <code>CCCCCC.AA.55.YYYY.L.NNNNN.FFF.TTTTTTT-DD</code>, com as seguintes partes:
           </p>
           <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
-            <li><strong>SSSSSS (6 dígitos):</strong> código da serventia (cartório) responsável pelo registro</li>
-            <li><strong>TT (2 dígitos):</strong> tipo de acervo — <strong>01 para nascimento</strong></li>
-            <li><strong>DD (2 dígitos):</strong> tipo de livro</li>
-            <li><strong>AAAA (4 dígitos):</strong> ano do registro</li>
-            <li><strong>V (1 dígito):</strong> tipo de via (1ª via, 2ª via, etc.)</li>
-            <li><strong>NNNNN.NNN.NNNNNNN (15 dígitos):</strong> número sequencial do registro dentro daquele livro/ano</li>
+            <li><strong>CCCCCC (6 dígitos):</strong> Código Nacional da Serventia (CNS) do cartório responsável pelo registro</li>
+            <li><strong>AA (2 dígitos):</strong> código do acervo — 01 para acervo próprio, 02 para acervo incorporado</li>
+            <li><strong>55 (2 dígitos):</strong> código do serviço de Registro Civil das Pessoas Naturais</li>
+            <li><strong>YYYY (4 dígitos):</strong> ano do registro</li>
+            <li><strong>L (1 dígito):</strong> tipo do livro — <strong>1 (Livro A) para nascimento</strong></li>
+            <li><strong>NNNNN.FFF.TTTTTTT (15 dígitos):</strong> número do livro (5), da folha (3) e do termo (7)</li>
             <li><strong>DD (2 dígitos):</strong> dígitos verificadores calculados pelo algoritmo módulo 11</li>
           </ul>
           <p className="text-gray-600 dark:text-gray-400">
-            O código de acervo <strong>01</strong> é o que distingue uma certidão de nascimento de uma certidão de casamento (código 02) ou de óbito (código 03). Os dois últimos dígitos são verificadores e garantem que o número foi gerado corretamente — é exatamente o cálculo que nossa ferramenta faz antes de entregar o resultado.
+            O tipo do livro <strong>1</strong>, na 15ª posição, é o que distingue uma certidão de nascimento de uma certidão de casamento (tipo 2) ou de óbito (tipo 4). Os dois últimos dígitos são verificadores e garantem que o número foi gerado corretamente — é exatamente o cálculo que nossa ferramenta faz antes de entregar o resultado.
           </p>
 
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
@@ -313,9 +322,10 @@ export default function GeradorCertidaoNascimentoPage() {
             Segurança e uso responsável
           </h2>
           <p className="text-gray-600 dark:text-gray-400">
-            Os números produzidos são totalmente fictícios. O algoritmo gera combinações válidas de serventia, ano, sequencial e dígitos verificadores, mas essas combinações não existem nos acervos reais dos cartórios brasileiros. Usar esses números exclusivamente em ambientes de desenvolvimento, QA e homologação é completamente legítimo. <strong>O que não é legítimo</strong> é usar um número gerado para simular um documento real, fraudar cadastros, enganar sistemas em produção ou obter benefícios. A falsificação de certidão de registro civil é crime equiparado à falsificação de documento público (artigo 297 do Código Penal), com pena de reclusão de 2 a 6 anos e multa.
+            Os números produzidos são totalmente fictícios. O algoritmo gera combinações válidas de serventia, ano, livro, folha, termo e dígitos verificadores, mas essas combinações não existem nos acervos reais dos cartórios brasileiros. Usar esses números exclusivamente em ambientes de desenvolvimento, QA e homologação é completamente legítimo. <strong>O que não é legítimo</strong> é usar um número gerado para simular um documento real, fraudar cadastros, enganar sistemas em produção ou obter benefícios. A falsificação de certidão de registro civil é crime equiparado à falsificação de documento público (artigo 297 do Código Penal), com pena de reclusão de 2 a 6 anos e multa.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

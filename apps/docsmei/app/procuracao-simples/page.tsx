@@ -11,8 +11,11 @@ import {
   drawSignatureLine,
   drawSpacer,
   downloadPdf,
-  formatDateBR,
+  reportPdfError,
 } from '../components/pdfUtils';
+import { formatDateLong, trimEndPunct, useTodayLong } from '../components/docUtils';
+import { DocInput, Field, inputClass } from '../components/FormFields';
+import { webAppJsonLd } from '../components/seo';
 
 const STORAGE_KEY = 'docsmei:procuracao-simples';
 
@@ -81,7 +84,7 @@ export default function ProcuracaoSimplesPage() {
     setForm((f) => ({ ...f, [key]: value }));
   };
 
-  const dataHoje = formatDateBR(new Date());
+  const dataHoje = useTodayLong();
 
   const textoOutorgante = useMemo(
     () =>
@@ -96,15 +99,15 @@ export default function ProcuracaoSimplesPage() {
   );
 
   const textoPoderes = useMemo(() => {
-    const finalidade = form.finalidade.trim() || '[descreva a finalidade]';
-    const poderes = form.poderes.trim();
-    let texto = `Pelo presente instrumento particular de procuração, o OUTORGANTE nomeia e constitui o(a) OUTORGADO(A) acima qualificado(a) seu bastante procurador(a), conferindo-lhe poderes especiais para ${finalidade}.`;
+    const finalidade = trimEndPunct(form.finalidade) || '[descreva a finalidade]';
+    const poderes = trimEndPunct(form.poderes);
+    let texto = `Pelo presente instrumento particular de procuração, o OUTORGANTE nomeia e constitui o(a) OUTORGADO(A) acima qualificado(a) seu bastante procurador(a), conferindo-lhe poderes especiais para ${finalidade.charAt(0).toLowerCase() + finalidade.slice(1)}.`;
     if (poderes) {
       texto += `\n\nPara o cumprimento da presente procuração, ficam concedidos os seguintes poderes específicos: ${poderes}.`;
     }
-    texto += `\n\nO(A) OUTORGADO(A) poderá praticar todos os atos necessários ao fiel cumprimento do presente mandato, podendo assinar requerimentos, declarações, recibos e demais documentos necessários, sendo vedada a substabelecimento sem autorização expressa do OUTORGANTE.`;
+    texto += `\n\nO(A) OUTORGADO(A) poderá praticar todos os atos necessários ao fiel cumprimento do presente mandato, podendo assinar requerimentos, declarações, recibos e demais documentos necessários, sendo vedado o substabelecimento sem autorização expressa do OUTORGANTE.`;
     if (form.prazo.trim()) {
-      texto += `\n\nA presente procuração tem validade até ${form.prazo}.`;
+      texto += `\n\nA presente procuração tem validade até ${trimEndPunct(form.prazo)}, podendo ser revogada antes disso a qualquer momento pelo OUTORGANTE.`;
     } else {
       texto += `\n\nA presente procuração é concedida por prazo indeterminado, podendo ser revogada a qualquer momento pelo OUTORGANTE mediante notificação por escrito.`;
     }
@@ -115,7 +118,7 @@ export default function ProcuracaoSimplesPage() {
     setGenerating(true);
     try {
       const ctx = await createPdf();
-      drawCenteredText(ctx, 'PROCURACAO PARTICULAR', 16);
+      drawCenteredText(ctx, 'PROCURAÇÃO PARTICULAR', 16);
       drawSpacer(ctx, 20);
       drawHeading(ctx, 'Outorgante', 12);
       drawParagraph(ctx, textoOutorgante, { size: 11, lineHeight: 16 });
@@ -126,12 +129,14 @@ export default function ProcuracaoSimplesPage() {
       drawHeading(ctx, 'Dos poderes outorgados', 12);
       drawParagraph(ctx, textoPoderes, { size: 11, lineHeight: 16 });
       drawSpacer(ctx, 24);
-      drawParagraph(ctx, `${form.cidade || '[cidade]'}, ${dataHoje}.`, { size: 11 });
+      drawParagraph(ctx, `${form.cidade || '[cidade]'}, ${formatDateLong(new Date())}.`, { size: 11 });
       drawSpacer(ctx, 30);
       drawSignatureLine(ctx, `${form.outNome || '[Nome do outorgante]'} (Outorgante)`);
       drawSpacer(ctx, 8);
-      drawParagraph(ctx, '(Reconhecer firma em cartorio quando exigido)', { size: 9, lineHeight: 12 });
+      drawParagraph(ctx, '(Reconhecer firma em cartório quando exigido)', { size: 9, lineHeight: 12 });
       await downloadPdf(ctx.doc, 'procuracao-simples.pdf');
+    } catch (err) {
+      reportPdfError(err);
     } finally {
       setGenerating(false);
     }
@@ -142,17 +147,13 @@ export default function ProcuracaoSimplesPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'WebApplication',
-            name: 'Gerador de Procuração Simples',
-            url: 'https://docsmei.com/procuracao-simples',
-            description: 'Crie uma procuração particular grátis em PDF.',
-            applicationCategory: 'BusinessApplication',
-            operatingSystem: 'Web',
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-            inLanguage: 'pt-BR',
-          }),
+          __html: JSON.stringify(
+            webAppJsonLd({
+              name: 'Gerador de Procuração Simples',
+              path: '/procuracao-simples',
+              description: 'Crie uma procuração particular grátis em PDF.',
+            }),
+          ),
         }}
       />
       <script
@@ -216,9 +217,7 @@ export default function ProcuracaoSimplesPage() {
               <input type="text" value={form.outNome} onChange={(e) => update('outNome', e.target.value)} className={inputClass} />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="CPF">
-                <input type="text" value={form.outCpf} onChange={(e) => update('outCpf', e.target.value)} className={inputClass} placeholder="000.000.000-00" />
-              </Field>
+              <DocInput label="CPF" accept="cpf" value={form.outCpf} onChange={(v) => update('outCpf', v)} />
               <Field label="RG">
                 <input type="text" value={form.outRg} onChange={(e) => update('outRg', e.target.value)} className={inputClass} />
               </Field>
@@ -246,9 +245,7 @@ export default function ProcuracaoSimplesPage() {
               <input type="text" value={form.recNome} onChange={(e) => update('recNome', e.target.value)} className={inputClass} />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="CPF">
-                <input type="text" value={form.recCpf} onChange={(e) => update('recCpf', e.target.value)} className={inputClass} placeholder="000.000.000-00" />
-              </Field>
+              <DocInput label="CPF" accept="cpf" value={form.recCpf} onChange={(v) => update('recCpf', v)} />
               <Field label="RG">
                 <input type="text" value={form.recRg} onChange={(e) => update('recRg', e.target.value)} className={inputClass} />
               </Field>
@@ -283,7 +280,7 @@ export default function ProcuracaoSimplesPage() {
               <textarea value={form.poderes} onChange={(e) => update('poderes', e.target.value)} rows={3} className={inputClass} placeholder="Liste poderes adicionais, se houver" />
             </Field>
             <Field label="Prazo de validade (opcional)">
-              <input type="text" value={form.prazo} onChange={(e) => update('prazo', e.target.value)} className={inputClass} placeholder="Ex: 31/12/2026 (deixe em branco para prazo indeterminado)" />
+              <input type="text" value={form.prazo} onChange={(e) => update('prazo', e.target.value)} className={inputClass} placeholder="Ex.: 31/12/2027 (deixe em branco para prazo indeterminado)" />
             </Field>
             <Field label="Cidade da assinatura">
               <input type="text" value={form.cidade} onChange={(e) => update('cidade', e.target.value)} className={inputClass} />
@@ -413,17 +410,5 @@ export default function ProcuracaoSimplesPage() {
         </div>
       </div>
     </>
-  );
-}
-
-const inputClass =
-  'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{label}</span>
-      {children}
-    </label>
   );
 }

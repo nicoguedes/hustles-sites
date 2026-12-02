@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { OG_DEFAULTS, twitterCard } from '../../lib/seo';
 
 export const metadata: Metadata = {
   title: 'Gerador de Inscrição Estadual Online Grátis - Válida por Estado | GeradorFacil',
@@ -18,10 +19,15 @@ export const metadata: Metadata = {
     canonical: 'https://geradorfacil.com/geradores/inscricao-estadual',
   },
   openGraph: {
+    ...OG_DEFAULTS,
     title: 'Gerador de Inscrição Estadual Online Grátis - Válida por Estado',
     description: 'Gere IEs válidas por estado com dígito verificador. Gratuito, sem cadastro, 100% local.',
     url: 'https://geradorfacil.com/geradores/inscricao-estadual',
   },
+  twitter: twitterCard(
+    'Gerador de Inscrição Estadual Online Grátis - Válida por Estado',
+    'Gere IEs válidas por estado com dígito verificador. Gratuito, sem cadastro, 100% local.'
+  ),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

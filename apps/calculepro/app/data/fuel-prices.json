@@ -1,0 +1,138 @@
+{
+  "source": "ANP — Levantamento de Preços de Combustíveis",
+  "period": "2026-10",
+  "lastCollection": "2026-10-30",
+  "fetchedAt": "2026-12-02T23:23:33.978Z",
+  "states": {
+    "BA": {
+      "gasolina": 6.79,
+      "etanol": 4.6,
+      "gnv": 4.9
+    },
+    "BR": {
+      "gasolina": 6.54,
+      "etanol": 4.37,
+      "gnv": 4.89
+    },
+    "CE": {
+      "gasolina": 6.95,
+      "etanol": 5.18,
+      "gnv": 5.56
+    },
+    "ES": {
+      "gasolina": 6.51,
+      "etanol": 4.73,
+      "gnv": 4.5
+    },
+    "TO": {
+      "gasolina": 6.91,
+      "etanol": 4.97
+    },
+    "GO": {
+      "gasolina": 6.46,
+      "etanol": 4.07
+    },
+    "MG": {
+      "gasolina": 6.32,
+      "etanol": 4.23,
+      "gnv": 5.3
+    },
+    "PA": {
+      "gasolina": 6.75,
+      "etanol": 4.83
+    },
+    "PE": {
+      "gasolina": 6.85,
+      "etanol": 4.97,
+      "gnv": 4.79
+    },
+    "PI": {
+      "gasolina": 6.69,
+      "etanol": 4.83
+    },
+    "PR": {
+      "gasolina": 6.52,
+      "etanol": 4.21,
+      "gnv": 4.89
+    },
+    "RJ": {
+      "gasolina": 6.65,
+      "etanol": 4.83,
+      "gnv": 4.67
+    },
+    "RN": {
+      "gasolina": 6.67,
+      "etanol": 5.15,
+      "gnv": 5.05
+    },
+    "RS": {
+      "gasolina": 6.26,
+      "etanol": 4.69,
+      "gnv": 5.39
+    },
+    "SC": {
+      "gasolina": 6.39,
+      "etanol": 4.58,
+      "gnv": 4.86
+    },
+    "SE": {
+      "gasolina": 6.94,
+      "etanol": 5.25,
+      "gnv": 4.86
+    },
+    "SP": {
+      "gasolina": 6.38,
+      "etanol": 3.91,
+      "gnv": 5.47
+    },
+    "MA": {
+      "gasolina": 6.67,
+      "etanol": 5.12
+    },
+    "MT": {
+      "gasolina": 6.82,
+      "etanol": 4.09,
+      "gnv": 3.99
+    },
+    "AP": {
+      "gasolina": 6.46,
+      "etanol": 5.77
+    },
+    "AC": {
+      "gasolina": 7.39,
+      "etanol": 5.03
+    },
+    "AL": {
+      "gasolina": 6.77,
+      "etanol": 5,
+      "gnv": 4.41
+    },
+    "AM": {
+      "gasolina": 7.33,
+      "etanol": 5.06,
+      "gnv": 4.99
+    },
+    "DF": {
+      "gasolina": 6.51,
+      "etanol": 4.39
+    },
+    "MS": {
+      "gasolina": 6.54,
+      "etanol": 4.07,
+      "gnv": 4.61
+    },
+    "PB": {
+      "gasolina": 6.41,
+      "etanol": 4.68,
+      "gnv": 5.24
+    },
+    "RO": {
+      "gasolina": 7.39,
+      "etanol": 5.17
+    },
+    "RR": {
+      "gasolina": 7.57,
+      "etanol": 5.38
+    }
+  }
+}

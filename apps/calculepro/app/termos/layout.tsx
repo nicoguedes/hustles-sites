@@ -1,17 +1,14 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/app/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/termos',
   title: 'Termos de Uso',
   description:
     'Termos de uso do CalculePro. Condições para utilização das calculadoras online gratuitas de salário, rescisão, férias, horas extras e porcentagem.',
-  openGraph: {
-    type: 'website',
-    title: 'Termos de Uso — CalculePro',
-    description:
-      'Condições de uso das calculadoras gratuitas do CalculePro.',
-    url: 'https://calculepro.com.br/termos',
-  },
-};
+  ogTitle: 'Termos de Uso — CalculePro',
+  ogDescription: 'Condições de uso das calculadoras gratuitas do CalculePro.',
+});
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

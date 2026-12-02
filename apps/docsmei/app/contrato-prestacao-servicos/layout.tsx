@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../components/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/contrato-prestacao-servicos',
   title: 'Contrato de Prestação de Serviços Online Grátis em PDF',
+  ogTitle: 'Contrato de Prestação de Serviços Online Grátis em PDF',
   description:
     'Modelo de contrato de prestação de serviços com cláusulas padrão para PJ e PF. Preencha o formulário, baixe em PDF e formalize o seu trabalho.',
   keywords: [
@@ -13,13 +16,7 @@ export const metadata: Metadata = {
     'contrato freelancer',
     'contrato prestação serviço',
   ],
-  alternates: { canonical: 'https://docsmei.com/contrato-prestacao-servicos' },
-  openGraph: {
-    title: 'Contrato de Prestação de Serviços Online Grátis em PDF',
-    description: 'Modelo completo de contrato com cláusulas essenciais para autônomos e MEI.',
-    url: 'https://docsmei.com/contrato-prestacao-servicos',
-  },
-};
+});
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

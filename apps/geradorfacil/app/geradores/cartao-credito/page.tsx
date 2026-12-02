@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 type CardBrand = 'visa' | 'mastercard' | 'amex' | 'random';
 
@@ -83,11 +85,51 @@ function generateCard(brand: CardBrand, formatted: boolean): { number: string; b
   return { number: display, brand: brandLabels[actualBrand] };
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é o algoritmo de Luhn?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O algoritmo de Luhn (também chamado de módulo 10) é uma fórmula de checksum usada para validar números de cartões de crédito, IMEI e outros identificadores. Ele detecta erros de digitação simples e transposições de dígitos adjacentes.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'O cartão de crédito gerado funciona para compras?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não. Os números gerados passam na validação do algoritmo de Luhn, mas não estão vinculados a nenhuma conta real. Eles não possuem data de validade, CVV ou titular válidos, e não podem ser usados para transações financeiras.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'É legal gerar números de cartão de crédito?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Usar números de cartão (reais ou gerados) para cometer fraudes é crime previsto no Código Penal brasileiro.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Como identificar a bandeira de um cartão pelo número?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Visa começa com 4 e tem 16 dígitos. Mastercard começa com 51-55 e tem 16 dígitos. American Express começa com 34 ou 37 e tem 15 dígitos. Elo, Hipercard e outras bandeiras possuem prefixos próprios.',
+      },
+    },
+];
+
 export default function GeradorCartaoCreditoPage() {
   const [brand, setBrand] = useState<CardBrand>('random');
   const [formatted, setFormatted] = useState(true);
   const [quantity, setQuantity] = useState(1);
-  const [results, setResults] = useState<{ number: string; brand: string }[]>(() => [generateCard('random', true)]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [results, setResults] = useState<{ number: string; brand: string }[]>([]);
+  useEffect(() => {
+    setResults([generateCard('random', true)]);
+  }, []);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
 
@@ -102,13 +144,13 @@ export default function GeradorCartaoCreditoPage() {
   }, [brand, formatted, quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(results.map(r => r.number).join('\n'));
+    await copyText(results.map(r => r.number).join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [results]);
@@ -146,40 +188,7 @@ export default function GeradorCartaoCreditoPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é o algoritmo de Luhn?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O algoritmo de Luhn (também chamado de módulo 10) é uma fórmula de checksum usada para validar números de cartões de crédito, IMEI e outros identificadores. Ele detecta erros de digitação simples e transposições de dígitos adjacentes.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'O cartão de crédito gerado funciona para compras?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não. Os números gerados passam na validação do algoritmo de Luhn, mas não estão vinculados a nenhuma conta real. Eles não possuem data de validade, CVV ou titular válidos, e não podem ser usados para transações financeiras.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'É legal gerar números de cartão de crédito?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Usar números de cartão (reais ou gerados) para cometer fraudes é crime previsto no Código Penal brasileiro.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como identificar a bandeira de um cartão pelo número?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Visa começa com 4 e tem 16 dígitos. Mastercard começa com 51-55 e tem 16 dígitos. American Express começa com 34 ou 37 e tem 15 dígitos. Elo, Hipercard e outras bandeiras possuem prefixos próprios.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -397,6 +406,7 @@ export default function GeradorCartaoCreditoPage() {
             Gateways de pagamento como Stripe, PagSeguro e Cielo verificam não apenas o algoritmo de Luhn, mas também se o número está vinculado a uma conta real, se o CVV corresponde, se a data de validade é válida e se há saldo/limite disponível. Números gerados passam apenas na primeira verificação (Luhn), falhando em todas as outras.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

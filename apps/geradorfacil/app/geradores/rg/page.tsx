@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { FaqList, type FaqLdItem } from '../../components/FaqList';
+import { copyText } from '../../lib/clipboard';
 
 function generateRG(formatted: boolean): string {
   const digits: number[] = [];
@@ -17,11 +19,12 @@ function generateRG(formatted: boolean): string {
   for (let i = 0; i < 8; i++) {
     sum += digits[i] * weights[i];
   }
-  const remainder = sum % 11;
-  const checkDigit = remainder >= 10 ? 0 : remainder;
-  digits.push(checkDigit);
+  // Padrão SSP-SP: DV = 11 − (soma mod 11); resultado 10 → "X", 11 → 0.
+  // Validação equivalente: soma + DV × 100 ≡ 0 (mod 11).
+  const dv = 11 - (sum % 11);
+  const checkDigit = dv === 11 ? '0' : dv === 10 ? 'X' : String(dv);
 
-  const rg = digits.join('');
+  const rg = digits.join('') + checkDigit;
 
   if (formatted) {
     return `${rg.slice(0, 2)}.${rg.slice(2, 5)}.${rg.slice(5, 8)}-${rg.slice(8, 9)}`;
@@ -29,8 +32,48 @@ function generateRG(formatted: boolean): string {
   return rg;
 }
 
+// Perguntas do JSON-LD FAQPage — também exibidas na página via <FaqList />.
+const FAQ_LD: FaqLdItem[] = [
+    {
+      '@type': 'Question',
+      name: 'O que é o RG e para que serve?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O RG (Registro Geral) é a carteira de identidade brasileira, emitida pelas Secretarias de Segurança Pública de cada estado. É um dos principais documentos de identificação civil no Brasil, contendo dados pessoais, foto e impressão digital do portador.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Como funciona o algoritmo de geração de RG?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'O gerador cria 8 dígitos aleatórios e calcula 1 dígito verificador usando o algoritmo módulo 11 com pesos de 2 a 9. Isso garante que o número gerado seja matematicamente válido, embora não corresponda a nenhuma pessoa real.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'O formato do RG é o mesmo em todos os estados?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Não. Cada estado brasileiro possui seu próprio formato de RG, com diferentes quantidades de dígitos e órgãos emissores. Nosso gerador usa o formato mais comum de 9 dígitos (XX.XXX.XXX-X), que é amplamente utilizado para testes de software.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'É legal usar um gerador de RG?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Os RGs gerados são números fictícios matematicamente válidos. Usar RG falso para se passar por outra pessoa ou cometer fraudes é crime previsto no Código Penal brasileiro.',
+      },
+    },
+];
+
 export default function GeradorRGPage() {
-  const [rgs, setRgs] = useState<string[]>(() => [generateRG(true)]);
+  // Gerado só no cliente (após a montagem) para evitar divergência de hidratação
+  const [rgs, setRgs] = useState<string[]>([]);
+  useEffect(() => {
+    setRgs([generateRG(true)]);
+  }, []);
   const [formatted, setFormatted] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -47,13 +90,13 @@ export default function GeradorRGPage() {
   }, [formatted, quantity]);
 
   const copyToClipboard = useCallback(async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
+    await copyText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500);
   }, []);
 
   const copyAll = useCallback(async () => {
-    await navigator.clipboard.writeText(rgs.join('\n'));
+    await copyText(rgs.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 1500);
   }, [rgs]);
@@ -82,40 +125,7 @@ export default function GeradorRGPage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'O que é o RG e para que serve?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O RG (Registro Geral) é a carteira de identidade brasileira, emitida pelas Secretarias de Segurança Pública de cada estado. É um dos principais documentos de identificação civil no Brasil, contendo dados pessoais, foto e impressão digital do portador.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como funciona o algoritmo de geração de RG?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O gerador cria 8 dígitos aleatórios e calcula 1 dígito verificador usando o algoritmo módulo 11 com pesos de 2 a 9. Isso garante que o número gerado seja matematicamente válido, embora não corresponda a nenhuma pessoa real.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'O formato do RG é o mesmo em todos os estados?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Não. Cada estado brasileiro possui seu próprio formato de RG, com diferentes quantidades de dígitos e órgãos emissores. Nosso gerador usa o formato mais comum de 9 dígitos (XX.XXX.XXX-X), que é amplamente utilizado para testes de software.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'É legal usar um gerador de RG?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, desde que seja para fins de teste e desenvolvimento de software. Os RGs gerados são números fictícios matematicamente válidos. Usar RG falso para se passar por outra pessoa ou cometer fraudes é crime previsto no Código Penal brasileiro.',
-                },
-              },
-            ],
+            mainEntity: FAQ_LD,
           }),
         }}
       />
@@ -264,7 +274,7 @@ export default function GeradorRGPage() {
             O RG (Registro Geral), também conhecido como carteira de identidade, é o principal documento de identificação civil no Brasil. Nosso gerador de RG cria números fictícios matematicamente válidos, ideais para uso em testes de software e desenvolvimento de sistemas. O número é composto por 9 dígitos: 8 dígitos aleatórios mais 1 dígito verificador calculado pelo algoritmo módulo 11.
           </p>
           <p className="text-gray-600 dark:text-gray-400">
-            O algoritmo de validação funciona da seguinte forma: cada um dos 8 primeiros dígitos é multiplicado por pesos crescentes de 2 a 9. Os resultados são somados e o resto da divisão por 11 determina o dígito verificador. Caso o resultado seja 10 ou mais, o dígito verificador é definido como 0. Esse mecanismo de verificação permite detectar erros de digitação e garantir a integridade do número.
+            O algoritmo de validação funciona da seguinte forma: cada um dos 8 primeiros dígitos é multiplicado por pesos crescentes de 2 a 9. Os resultados são somados e o dígito verificador é 11 menos o resto da divisão da soma por 11 (padrão da SSP-SP). Quando o resultado é 10, o dígito verificador é a letra X; quando é 11, é 0. Esse mecanismo de verificação permite detectar erros de digitação e garantir a integridade do número.
           </p>
 
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">
@@ -314,6 +324,7 @@ export default function GeradorRGPage() {
             A Carteira de Identidade Nacional (CIN) é o novo documento de identificação que utiliza o CPF como número único. Diferentemente do RG, que varia por estado, a CIN possui um formato padronizado em todo o território nacional. A transição está em andamento, mas os RGs antigos continuam válidos por prazo indeterminado.
           </p>
         </div>
+        <FaqList items={FAQ_LD} />
       </div>
     </>
   );

@@ -1,6 +1,14 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { RATES, RATES_DATE_LABEL, fmtTaxa } from '@/app/data/rates';
+
+const PRESETS = [
+  { label: 'Selic', taxa: RATES.selic },
+  { label: 'CDI', taxa: RATES.cdi },
+  { label: 'Poupança', taxa: RATES.poupancaAnual },
+  { label: 'IPCA 12m', taxa: RATES.ipca12m },
+];
 
 const fmt = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
@@ -211,6 +219,30 @@ export default function JurosCompostosPage() {
               Taxa mensal equivalente: <strong>{fmtPct(resultado.taxaMensal)}%</strong> ao mês
             </p>
           )}
+
+          <div className="mt-4">
+            <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
+              Usar uma taxa de referência (% ao ano, Banco Central, {RATES_DATE_LABEL}):
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {PRESETS.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => {
+                    setTaxa(p.taxa);
+                    setTipoTaxa('anual');
+                  }}
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900"
+                >
+                  {p.label} {fmtTaxa(p.taxa)}%
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-gray-400 mt-2">
+              Taxas brutas, antes do Imposto de Renda (exceto poupança, que é isenta para pessoa física).
+            </p>
+          </div>
         </div>
 
         {/* Results */}
@@ -404,11 +436,23 @@ export default function JurosCompostosPage() {
             encontrar a melhor estratégia para seus objetivos.
           </p>
 
+          <h3>Taxas de referência atuais</h3>
+          <p>
+            Segundo o Banco Central, em {RATES_DATE_LABEL} a meta da taxa Selic estava em {fmtTaxa(RATES.selic)}% ao ano
+            e o CDI em {fmtTaxa(RATES.cdi)}% ao ano. A poupança rendia o equivalente a {fmtTaxa(RATES.poupancaAnual)}% ao ano
+            (0,5% ao mês + TR, regra válida enquanto a Selic estiver acima de 8,5%) e a inflação medida pelo IPCA
+            acumulava {fmtTaxa(RATES.ipca12m)}% em 12 meses. Um CDB que paga 100% do CDI rende, portanto, cerca de
+            {' '}{fmtTaxa(RATES.cdi)}% ao ano antes do Imposto de Renda, que vai de 22,5% (até 180 dias) a 15% (acima de
+            720 dias). Para saber o ganho real, desconte a inflação: o rendimento real aproximado é
+            (1 + taxa) ÷ (1 + IPCA) − 1. Os botões acima preenchem a calculadora com essas taxas, atualizadas a
+            cada publicação do site.
+          </p>
+
           <h3>Financiamentos e dívidas</h3>
           <p>
             Os juros compostos também atuam contra você em financiamentos, empréstimos e dívidas
             de cartão de crédito. Entender como eles funcionam ajuda a tomar decisões mais
-            conscientes: uma dívida no cartão a 15% ao mês pode dobrar em menos de 5 meses. Use
+            conscientes: uma dívida no cartão a 15% ao mês dobra em cerca de 5 meses. Use
             esta calculadora para visualizar o crescimento de dívidas e entender a urgência de
             quitá-las o mais rápido possível.
           </p>

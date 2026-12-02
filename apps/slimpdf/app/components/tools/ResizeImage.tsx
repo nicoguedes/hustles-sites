@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import FileDropZone from '../FileDropZone';
 import DownloadButton from '../DownloadButton';
 import { formatFileSize } from '../../utils/format';
+import { isImageFile, canvasToBlob, extForBlob } from '../../utils/files';
 import { tools as toolDefs, type Locale } from '../../i18n/config';
 import type { ResizeImageTranslations, ToolEditorialContent } from '../../i18n/dictionaries';
 
@@ -32,7 +33,7 @@ export default function ResizeImage({ locale, t, editorial }: Props) {
 
   const handleFiles = useCallback((files: File[]) => {
     const f = files[0];
-    if (!f || !f.type.startsWith('image/')) {
+    if (!f || !isImageFile(f)) {
       setError(t.errorInvalid);
       return;
     }
@@ -43,6 +44,7 @@ export default function ResizeImage({ locale, t, editorial }: Props) {
     const url = URL.createObjectURL(f);
     setPreview(url);
 
+    imgRef.current = null;
     const img = new Image();
     img.onload = () => {
       setNaturalW(img.naturalWidth);
@@ -51,8 +53,27 @@ export default function ResizeImage({ locale, t, editorial }: Props) {
       setHeight(img.naturalHeight);
       imgRef.current = img;
     };
+    img.onerror = () => {
+      // Undecodable image (e.g. HEIC/TIFF in most browsers): don't leave the UI stuck at 0x0.
+      setFile(null);
+      setPreview('');
+      setError(t.errorInvalid);
+    };
     img.src = url;
   }, [t.errorInvalid]);
+
+  // Revoke object URLs when they are replaced or the component unmounts.
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  useEffect(() => {
+    return () => {
+      if (resizedPreview) URL.revokeObjectURL(resizedPreview);
+    };
+  }, [resizedPreview]);
 
   function handleWidthChange(w: number) {
     setWidth(w);
@@ -90,15 +111,14 @@ export default function ResizeImage({ locale, t, editorial }: Props) {
       canvas.height = height;
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('Canvas not supported');
+      if (format === 'image/jpeg') {
+        // JPEG has no alpha channel: transparent pixels would turn black.
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+      }
       ctx.drawImage(imgRef.current, 0, 0, width, height);
 
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob(
-          (b) => (b ? resolve(b) : reject(new Error('Failed'))),
-          format,
-          quality / 100
-        );
-      });
+      const blob = await canvasToBlob(canvas, format, quality / 100);
 
       setResult(blob);
       setResizedPreview(URL.createObjectURL(blob));
@@ -108,8 +128,6 @@ export default function ResizeImage({ locale, t, editorial }: Props) {
   }
 
   function reset() {
-    if (preview) URL.revokeObjectURL(preview);
-    if (resizedPreview) URL.revokeObjectURL(resizedPreview);
     setFile(null);
     setPreview('');
     setResult(null);
@@ -154,6 +172,7 @@ export default function ResizeImage({ locale, t, editorial }: Props) {
       <div className="max-w-3xl mx-auto space-y-6">
         {!file ? (
           <FileDropZone
+            locale={locale}
             accept="image/*"
             onFiles={handleFiles}
             label={t.dropLabel}
@@ -298,7 +317,7 @@ export default function ResizeImage({ locale, t, editorial }: Props) {
               {result && file && (
                 <DownloadButton
                   data={result}
-                  filename={`resized-${file.name.replace(/\.[^.]+$/, '')}.${formatExt[format]}`}
+                  filename={`resized-${file.name.replace(/\.[^.]+$/, '')}.${result ? extForBlob(result, formatExt[format]) : formatExt[format]}`}
                   size={result.size}
                   label={t.downloadBtn}
                 />

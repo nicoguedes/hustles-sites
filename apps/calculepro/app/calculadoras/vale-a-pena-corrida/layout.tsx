@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/app/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/calculadoras/vale-a-pena-corrida',
   title: 'Vale a Pena essa Corrida? — Calculadora para Motorista de App',
   description:
     'Descubra se vale a pena aceitar uma corrida no Uber, 99 ou iFood. Calcule o lucro real considerando combustível, desgaste do carro e tempo gasto.',
@@ -16,13 +18,8 @@ export const metadata: Metadata = {
     'motorista app corrida',
     'filtrar corrida uber',
   ],
-  openGraph: {
-    type: 'website',
-    title: 'Vale a Pena essa Corrida? — Calculadora para Motorista de App',
-    description: 'Descubra se vale a pena aceitar uma corrida. Calcule o lucro real por corrida.',
-    url: 'https://calculepro.com.br/calculadoras/vale-a-pena-corrida',
-  },
-};
+  ogDescription: 'Descubra se vale a pena aceitar uma corrida. Calcule o lucro real por corrida.',
+});
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;
