@@ -12,8 +12,11 @@ import {
   drawSpacer,
   downloadPdf,
   formatBRL,
-  formatDateBR,
+  reportPdfError,
 } from '../components/pdfUtils';
+import { formatDateLong, isoToBR, useTodayLong, valorPorExtenso } from '../components/docUtils';
+import { DocInput, Field, inputClass } from '../components/FormFields';
+import { webAppJsonLd } from '../components/seo';
 
 const STORAGE_KEY = 'docsmei:contrato-locacao';
 
@@ -90,7 +93,7 @@ export default function ContratoLocacaoPage() {
     setForm((f) => ({ ...f, [key]: value }));
   };
 
-  const dataHoje = formatDateBR(new Date());
+  const dataHoje = useTodayLong();
 
   const clausulas = useMemo(() => {
     return [
@@ -104,11 +107,16 @@ export default function ContratoLocacaoPage() {
       },
       {
         titulo: 'CLÁUSULA TERCEIRA - DO PRAZO',
-        texto: `A presente locação tem prazo de ${form.prazoMeses} meses, com início em ${form.dataInicio || '[data de início]'}, prorrogável automaticamente por prazo indeterminado, nos termos do art. 47 da Lei 8.245/91, caso nenhuma das partes manifeste interesse em contrário.`,
+        texto: `A presente locação tem prazo de ${form.prazoMeses} ${form.prazoMeses === 1 ? 'mês' : 'meses'}, com início em ${isoToBR(form.dataInicio) || '[data de início]'}, ${form.prazoMeses >= 30
+          // Art. 46: contratos de 30 meses ou mais terminam no prazo, sem necessidade de aviso; se o
+          // locatário continuar no imóvel por mais de 30 dias sem oposição, prorroga-se por prazo indeterminado
+          ? 'findo o qual a locação se encerra independentemente de notificação ou aviso. Se o LOCATÁRIO permanecer no imóvel por mais de 30 (trinta) dias sem oposição do LOCADOR, a locação será prorrogada por prazo indeterminado, podendo então ser denunciada a qualquer tempo mediante aviso por escrito com antecedência de 30 (trinta) dias, nos termos do art. 46 da Lei 8.245/91.'
+          // Art. 47: contratos com menos de 30 meses prorrogam-se automaticamente, e a retomada só ocorre nas hipóteses legais
+          : 'findo o qual a locação será prorrogada automaticamente por prazo indeterminado, somente podendo o LOCADOR retomar o imóvel nas hipóteses previstas no art. 47 da Lei 8.245/91.'}`,
       },
       {
         titulo: 'CLÁUSULA QUARTA - DO ALUGUEL E DO REAJUSTE',
-        texto: `O valor mensal do aluguel é de ${formatBRL(form.valorAluguel)} (${form.valorAluguel > 0 ? 'reais' : '[valor por extenso]'}), a ser pago pelo LOCATÁRIO até o dia 10 (dez) de cada mês, mediante depósito ou transferência na conta indicada pelo LOCADOR. O valor do aluguel será reajustado anualmente, a cada doze meses, pelo índice ${form.reajuste}, ou pelo índice que vier a substituí-lo na forma da lei.`,
+        texto: `O valor mensal do aluguel é de ${formatBRL(form.valorAluguel)} (${form.valorAluguel > 0 ? valorPorExtenso(form.valorAluguel) : '[valor por extenso]'}), a ser pago pelo LOCATÁRIO até o dia 10 (dez) de cada mês, mediante depósito ou transferência na conta indicada pelo LOCADOR. O valor do aluguel será reajustado anualmente, a cada doze meses, pelo índice ${form.reajuste}, ou pelo índice que vier a substituí-lo na forma da lei.`,
       },
       {
         titulo: 'CLÁUSULA QUINTA - DA MORA E DOS ENCARGOS',
@@ -117,11 +125,11 @@ export default function ContratoLocacaoPage() {
       {
         titulo: 'CLÁUSULA SEXTA - DA GARANTIA',
         texto: form.garantia === 'sem garantia'
-          ? 'A presente locação é celebrada sem qualquer modalidade de garantia, sob exclusiva confiança entre as partes, conforme faculta o art. 37 da Lei do Inquilinato.'
+          ? 'A presente locação é celebrada sem nenhuma das modalidades de garantia previstas no art. 37 da Lei do Inquilinato, sob exclusiva confiança entre as partes.'
           : form.garantia === 'fiador'
           ? 'A presente locação é garantida por fiador idôneo, devidamente qualificado e identificado em termo aditivo a este contrato, que se torna solidariamente responsável pelo cumprimento de todas as obrigações assumidas pelo LOCATÁRIO até a efetiva entrega das chaves.'
           : form.garantia === 'caução'
-          ? 'A presente locação é garantida por caução em dinheiro, no valor equivalente a 3 (três) meses de aluguel, depositada pelo LOCATÁRIO em conta poupança vinculada, conforme art. 38 da Lei 8.245/91. O valor será restituído ao final do contrato, com a correção devida, descontadas eventuais pendências.'
+          ? `A presente locação é garantida por caução em dinheiro, no valor de ${form.valorAluguel > 0 ? `${formatBRL(form.valorAluguel * 3)} (${valorPorExtenso(form.valorAluguel * 3)}), equivalente a ` : ''}3 (três) meses de aluguel, limite máximo permitido pelo art. 38, § 2º, da Lei 8.245/91, depositada pelo LOCATÁRIO em caderneta de poupança autorizada pelo Poder Público. O valor será restituído ao final do contrato, com os rendimentos da poupança, descontadas eventuais pendências.`
           : 'A presente locação é garantida por seguro fiança locatícia, contratado pelo LOCATÁRIO junto a seguradora idônea, conforme apólice apresentada ao LOCADOR e parte integrante deste contrato.',
       },
       {
@@ -159,8 +167,8 @@ export default function ContratoLocacaoPage() {
     setGenerating(true);
     try {
       const ctx = await createPdf();
-      drawCenteredText(ctx, 'CONTRATO DE LOCACAO RESIDENCIAL', 14);
-      drawCenteredText(ctx, '(Lei n. 8.245/91 - Lei do Inquilinato)', 9, ctx.font);
+      drawCenteredText(ctx, 'CONTRATO DE LOCAÇÃO RESIDENCIAL', 14);
+      drawCenteredText(ctx, '(Lei nº 8.245/91 - Lei do Inquilinato)', 9, ctx.font);
       drawSpacer(ctx, 16);
 
       for (const c of clausulas) {
@@ -170,14 +178,14 @@ export default function ContratoLocacaoPage() {
       }
 
       drawSpacer(ctx, 12);
-      drawParagraph(ctx, 'E, por estarem assim justos e contratados, as partes assinam o presente instrumento em duas vias de igual teor e forma, na presenca de duas testemunhas.', { size: 10, lineHeight: 14 });
+      drawParagraph(ctx, 'E, por estarem assim justos e contratados, as partes assinam o presente instrumento em duas vias de igual teor e forma, na presença de duas testemunhas.', { size: 10, lineHeight: 14 });
       drawSpacer(ctx, 8);
-      drawParagraph(ctx, `${form.cidadeForo || '[cidade]'}, ${dataHoje}.`, { size: 10 });
+      drawParagraph(ctx, `${form.cidadeForo || '[cidade]'}, ${formatDateLong(new Date())}.`, { size: 10 });
       drawSpacer(ctx, 30);
 
       drawSignatureLine(ctx, form.locNome || '[LOCADOR]');
       drawSpacer(ctx, 16);
-      drawSignatureLine(ctx, form.inqNome || '[LOCATARIO]');
+      drawSignatureLine(ctx, form.inqNome || '[LOCATÁRIO]');
       drawSpacer(ctx, 24);
       drawHeading(ctx, 'Testemunhas', 11);
       drawSignatureLine(ctx, 'Nome: ____________________  CPF: ____________________');
@@ -185,6 +193,8 @@ export default function ContratoLocacaoPage() {
       drawSignatureLine(ctx, 'Nome: ____________________  CPF: ____________________');
 
       await downloadPdf(ctx.doc, 'contrato-locacao-residencial.pdf');
+    } catch (err) {
+      reportPdfError(err);
     } finally {
       setGenerating(false);
     }
@@ -195,17 +205,13 @@ export default function ContratoLocacaoPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'WebApplication',
-            name: 'Gerador de Contrato de Locação Residencial',
-            url: 'https://docsmei.com/contrato-locacao-residencial',
-            description: 'Crie um contrato de locação residencial baseado na Lei do Inquilinato.',
-            applicationCategory: 'BusinessApplication',
-            operatingSystem: 'Web',
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-            inLanguage: 'pt-BR',
-          }),
+          __html: JSON.stringify(
+            webAppJsonLd({
+              name: 'Gerador de Contrato de Locação Residencial',
+              path: '/contrato-locacao-residencial',
+              description: 'Crie um contrato de locação residencial baseado na Lei do Inquilinato.',
+            }),
+          ),
         }}
       />
       <script
@@ -250,7 +256,7 @@ export default function ContratoLocacaoPage() {
               {
                 '@type': 'Question',
                 name: 'Qual a melhor garantia: fiador, caução ou seguro fiança?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Cada modalidade tem vantagens. O fiador é gratuito mas exige uma terceira pessoa idônea. A caução é simples mas trava 3 meses de aluguel. O seguro fiança é prático mas tem custo mensal de 8% a 15% sobre o aluguel. Avalie qual se encaixa melhor no seu caso.' },
+                acceptedAnswer: { '@type': 'Answer', text: 'Cada modalidade tem vantagens. O fiador é gratuito mas exige uma terceira pessoa idônea. A caução é simples mas trava 3 meses de aluguel. O seguro fiança é prático, mas costuma custar o equivalente a 1 a 2 aluguéis por ano, pagos pelo inquilino. Avalie qual se encaixa melhor no seu caso.' },
               },
             ],
           }),
@@ -274,7 +280,7 @@ export default function ContratoLocacaoPage() {
             <h2 className="text-base font-bold text-gray-900 dark:text-white">Locador (proprietário)</h2>
             <Field label="Nome completo"><input type="text" value={form.locNome} onChange={(e) => update('locNome', e.target.value)} className={inputClass} /></Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="CPF"><input type="text" value={form.locCpf} onChange={(e) => update('locCpf', e.target.value)} className={inputClass} /></Field>
+              <DocInput label="CPF" accept="cpf" value={form.locCpf} onChange={(v) => update('locCpf', v)} />
               <Field label="RG"><input type="text" value={form.locRg} onChange={(e) => update('locRg', e.target.value)} className={inputClass} /></Field>
             </div>
             <Field label="Estado civil">
@@ -291,7 +297,7 @@ export default function ContratoLocacaoPage() {
             <h2 className="text-base font-bold text-gray-900 dark:text-white pt-3">Locatário (inquilino)</h2>
             <Field label="Nome completo"><input type="text" value={form.inqNome} onChange={(e) => update('inqNome', e.target.value)} className={inputClass} /></Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="CPF"><input type="text" value={form.inqCpf} onChange={(e) => update('inqCpf', e.target.value)} className={inputClass} /></Field>
+              <DocInput label="CPF" accept="cpf" value={form.inqCpf} onChange={(v) => update('inqCpf', v)} />
               <Field label="RG"><input type="text" value={form.inqRg} onChange={(e) => update('inqRg', e.target.value)} className={inputClass} /></Field>
             </div>
             <Field label="Estado civil">
@@ -318,10 +324,10 @@ export default function ContratoLocacaoPage() {
             <h2 className="text-base font-bold text-gray-900 dark:text-white pt-3">Aluguel e prazo</h2>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Valor mensal (R$)">
-                <input type="number" step="0.01" min={0} value={form.valorAluguel} onChange={(e) => update('valorAluguel', Number(e.target.value) || 0)} className={inputClass} />
+                <input type="number" step="0.01" min={0} value={form.valorAluguel} onChange={(e) => update('valorAluguel', Math.max(0, Number(e.target.value) || 0))} className={inputClass} />
               </Field>
               <Field label="Prazo (meses)">
-                <input type="number" min={1} value={form.prazoMeses} onChange={(e) => update('prazoMeses', Number(e.target.value) || 1)} className={inputClass} />
+                <input type="number" min={1} value={form.prazoMeses} onChange={(e) => update('prazoMeses', Math.max(1, Math.round(Number(e.target.value)) || 1))} className={inputClass} />
               </Field>
             </div>
             <Field label="Data de início">
@@ -363,7 +369,7 @@ export default function ContratoLocacaoPage() {
               <div className="col-span-2">
                 <Field label="Cidade do foro"><input type="text" value={form.cidadeForo} onChange={(e) => update('cidadeForo', e.target.value)} className={inputClass} /></Field>
               </div>
-              <Field label="UF"><input type="text" maxLength={2} value={form.ufForo} onChange={(e) => update('ufForo', e.target.value.toUpperCase())} className={inputClass} /></Field>
+              <Field label="UF"><input type="text" maxLength={2} value={form.ufForo} onChange={(e) => update('ufForo', e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))} className={inputClass} /></Field>
             </div>
 
             <button
@@ -404,7 +410,7 @@ export default function ContratoLocacaoPage() {
           </p>
           <p className="text-gray-600 dark:text-gray-400">
             Nosso modelo de contrato segue rigorosamente os artigos da lei: tipo de locação
-            residencial (art. 47), prazo determinado e prorrogação automática, modalidades de
+            residencial (arts. 46 e 47, conforme o prazo escolhido), prazo determinado e prorrogação, modalidades de
             garantia (art. 37 e 38), responsabilidade por encargos (art. 22 e 23), benfeitorias
             (art. 35), rescisão antecipada com multa proporcional (art. 4º), além de cláusulas
             adicionais sobre vistoria, uso do imóvel, devolução e foro.
@@ -535,17 +541,5 @@ export default function ContratoLocacaoPage() {
         </div>
       </div>
     </>
-  );
-}
-
-const inputClass =
-  'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{label}</span>
-      {children}
-    </label>
   );
 }

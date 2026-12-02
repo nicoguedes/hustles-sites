@@ -12,10 +12,14 @@ import {
   drawHeading,
   drawParagraph,
   drawSpacer,
+  ensureSpace,
   formatBRL,
-  formatDateBR,
+  reportPdfError,
   wrapText,
 } from '../components/pdfUtils';
+import { formatDateLong, maskPhone, safeFilename, useTodayLong } from '../components/docUtils';
+import { DocInput, Field, inputClass } from '../components/FormFields';
+import { webAppJsonLd } from '../components/seo';
 
 const STORAGE_KEY = 'docsmei:orcamento';
 
@@ -39,7 +43,7 @@ type FormState = {
 };
 
 const initial: FormState = {
-  numero: '001/2026',
+  numero: '001',
   prestadorNome: '',
   prestadorDoc: '',
   prestadorRazao: '',
@@ -90,11 +94,11 @@ export default function OrcamentoPage() {
   };
 
   const total = useMemo(
-    () => form.itens.reduce((sum, item) => sum + item.quantidade * item.valor, 0),
+    () => form.itens.reduce((sum, item) => sum + (item.quantidade || 0) * (item.valor || 0), 0),
     [form.itens],
   );
 
-  const dataHoje = formatDateBR(new Date());
+  const dataHoje = useTodayLong();
 
   const handleSave = () => {
     try {
@@ -107,6 +111,7 @@ export default function OrcamentoPage() {
     setGenerating(true);
     try {
       const ctx = await createPdf();
+      const dataEmissao = formatDateLong(new Date());
 
       ctx.page.drawRectangle({
         x: 0,
@@ -115,22 +120,24 @@ export default function OrcamentoPage() {
         height: 72,
         color: rgb(0.31, 0.275, 0.898),
       });
-      ctx.page.drawText('ORCAMENTO', {
+      ctx.page.drawText('ORÇAMENTO', {
         x: MARGIN,
         y: A4_HEIGHT - 48,
         size: 24,
         font: ctx.bold,
         color: rgb(1, 1, 1),
       });
-      ctx.page.drawText(`No ${form.numero || ''}`, {
-        x: A4_WIDTH - MARGIN - 100,
+      const numeroLabel = `Nº ${form.numero || ''}`;
+      ctx.page.drawText(numeroLabel, {
+        x: A4_WIDTH - MARGIN - ctx.font.widthOfTextAtSize(numeroLabel, 12),
         y: A4_HEIGHT - 42,
         size: 12,
         font: ctx.font,
         color: rgb(1, 1, 1),
       });
-      ctx.page.drawText(`Data: ${dataHoje}`, {
-        x: A4_WIDTH - MARGIN - 180,
+      const dataLabel = `Data: ${dataEmissao}`;
+      ctx.page.drawText(dataLabel, {
+        x: A4_WIDTH - MARGIN - ctx.font.widthOfTextAtSize(dataLabel, 9),
         y: A4_HEIGHT - 60,
         size: 9,
         font: ctx.font,
@@ -163,24 +170,35 @@ export default function OrcamentoPage() {
       const colUnit = tableW * 0.19;
       const colTotal = tableW * 0.19;
 
-      ctx.page.drawRectangle({
-        x: tableX,
-        y: ctx.y - 18,
-        width: tableW,
-        height: 18,
-        color: rgb(0.93, 0.94, 0.98),
-      });
-      const headerY = ctx.y - 13;
-      ctx.page.drawText('Descricao', { x: tableX + 6, y: headerY, size: 9, font: ctx.bold });
-      ctx.page.drawText('Qtd', { x: tableX + colDesc + 6, y: headerY, size: 9, font: ctx.bold });
-      ctx.page.drawText('Valor unit.', { x: tableX + colDesc + colQtd + 6, y: headerY, size: 9, font: ctx.bold });
-      ctx.page.drawText('Total', { x: tableX + colDesc + colQtd + colUnit + 6, y: headerY, size: 9, font: ctx.bold });
-      ctx.y -= 22;
+      const drawTableHeader = () => {
+        ctx.page.drawRectangle({
+          x: tableX,
+          y: ctx.y - 18,
+          width: tableW,
+          height: 18,
+          color: rgb(0.93, 0.94, 0.98),
+        });
+        const headerY = ctx.y - 13;
+        ctx.page.drawText('Descrição', { x: tableX + 6, y: headerY, size: 9, font: ctx.bold });
+        ctx.page.drawText('Qtd', { x: tableX + colDesc + 6, y: headerY, size: 9, font: ctx.bold });
+        ctx.page.drawText('Valor unit.', { x: tableX + colDesc + colQtd + 6, y: headerY, size: 9, font: ctx.bold });
+        ctx.page.drawText('Total', { x: tableX + colDesc + colQtd + colUnit + 6, y: headerY, size: 9, font: ctx.bold });
+        ctx.y -= 22;
+      };
+      ensureSpace(ctx, 40);
+      drawTableHeader();
 
       for (const item of form.itens) {
-        const lineSubtotal = item.quantidade * item.valor;
+        const qtd = item.quantidade || 0;
+        const unit = item.valor || 0;
+        const lineSubtotal = qtd * unit;
         const descLines = wrapText(item.descricao || '-', ctx.font, 9, colDesc - 12);
         const rowHeight = Math.max(descLines.length * 12 + 4, 16);
+        // Quebra de página: itens que não cabem continuam na próxima página com novo cabeçalho
+        if (ctx.y - rowHeight < MARGIN) {
+          ensureSpace(ctx, A4_HEIGHT);
+          drawTableHeader();
+        }
         descLines.forEach((line, i) => {
           ctx.page.drawText(line, {
             x: tableX + 6,
@@ -190,13 +208,13 @@ export default function OrcamentoPage() {
             color: rgb(0.1, 0.1, 0.1),
           });
         });
-        ctx.page.drawText(String(item.quantidade), {
+        ctx.page.drawText(String(qtd).replace('.', ','), {
           x: tableX + colDesc + 6,
           y: ctx.y - 9,
           size: 9,
           font: ctx.font,
         });
-        ctx.page.drawText(formatBRL(item.valor), {
+        ctx.page.drawText(formatBRL(unit), {
           x: tableX + colDesc + colQtd + 6,
           y: ctx.y - 9,
           size: 9,
@@ -218,6 +236,7 @@ export default function OrcamentoPage() {
       }
 
       drawSpacer(ctx, 6);
+      ensureSpace(ctx, 30);
       const totalLabel = `TOTAL: ${formatBRL(total)}`;
       const totalWidth = ctx.bold.widthOfTextAtSize(totalLabel, 14);
       ctx.page.drawText(totalLabel, {
@@ -230,16 +249,18 @@ export default function OrcamentoPage() {
       ctx.y -= 26;
 
       drawSpacer(ctx, 8);
-      drawHeading(ctx, 'Condicoes', 12);
+      drawHeading(ctx, 'Condições', 12);
       drawParagraph(ctx, `Forma de pagamento: ${form.formaPagamento}`, { size: 10, lineHeight: 14 });
       drawParagraph(ctx, `Validade da proposta: ${form.validadeDias} dias`, { size: 10, lineHeight: 14 });
       if (form.observacoes) {
         drawSpacer(ctx, 6);
-        drawHeading(ctx, 'Observacoes', 12);
+        drawHeading(ctx, 'Observações', 12);
         drawParagraph(ctx, form.observacoes, { size: 10, lineHeight: 14 });
       }
 
-      await downloadPdf(ctx.doc, `orcamento-${form.numero.replace('/', '-')}.pdf`);
+      await downloadPdf(ctx.doc, `orcamento-${safeFilename(form.numero)}.pdf`);
+    } catch (err) {
+      reportPdfError(err);
     } finally {
       setGenerating(false);
     }
@@ -250,17 +271,13 @@ export default function OrcamentoPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'WebApplication',
-            name: 'Gerador de Orçamento',
-            url: 'https://docsmei.com/orcamento',
-            description: 'Crie orçamentos e propostas comerciais profissionais em PDF.',
-            applicationCategory: 'BusinessApplication',
-            operatingSystem: 'Web',
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-            inLanguage: 'pt-BR',
-          }),
+          __html: JSON.stringify(
+            webAppJsonLd({
+              name: 'Gerador de Orçamento',
+              path: '/orcamento',
+              description: 'Crie orçamentos e propostas comerciais profissionais em PDF.',
+            }),
+          ),
         }}
       />
       <script
@@ -325,7 +342,7 @@ export default function OrcamentoPage() {
                 <input type="text" value={form.numero} onChange={(e) => update('numero', e.target.value)} className={inputClass} />
               </Field>
               <Field label="Validade (dias)">
-                <input type="number" value={form.validadeDias} onChange={(e) => update('validadeDias', Number(e.target.value) || 0)} className={inputClass} />
+                <input type="number" min={1} value={form.validadeDias} onChange={(e) => update('validadeDias', Math.max(0, Number(e.target.value) || 0))} className={inputClass} />
               </Field>
             </div>
 
@@ -335,10 +352,20 @@ export default function OrcamentoPage() {
                 <Field label="Nome ou nome fantasia">
                   <input type="text" value={form.prestadorNome} onChange={(e) => update('prestadorNome', e.target.value)} className={inputClass} />
                 </Field>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label="CPF/CNPJ">
-                    <input type="text" value={form.prestadorDoc} onChange={(e) => update('prestadorDoc', e.target.value)} className={inputClass} />
-                  </Field>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <DocInput
+                    label="CPF/CNPJ"
+                    value={form.prestadorDoc}
+                    onChange={(v) => update('prestadorDoc', v)}
+                    onCnpjFound={(info) =>
+                      setForm((f) => ({
+                        ...f,
+                        prestadorNome: f.prestadorNome || info.nomeFantasia || info.razaoSocial,
+                        prestadorRazao: info.razaoSocial,
+                        prestadorEndereco: info.endereco || f.prestadorEndereco,
+                      }))
+                    }
+                  />
                   <Field label="Razão social (opcional)">
                     <input type="text" value={form.prestadorRazao} onChange={(e) => update('prestadorRazao', e.target.value)} className={inputClass} />
                   </Field>
@@ -346,9 +373,9 @@ export default function OrcamentoPage() {
                 <Field label="Endereço">
                   <input type="text" value={form.prestadorEndereco} onChange={(e) => update('prestadorEndereco', e.target.value)} className={inputClass} />
                 </Field>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Telefone">
-                    <input type="text" value={form.prestadorTelefone} onChange={(e) => update('prestadorTelefone', e.target.value)} className={inputClass} placeholder="(11) 99999-9999" />
+                    <input type="tel" value={form.prestadorTelefone} onChange={(e) => update('prestadorTelefone', maskPhone(e.target.value))} className={inputClass} placeholder="(11) 99999-9999" />
                   </Field>
                   <Field label="E-mail">
                     <input type="email" value={form.prestadorEmail} onChange={(e) => update('prestadorEmail', e.target.value)} className={inputClass} />
@@ -363,9 +390,18 @@ export default function OrcamentoPage() {
                 <Field label="Nome ou razão social">
                   <input type="text" value={form.clienteNome} onChange={(e) => update('clienteNome', e.target.value)} className={inputClass} />
                 </Field>
-                <Field label="CPF/CNPJ">
-                  <input type="text" value={form.clienteDoc} onChange={(e) => update('clienteDoc', e.target.value)} className={inputClass} />
-                </Field>
+                <DocInput
+                  label="CPF/CNPJ"
+                  value={form.clienteDoc}
+                  onChange={(v) => update('clienteDoc', v)}
+                  onCnpjFound={(info) =>
+                    setForm((f) => ({
+                      ...f,
+                      clienteNome: f.clienteNome || info.razaoSocial,
+                      clienteEndereco: info.endereco || f.clienteEndereco,
+                    }))
+                  }
+                />
                 <Field label="Endereço">
                   <input type="text" value={form.clienteEndereco} onChange={(e) => update('clienteEndereco', e.target.value)} className={inputClass} />
                 </Field>
@@ -389,16 +425,19 @@ export default function OrcamentoPage() {
                         onChange={(e) => updateItem(item.id, { descricao: e.target.value })}
                         className={inputClass}
                         placeholder={`Descrição do item ${idx + 1}`}
+                        aria-label={`Descrição do item ${idx + 1}`}
                       />
                     </div>
                     <div className="col-span-3 sm:col-span-2">
                       <input
                         type="number"
                         min={0}
+                        step="any"
                         value={item.quantidade}
-                        onChange={(e) => updateItem(item.id, { quantidade: Number(e.target.value) || 0 })}
+                        onChange={(e) => updateItem(item.id, { quantidade: Math.max(0, Number(e.target.value) || 0) })}
                         className={inputClass}
                         placeholder="Qtd"
+                        aria-label="Quantidade"
                       />
                     </div>
                     <div className="col-span-6 sm:col-span-3">
@@ -407,9 +446,10 @@ export default function OrcamentoPage() {
                         step="0.01"
                         min={0}
                         value={item.valor}
-                        onChange={(e) => updateItem(item.id, { valor: Number(e.target.value) || 0 })}
+                        onChange={(e) => updateItem(item.id, { valor: Math.max(0, Number(e.target.value) || 0) })}
                         className={inputClass}
                         placeholder="Valor unit."
+                        aria-label="Valor unitário (R$)"
                       />
                     </div>
                     <div className="col-span-3 sm:col-span-1 flex justify-end">
@@ -575,7 +615,7 @@ export default function OrcamentoPage() {
             orçamento:
           </p>
           <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
-            <li><strong>Responda rápido:</strong> 70% dos clientes contratam quem responde primeiro. Tente enviar o orçamento no mesmo dia da solicitação.</li>
+            <li><strong>Responda rápido:</strong> boa parte dos clientes fecha com quem responde primeiro. Tente enviar o orçamento no mesmo dia da solicitação.</li>
             <li><strong>Personalize:</strong> chame o cliente pelo nome, mencione o que ele pediu, mostre que você entendeu a demanda.</li>
             <li><strong>Detalhe os itens:</strong> evite o &quot;preço fechado&quot; sem explicar o que está incluso. Quanto mais transparente, mais confiança.</li>
             <li><strong>Ofereça opções:</strong> apresentar 2 ou 3 níveis de pacote (básico, intermediário, premium) ajuda o cliente a escolher e raramente a opção mais barata vence.</li>
@@ -599,7 +639,7 @@ export default function OrcamentoPage() {
 
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">Como usar o gerador</h2>
           <ol className="text-gray-600 dark:text-gray-400 list-decimal pl-5 space-y-1">
-            <li>Comece preenchendo seus dados como prestador. Eles ficam salvos no rascunho para os próximos orçamentos.</li>
+            <li>Comece preenchendo seus dados como prestador. Se você tem CNPJ, digite-o e clique em &quot;Buscar&quot;: razão social e endereço são preenchidos com os dados públicos da Receita Federal. Clique em &quot;Salvar rascunho&quot; para reaproveitar esses dados nos próximos orçamentos.</li>
             <li>Adicione os dados do cliente.</li>
             <li>Liste cada item ou serviço com descrição, quantidade e valor unitário. O total é calculado automaticamente.</li>
             <li>Defina forma de pagamento, validade e observações.</li>
@@ -629,17 +669,5 @@ export default function OrcamentoPage() {
         </div>
       </div>
     </>
-  );
-}
-
-const inputClass =
-  'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{label}</span>
-      {children}
-    </label>
   );
 }

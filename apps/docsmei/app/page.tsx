@@ -1,26 +1,16 @@
 import type { Metadata } from 'next';
 import { tools } from './components/tools';
+import { pageMetadata } from './components/seo';
+import { ANO_REFERENCIA } from './data/mei';
 
 export const metadata: Metadata = {
-  title: 'DocsMEI - Documentos e Contratos para MEI Online Grátis',
-  description:
-    'Crie orçamentos, contratos de prestação de serviços, contratos de locação, declarações, procurações e calcule o DAS-MEI 2026. Tudo grátis e no seu navegador.',
-  alternates: { canonical: 'https://docsmei.com' },
-  openGraph: {
-    type: 'website',
+  ...pageMetadata({
+    path: '/',
     title: 'DocsMEI - Documentos e Contratos para MEI Online Grátis',
-    description:
-      'Documentos profissionais grátis para MEI e autônomos brasileiros. Sem cadastro, sem custos, 100% no navegador.',
-    url: 'https://docsmei.com',
-    images: [
-      {
-        url: 'https://docsmei.com/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'DocsMEI - Documentos para MEI e autônomos',
-      },
-    ],
-  },
+    description: `Crie orçamentos, contratos de prestação de serviços, contratos de locação, declarações, procurações e calcule o DAS-MEI ${ANO_REFERENCIA}. Tudo grátis e no seu navegador.`,
+  }),
+  // Evita o template "%s | DocsMEI" duplicar a marca no título da home
+  title: { absolute: 'DocsMEI - Documentos e Contratos para MEI Online Grátis' },
 };
 
 const faqs = [
@@ -30,7 +20,7 @@ const faqs = [
   },
   {
     q: 'Os meus dados ficam armazenados em algum servidor?',
-    a: 'Não. Tudo o que você digita nos formulários (nome, CPF, valores, cláusulas) é processado exclusivamente no seu navegador. Os PDFs são gerados localmente e nenhum dado é enviado para servidores nossos.',
+    a: 'Não. Tudo o que você digita nos formulários (nome, CPF, valores, cláusulas) é processado exclusivamente no seu navegador, e os PDFs são gerados localmente. O rascunho fica salvo apenas no armazenamento local do seu próprio navegador. A única exceção é a busca opcional por CNPJ ou CEP: ao clicar em "Buscar", somente o número digitado é consultado na BrasilAPI, um serviço público e gratuito.',
   },
   {
     q: 'Os modelos de contrato têm validade jurídica?',
@@ -60,11 +50,6 @@ export default function HomePage() {
             description:
               'Documentos profissionais grátis para MEI e autônomos: orçamentos, contratos, declarações, procurações e calculadora DAS-MEI.',
             inLanguage: 'pt-BR',
-            potentialAction: {
-              '@type': 'SearchAction',
-              target: 'https://docsmei.com/?q={search_term_string}',
-              'query-input': 'required name=search_term_string',
-            },
           }),
         }}
       />
@@ -224,7 +209,7 @@ export default function HomePage() {
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
             O DocsMEI faz diferente: ferramentas web que funcionam direto no navegador, sem cadastro,
             sem instalação, sem assinatura. Você abre a página, preenche o formulário, baixa o PDF e
-            pronto. Os dados que você digita nunca saem do seu computador — não temos servidor de
+            pronto. Os dados que você digita não são enviados para nós — não temos servidor de
             banco de dados, não armazenamos nada, não vendemos lead pra ninguém. O modelo de
             sustentação são anúncios automáticos do Google AdSense, que aparecem nas laterais e entre
             as seções, mas não atrapalham o uso.
@@ -237,8 +222,8 @@ export default function HomePage() {
             registrados no Portal do Empreendedor, profissionais autônomos sem CNPJ, freelancers de
             qualquer área (design, programação, redação, fotografia, consultoria), prestadores de
             serviço presenciais (eletricistas, encanadores, pintores, jardineiros), professores
-            particulares, terapeutas, esteticistas, motoristas de aplicativo que precisam de notas
-            fiscais simbólicas, locadores de imóveis residenciais e qualquer pessoa física que
+            particulares, terapeutas, esteticistas, pequenos comerciantes que precisam enviar
+            orçamentos com rapidez, locadores de imóveis residenciais e qualquer pessoa física que
             precise gerar documentos formais para apresentar a órgãos públicos, instituições
             financeiras ou outras pessoas.
           </p>
@@ -249,8 +234,10 @@ export default function HomePage() {
             Como tudo é processado no seu próprio navegador, o DocsMEI é talvez a forma mais segura
             de gerar esses documentos online. Diferente de plataformas que pedem cadastro e armazenam
             tudo num banco de dados na nuvem, aqui não existe esse risco — porque os dados nunca
-            chegam até nós. Se você fechar a aba sem salvar nada, tudo é apagado da memória do
-            navegador.
+            chegam até nós. Para sua comodidade, o formulário guarda um rascunho no armazenamento
+            local (localStorage) do seu próprio navegador; basta limpar os dados do site para
+            apagá-lo, e em computadores compartilhados vale usar uma janela anônima. As buscas
+            opcionais de CNPJ e CEP enviam apenas o número consultado à BrasilAPI.
           </p>
         </div>
       </section>

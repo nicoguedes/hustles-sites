@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../components/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/declaracao-residencia',
   title: 'Gerador de Declaração de Residência Online Grátis em PDF',
+  ogTitle: 'Gerador de Declaração de Residência Online Grátis em PDF',
   description:
     'Gere uma declaração de residência grátis em PDF para INSS, SUS, escola e outros órgãos. Modelo pronto, preencha e baixe em segundos.',
   keywords: [
@@ -11,13 +14,7 @@ export const metadata: Metadata = {
     'declaração de residência inss',
     'comprovante de residência',
   ],
-  alternates: { canonical: 'https://docsmei.com/declaracao-residencia' },
-  openGraph: {
-    title: 'Gerador de Declaração de Residência Online Grátis em PDF',
-    description: 'Crie uma declaração de residência em PDF, pronta para imprimir e assinar.',
-    url: 'https://docsmei.com/declaracao-residencia',
-  },
-};
+});
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

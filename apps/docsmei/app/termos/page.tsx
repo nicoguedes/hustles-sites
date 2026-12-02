@@ -1,17 +1,14 @@
 import type { Metadata } from 'next';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { pageMetadata } from '../components/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/termos',
   title: 'Termos de Uso',
   description:
     'Termos de Uso do DocsMEI. Regras, disclaimers, propriedade intelectual, modelo publicitário e limitação de responsabilidade.',
-  alternates: { canonical: 'https://docsmei.com/termos' },
-  openGraph: {
-    title: 'Termos de Uso - DocsMEI',
-    description: 'Conheça as regras e limitações de uso do DocsMEI.',
-    url: 'https://docsmei.com/termos',
-  },
-};
+  ogTitle: 'Termos de Uso - DocsMEI',
+});
 
 export default function TermosPage() {
   return (
@@ -22,7 +19,7 @@ export default function TermosPage() {
         Termos de Uso
       </h1>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-8">
-        Última atualização: 13 de abril de 2026
+        Última atualização: 2 de dezembro de 2026
       </p>
 
       <div className="prose prose-gray dark:prose-invert max-w-none space-y-5">

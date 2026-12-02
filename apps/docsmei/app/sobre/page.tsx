@@ -1,17 +1,15 @@
 import type { Metadata } from 'next';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { pageMetadata } from '../components/seo';
+import { ANO_REFERENCIA } from '../data/mei';
 
-export const metadata: Metadata = {
-  title: 'Sobre o DocsMEI',
+export const metadata: Metadata = pageMetadata({
+  path: '/sobre',
+  title: 'Sobre Nós: Missão, Ferramentas e Privacidade',
   description:
     'Conheça o DocsMEI: documentos, contratos e calculadoras grátis para microempreendedores individuais (MEI) e profissionais autônomos do Brasil.',
-  alternates: { canonical: 'https://docsmei.com/sobre' },
-  openGraph: {
-    title: 'Sobre o DocsMEI',
-    description: 'Documentos profissionais grátis para MEI e autônomos brasileiros.',
-    url: 'https://docsmei.com/sobre',
-  },
-};
+  ogTitle: 'Sobre o DocsMEI',
+});
 
 export default function SobrePage() {
   return (
@@ -79,15 +77,18 @@ export default function SobrePage() {
             <li><strong>Contrato de Locação Residencial:</strong> modelo baseado na Lei do Inquilinato (Lei 8.245/91).</li>
             <li><strong>Declaração de Residência:</strong> documento simples para apresentar a órgãos públicos e instituições.</li>
             <li><strong>Procuração Simples:</strong> procuração particular para representação em atos cotidianos.</li>
-            <li><strong>Calculadora DAS-MEI 2026:</strong> calcule o valor mensal do DAS e acompanhe seu limite anual de faturamento.</li>
+            <li><strong>Calculadora DAS-MEI {ANO_REFERENCIA}:</strong> calcule o valor mensal do DAS e acompanhe seu limite anual de faturamento.</li>
           </ul>
 
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mt-8">Tecnologia e privacidade</h2>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
             O DocsMEI é construído com Next.js e hospedado na Cloudflare Pages. Todo o processamento
             acontece diretamente no seu navegador, usando JavaScript e a biblioteca pdf-lib para gerar
-            os PDFs. Isso significa que <strong>nenhum dado que você digita aqui é enviado para servidores</strong>:
-            seu nome, CPF, endereço, valores e cláusulas ficam exclusivamente no seu dispositivo.
+            os PDFs. Isso significa que <strong>nenhum dado que você digita aqui é enviado para servidores nossos</strong>:
+            seu nome, CPF, endereço, valores e cláusulas ficam exclusivamente no seu dispositivo. A
+            única consulta externa é opcional: ao clicar em &quot;Buscar&quot; ao lado de um CNPJ ou CEP,
+            apenas esse número é consultado na BrasilAPI (serviço público e gratuito) para
+            preencher o endereço ou a razão social automaticamente.
             Quando você clica em &quot;baixar PDF&quot;, o arquivo é gerado e baixado localmente, sem
             passar por qualquer banco de dados nosso. Para detalhes completos, leia nossa{' '}
             <a href="/privacidade" className="text-indigo-600 dark:text-indigo-400 hover:underline">

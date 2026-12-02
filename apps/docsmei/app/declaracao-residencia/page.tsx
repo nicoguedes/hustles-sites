@@ -10,8 +10,11 @@ import {
   drawSignatureLine,
   drawSpacer,
   downloadPdf,
-  formatDateBR,
+  reportPdfError,
 } from '../components/pdfUtils';
+import { formatDateLong, useTodayLong } from '../components/docUtils';
+import { CepInput, DocInput, Field, inputClass } from '../components/FormFields';
+import { webAppJsonLd } from '../components/seo';
 
 const STORAGE_KEY = 'docsmei:declaracao-residencia';
 
@@ -77,27 +80,31 @@ export default function DeclaracaoResidenciaPage() {
     ? `Eu, ${form.declarante || '[nome do declarante]'}, portador(a) do CPF nº ${form.declaranteCpf || '[CPF]'}, declaro, sob as penas da lei, para os devidos fins, que sou residente e domiciliado(a) no endereço ${enderecoCompleto}.`
     : `Eu, ${form.declarante || '[nome do declarante]'}, portador(a) do CPF nº ${form.declaranteCpf || '[CPF]'}, declaro, sob as penas da lei, para os devidos fins, que ${declaradoNome || '[nome do declarado]'}, portador(a) do CPF nº ${declaradoCpfFinal || '[CPF]'}, é residente e domiciliado(a) no endereço ${enderecoCompleto}.`;
 
-  const fechamento = `Por ser expressão da verdade, firmo a presente declaração, ciente de que a falsidade do seu conteúdo pode implicar na sanção penal prevista no art. 299 do Código Penal Brasileiro, conforme transcrito abaixo:
+  // Base legal: Lei nº 7.115/1983 (declaração de residência firmada pelo próprio interessado
+  // presume-se verdadeira, sob as penas da lei) e art. 299 do Código Penal (falsidade ideológica).
+  const fechamento = `Por ser expressão da verdade, firmo a presente declaração, nos termos da Lei nº 7.115/1983, ciente de que a falsidade do seu conteúdo pode implicar a sanção penal prevista no art. 299 do Código Penal Brasileiro, conforme transcrito abaixo:
 
-"Art. 299 - Omitir, em documento público ou particular, declaração que dele devia constar, ou nele inserir ou fazer inserir declaração falsa ou diversa da que devia ser escrita, com o fim de prejudicar direito, criar obrigação ou alterar a verdade sobre fato juridicamente relevante. Pena - reclusão, de um a cinco anos, e multa."`;
+"Art. 299 - Omitir, em documento público ou particular, declaração que dele devia constar, ou nele inserir ou fazer inserir declaração falsa ou diversa da que devia ser escrita, com o fim de prejudicar direito, criar obrigação ou alterar a verdade sobre fato juridicamente relevante: Pena - reclusão, de um a cinco anos, e multa, se o documento é público, e reclusão de um a três anos, e multa, se o documento é particular."`;
 
-  const dataHoje = formatDateBR(new Date());
+  const dataHoje = useTodayLong();
 
   const handleDownload = async () => {
     setGenerating(true);
     try {
       const ctx = await createPdf();
-      drawCenteredText(ctx, 'DECLARACAO DE RESIDENCIA', 16);
+      drawCenteredText(ctx, 'DECLARAÇÃO DE RESIDÊNCIA', 16);
       drawSpacer(ctx, 20);
       drawParagraph(ctx, corpoTexto, { size: 12, lineHeight: 18 });
       drawSpacer(ctx, 14);
       drawParagraph(ctx, fechamento, { size: 11, lineHeight: 16 });
       drawSpacer(ctx, 24);
-      drawParagraph(ctx, `${form.cidadeAssinatura || form.cidade || '[cidade]'}, ${dataHoje}.`, { size: 11 });
+      drawParagraph(ctx, `${form.cidadeAssinatura || form.cidade || '[cidade]'}, ${formatDateLong(new Date())}.`, { size: 11 });
       drawSpacer(ctx, 30);
       drawSignatureLine(ctx, `${form.declarante || '[Nome do declarante]'}`);
       drawParagraph(ctx, `CPF: ${form.declaranteCpf || '[CPF]'}`, { size: 10 });
       await downloadPdf(ctx.doc, 'declaracao-residencia.pdf');
+    } catch (err) {
+      reportPdfError(err);
     } finally {
       setGenerating(false);
     }
@@ -108,17 +115,13 @@ export default function DeclaracaoResidenciaPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'WebApplication',
-            name: 'Gerador de Declaração de Residência',
-            url: 'https://docsmei.com/declaracao-residencia',
-            description: 'Gere uma declaração de residência grátis em PDF.',
-            applicationCategory: 'BusinessApplication',
-            operatingSystem: 'Web',
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-            inLanguage: 'pt-BR',
-          }),
+          __html: JSON.stringify(
+            webAppJsonLd({
+              name: 'Gerador de Declaração de Residência',
+              path: '/declaracao-residencia',
+              description: 'Gere uma declaração de residência grátis em PDF.',
+            }),
+          ),
         }}
       />
       <script
@@ -188,15 +191,7 @@ export default function DeclaracaoResidenciaPage() {
                 placeholder="Maria da Silva"
               />
             </Field>
-            <Field label="CPF do declarante">
-              <input
-                type="text"
-                value={form.declaranteCpf}
-                onChange={(e) => update('declaranteCpf', e.target.value)}
-                className={inputClass}
-                placeholder="000.000.000-00"
-              />
-            </Field>
+            <DocInput label="CPF do declarante" accept="cpf" value={form.declaranteCpf} onChange={(v) => update('declaranteCpf', v)} />
 
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -219,19 +214,24 @@ export default function DeclaracaoResidenciaPage() {
                     placeholder="João Pereira"
                   />
                 </Field>
-                <Field label="CPF do declarado">
-                  <input
-                    type="text"
-                    value={form.declaradoCpf}
-                    onChange={(e) => update('declaradoCpf', e.target.value)}
-                    className={inputClass}
-                    placeholder="000.000.000-00"
-                  />
-                </Field>
+                <DocInput label="CPF do declarado" accept="cpf" value={form.declaradoCpf} onChange={(v) => update('declaradoCpf', v)} />
               </>
             )}
 
             <h3 className="text-sm font-bold text-gray-900 dark:text-white pt-2">Endereço completo</h3>
+            <CepInput
+              value={form.cep}
+              onChange={(v) => update('cep', v)}
+              onFound={(info) =>
+                setForm((f) => ({
+                  ...f,
+                  rua: info.rua || f.rua,
+                  bairro: info.bairro || f.bairro,
+                  cidade: info.cidade || f.cidade,
+                  uf: info.uf || f.uf,
+                }))
+              }
+            />
             <div className="grid grid-cols-3 gap-3">
               <div className="col-span-2">
                 <Field label="Rua">
@@ -255,12 +255,9 @@ export default function DeclaracaoResidenciaPage() {
                 </Field>
               </div>
               <Field label="UF">
-                <input type="text" value={form.uf} onChange={(e) => update('uf', e.target.value.toUpperCase())} maxLength={2} className={inputClass} placeholder="SP" />
+                <input type="text" value={form.uf} onChange={(e) => update('uf', e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))} maxLength={2} className={inputClass} placeholder="SP" />
               </Field>
             </div>
-            <Field label="CEP">
-              <input type="text" value={form.cep} onChange={(e) => update('cep', e.target.value)} className={inputClass} placeholder="01310-100" />
-            </Field>
             <Field label="Cidade da assinatura (opcional)">
               <input type="text" value={form.cidadeAssinatura} onChange={(e) => update('cidadeAssinatura', e.target.value)} className={inputClass} placeholder="Mesma cidade do endereço" />
             </Field>
@@ -333,8 +330,9 @@ export default function DeclaracaoResidenciaPage() {
             ou por procurador bastante. Isso significa que a declaração tem valor jurídico e pode
             substituir documentos oficiais em muitos casos. Em contrapartida, o declarante assume
             responsabilidade civil e criminal pelo conteúdo: declarar informação falsa configura crime
-            de falsidade ideológica, previsto no art. 299 do Código Penal, com pena de reclusão de
-            um a cinco anos e multa.
+            de falsidade ideológica, previsto no art. 299 do Código Penal. Por ser um documento
+            particular, a pena é de reclusão de um a três anos e multa (a pena de um a cinco anos vale
+            para documentos públicos).
           </p>
           <p className="text-gray-600 dark:text-gray-400">
             Por isso o nosso modelo já inclui a citação do art. 299 logo após a declaração, deixando
@@ -346,7 +344,7 @@ export default function DeclaracaoResidenciaPage() {
           <ol className="text-gray-600 dark:text-gray-400 list-decimal pl-5 space-y-1">
             <li>Preencha o nome completo e o CPF da pessoa que vai assinar (declarante).</li>
             <li>Se a declaração for sobre outra pessoa, desmarque a opção &quot;A declaração é para mim mesmo&quot; e preencha os dados do declarado.</li>
-            <li>Informe o endereço completo: rua, número, complemento, bairro, cidade, UF e CEP.</li>
+            <li>Digite o CEP: rua, bairro, cidade e UF são preenchidos automaticamente (consulta à BrasilAPI). Depois complete o número e o complemento.</li>
             <li>Confira a pré-visualização à direita.</li>
             <li>Clique em &quot;Baixar PDF&quot;, imprima e assine no espaço indicado. Pronto.</li>
           </ol>
@@ -373,17 +371,5 @@ export default function DeclaracaoResidenciaPage() {
         </div>
       </div>
     </>
-  );
-}
-
-const inputClass =
-  'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{label}</span>
-      {children}
-    </label>
   );
 }

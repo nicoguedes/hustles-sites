@@ -12,8 +12,16 @@ import {
   drawSpacer,
   downloadPdf,
   formatBRL,
-  formatDateBR,
+  reportPdfError,
 } from '../components/pdfUtils';
+import { formatDateLong, isoToBR, trimEndPunct, useTodayLong, valorPorExtenso } from '../components/docUtils';
+import { DocInput, Field, inputClass } from '../components/FormFields';
+import { webAppJsonLd } from '../components/seo';
+
+const ORDINAIS = [
+  'PRIMEIRA', 'SEGUNDA', 'TERCEIRA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÉTIMA', 'OITAVA', 'NONA', 'DÉCIMA',
+  'DÉCIMA PRIMEIRA', 'DÉCIMA SEGUNDA', 'DÉCIMA TERCEIRA', 'DÉCIMA QUARTA', 'DÉCIMA QUINTA',
+];
 
 const STORAGE_KEY = 'docsmei:contrato-servicos';
 
@@ -80,76 +88,84 @@ export default function ContratoPrestacaoServicosPage() {
     setForm((f) => ({ ...f, [key]: value }));
   };
 
-  const dataHoje = formatDateBR(new Date());
+  const dataHoje = useTodayLong();
+
+  const erroDatas =
+    !form.prazoIndeterminado && form.dataInicio && form.dataFim && form.dataFim < form.dataInicio
+      ? 'A data de término é anterior à data de início.'
+      : null;
 
   const clausulas = useMemo(() => {
     const prazoTexto = form.prazoIndeterminado
       ? 'O presente contrato vigora por prazo indeterminado, a contar da data de sua assinatura.'
-      : `O presente contrato tem início em ${form.dataInicio || '[data de início]'} e término em ${form.dataFim || '[data de término]'}.`;
+      : `O presente contrato tem início em ${isoToBR(form.dataInicio) || '[data de início]'} e término em ${isoToBR(form.dataFim) || '[data de término]'}.`;
+    const objeto = trimEndPunct(form.objeto);
+    const pagamento = trimEndPunct(form.formaPagamento) || '[condições de pagamento]';
 
-    return [
+    const lista = [
       {
-        titulo: 'CLÁUSULA PRIMEIRA - DAS PARTES',
+        titulo: 'DAS PARTES',
         texto: `Pelo presente instrumento particular, de um lado ${form.contrNome || '[CONTRATANTE]'}, inscrito(a) no CPF/CNPJ sob o nº ${form.contrDoc || '[doc]'}, com sede/domicílio em ${form.contrEndereco || '[endereço]'}${form.contrRepresentante ? `, neste ato representado(a) por ${form.contrRepresentante}` : ''}, doravante denominado(a) CONTRATANTE; e, de outro lado, ${form.contrdaNome || '[CONTRATADA]'}, inscrito(a) no CPF/CNPJ sob o nº ${form.contrdaDoc || '[doc]'}, com sede/domicílio em ${form.contrdaEndereco || '[endereço]'}${form.contrdaRepresentante ? `, neste ato representado(a) por ${form.contrdaRepresentante}` : ''}, doravante denominado(a) CONTRATADA, têm entre si justo e contratado o seguinte:`,
       },
       {
-        titulo: 'CLÁUSULA SEGUNDA - DO OBJETO',
-        texto: `O presente contrato tem por objeto a prestação, pela CONTRATADA à CONTRATANTE, dos seguintes serviços: ${form.objeto || '[descrição detalhada do serviço a ser prestado]'}.`,
+        titulo: 'DO OBJETO',
+        texto: `O presente contrato tem por objeto a prestação, pela CONTRATADA à CONTRATANTE, dos seguintes serviços: ${objeto || '[descrição detalhada do serviço a ser prestado]'}.`,
       },
       {
-        titulo: 'CLÁUSULA TERCEIRA - DO PREÇO E DA FORMA DE PAGAMENTO',
-        texto: `Pelo serviço prestado, a CONTRATANTE pagará à CONTRATADA o valor total de ${formatBRL(form.valor)} (${form.valor > 0 ? 'reais' : '[valor por extenso]'}), nas seguintes condições: ${form.formaPagamento}. O atraso no pagamento ensejará a cobrança de multa de 2% (dois por cento) sobre o valor em atraso, acrescida de juros de mora de 1% (um por cento) ao mês.`,
+        titulo: 'DO PREÇO E DA FORMA DE PAGAMENTO',
+        texto: `Pelo serviço prestado, a CONTRATANTE pagará à CONTRATADA o valor total de ${formatBRL(form.valor)} (${form.valor > 0 ? valorPorExtenso(form.valor) : '[valor por extenso]'}), nas seguintes condições: ${pagamento}. O atraso no pagamento ensejará a cobrança de multa de 2% (dois por cento) sobre o valor em atraso, acrescida de juros de mora de 1% (um por cento) ao mês.`,
       },
       {
-        titulo: 'CLÁUSULA QUARTA - DO PRAZO',
+        titulo: 'DO PRAZO',
         texto: prazoTexto,
       },
       {
-        titulo: 'CLÁUSULA QUINTA - DAS OBRIGAÇÕES DA CONTRATADA',
+        titulo: 'DAS OBRIGAÇÕES DA CONTRATADA',
         texto: 'A CONTRATADA se obriga a: (a) prestar os serviços com zelo, qualidade técnica e dentro dos prazos acordados; (b) cumprir todas as exigências legais e regulamentares aplicáveis à atividade exercida; (c) responsabilizar-se por todos os encargos trabalhistas, previdenciários, fiscais e comerciais decorrentes do presente contrato; (d) manter sigilo sobre informações confidenciais a que tiver acesso; (e) comunicar prontamente à CONTRATANTE qualquer fato relevante que possa afetar a execução dos serviços.',
       },
       {
-        titulo: 'CLÁUSULA SEXTA - DAS OBRIGAÇÕES DA CONTRATANTE',
+        titulo: 'DAS OBRIGAÇÕES DA CONTRATANTE',
         texto: 'A CONTRATANTE se obriga a: (a) efetuar os pagamentos nas datas e condições estabelecidas; (b) fornecer à CONTRATADA todas as informações e materiais necessários à correta execução dos serviços; (c) comunicar prontamente qualquer divergência ou inconformidade percebida na prestação dos serviços; (d) respeitar a autonomia técnica da CONTRATADA na execução do trabalho.',
       },
       {
-        titulo: 'CLÁUSULA SÉTIMA - DA INDEPENDÊNCIA E NÃO VÍNCULO EMPREGATÍCIO',
+        titulo: 'DA INDEPENDÊNCIA E NÃO VÍNCULO EMPREGATÍCIO',
         texto: 'O presente contrato tem natureza estritamente civil, não gerando qualquer vínculo empregatício, de subordinação ou de exclusividade entre as partes. A CONTRATADA atua de forma autônoma, com seus próprios meios e a seu próprio risco, sendo responsável por todos os encargos sociais, trabalhistas, previdenciários e tributários decorrentes da sua atividade.',
       },
       {
-        titulo: 'CLÁUSULA OITAVA - DA RESCISÃO',
+        titulo: 'DA RESCISÃO',
         texto: 'O presente contrato poderá ser rescindido por qualquer das partes, a qualquer tempo, mediante notificação prévia de 30 (trinta) dias. O descumprimento de qualquer cláusula contratual ensejará a rescisão imediata, ficando a parte infratora sujeita ao pagamento de multa equivalente a 20% (vinte por cento) do valor total do contrato, sem prejuízo das perdas e danos apurados.',
       },
       {
-        titulo: 'CLÁUSULA NONA - DA CONFIDENCIALIDADE',
+        titulo: 'DA CONFIDENCIALIDADE',
         texto: 'As partes se comprometem a manter sigilo sobre todas as informações confidenciais a que tiverem acesso em razão do presente contrato, obrigando-se a não divulgá-las a terceiros, salvo por ordem judicial ou autorização expressa e por escrito da outra parte. A obrigação de sigilo permanece válida pelo prazo de 2 (dois) anos após o término do contrato.',
       },
       {
-        titulo: 'CLÁUSULA DÉCIMA - DA PROTEÇÃO DE DADOS (LGPD)',
+        titulo: 'DA PROTEÇÃO DE DADOS (LGPD)',
         texto: 'As partes se comprometem a tratar todos os dados pessoais a que tiverem acesso em decorrência deste contrato em estrita observância à Lei Geral de Proteção de Dados (Lei nº 13.709/2018), adotando as medidas técnicas e organizacionais necessárias para garantir a segurança das informações e respeitar os direitos dos titulares de dados.',
       },
       ...(form.obrigacoesExtras.trim()
         ? [{
-            titulo: 'CLÁUSULA DÉCIMA PRIMEIRA - DAS OBRIGAÇÕES ADICIONAIS',
+            titulo: 'DAS OBRIGAÇÕES ADICIONAIS',
             texto: form.obrigacoesExtras.trim(),
           }]
         : []),
       {
-        titulo: 'CLÁUSULA DAS DISPOSIÇÕES GERAIS',
+        titulo: 'DAS DISPOSIÇÕES GERAIS',
         texto: 'Qualquer alteração ao presente contrato somente terá validade se feita por escrito, mediante termo aditivo assinado por ambas as partes. A tolerância de uma das partes quanto ao descumprimento de qualquer cláusula não constituirá novação ou renúncia ao direito de exigir o cumprimento integral do contrato. Se qualquer cláusula vier a ser declarada nula ou inexequível, as demais permanecerão em pleno vigor.',
       },
       {
-        titulo: 'CLÁUSULA DO FORO',
+        titulo: 'DO FORO',
         texto: `Fica eleito o foro da Comarca de ${form.cidadeForo || '[cidade]'}/${form.ufForo || 'UF'}, com renúncia expressa a qualquer outro, por mais privilegiado que seja, para dirimir quaisquer dúvidas ou controvérsias oriundas do presente contrato.`,
       },
     ];
+    return lista.map((c, i) => ({ ...c, titulo: `CLÁUSULA ${ORDINAIS[i]} - ${c.titulo}` }));
   }, [form]);
 
   const handleDownload = async () => {
     setGenerating(true);
     try {
       const ctx = await createPdf();
-      drawCenteredText(ctx, 'CONTRATO DE PRESTACAO DE SERVICOS', 14);
+      drawCenteredText(ctx, 'CONTRATO DE PRESTAÇÃO DE SERVIÇOS', 14);
       drawSpacer(ctx, 20);
 
       for (const c of clausulas) {
@@ -159,9 +175,9 @@ export default function ContratoPrestacaoServicosPage() {
       }
 
       drawSpacer(ctx, 12);
-      drawParagraph(ctx, `E, por estarem assim justas e contratadas, as partes assinam o presente instrumento em duas vias de igual teor e forma, na presenca de duas testemunhas.`, { size: 10, lineHeight: 14 });
+      drawParagraph(ctx, `E, por estarem assim justas e contratadas, as partes assinam o presente instrumento em duas vias de igual teor e forma, na presença de duas testemunhas.`, { size: 10, lineHeight: 14 });
       drawSpacer(ctx, 8);
-      drawParagraph(ctx, `${form.cidadeAssinatura || form.cidadeForo || '[cidade]'}, ${dataHoje}.`, { size: 10 });
+      drawParagraph(ctx, `${form.cidadeAssinatura || form.cidadeForo || '[cidade]'}, ${formatDateLong(new Date())}.`, { size: 10 });
       drawSpacer(ctx, 30);
 
       drawSignatureLine(ctx, form.contrNome || '[CONTRATANTE]');
@@ -174,6 +190,8 @@ export default function ContratoPrestacaoServicosPage() {
       drawSignatureLine(ctx, 'Nome: ____________________  CPF: ____________________');
 
       await downloadPdf(ctx.doc, 'contrato-prestacao-servicos.pdf');
+    } catch (err) {
+      reportPdfError(err);
     } finally {
       setGenerating(false);
     }
@@ -184,17 +202,13 @@ export default function ContratoPrestacaoServicosPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'WebApplication',
-            name: 'Gerador de Contrato de Prestação de Serviços',
-            url: 'https://docsmei.com/contrato-prestacao-servicos',
-            description: 'Crie um contrato de prestação de serviços profissional em PDF.',
-            applicationCategory: 'BusinessApplication',
-            operatingSystem: 'Web',
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-            inLanguage: 'pt-BR',
-          }),
+          __html: JSON.stringify(
+            webAppJsonLd({
+              name: 'Gerador de Contrato de Prestação de Serviços',
+              path: '/contrato-prestacao-servicos',
+              description: 'Crie um contrato de prestação de serviços profissional em PDF.',
+            }),
+          ),
         }}
       />
       <script
@@ -248,7 +262,7 @@ export default function ContratoPrestacaoServicosPage() {
             Contrato de Prestação de Serviços
           </h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">
-            Modelo profissional com 12 cláusulas para formalizar a prestação de serviços entre pessoa física, MEI ou empresa.
+            Modelo profissional com 12 cláusulas (13 com obrigações adicionais) para formalizar a prestação de serviços entre pessoa física, MEI ou empresa.
           </p>
         </div>
 
@@ -256,13 +270,23 @@ export default function ContratoPrestacaoServicosPage() {
           <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 space-y-5">
             <h2 className="text-base font-bold text-gray-900 dark:text-white">Contratante</h2>
             <Field label="Nome ou razão social"><input type="text" value={form.contrNome} onChange={(e) => update('contrNome', e.target.value)} className={inputClass} /></Field>
-            <Field label="CPF ou CNPJ"><input type="text" value={form.contrDoc} onChange={(e) => update('contrDoc', e.target.value)} className={inputClass} /></Field>
+            <DocInput
+              label="CPF ou CNPJ"
+              value={form.contrDoc}
+              onChange={(v) => update('contrDoc', v)}
+              onCnpjFound={(info) => setForm((f) => ({ ...f, contrNome: info.razaoSocial || f.contrNome, contrEndereco: info.endereco || f.contrEndereco }))}
+            />
             <Field label="Endereço completo"><input type="text" value={form.contrEndereco} onChange={(e) => update('contrEndereco', e.target.value)} className={inputClass} /></Field>
             <Field label="Representante legal (se PJ)"><input type="text" value={form.contrRepresentante} onChange={(e) => update('contrRepresentante', e.target.value)} className={inputClass} placeholder="Nome do sócio ou administrador" /></Field>
 
             <h2 className="text-base font-bold text-gray-900 dark:text-white pt-3">Contratada</h2>
             <Field label="Nome ou razão social"><input type="text" value={form.contrdaNome} onChange={(e) => update('contrdaNome', e.target.value)} className={inputClass} /></Field>
-            <Field label="CPF ou CNPJ"><input type="text" value={form.contrdaDoc} onChange={(e) => update('contrdaDoc', e.target.value)} className={inputClass} /></Field>
+            <DocInput
+              label="CPF ou CNPJ"
+              value={form.contrdaDoc}
+              onChange={(v) => update('contrdaDoc', v)}
+              onCnpjFound={(info) => setForm((f) => ({ ...f, contrdaNome: info.razaoSocial || f.contrdaNome, contrdaEndereco: info.endereco || f.contrdaEndereco }))}
+            />
             <Field label="Endereço completo"><input type="text" value={form.contrdaEndereco} onChange={(e) => update('contrdaEndereco', e.target.value)} className={inputClass} /></Field>
             <Field label="Representante legal (se PJ)"><input type="text" value={form.contrdaRepresentante} onChange={(e) => update('contrdaRepresentante', e.target.value)} className={inputClass} /></Field>
 
@@ -272,7 +296,7 @@ export default function ContratoPrestacaoServicosPage() {
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Valor total (R$)">
-                <input type="number" min={0} step="0.01" value={form.valor} onChange={(e) => update('valor', Number(e.target.value) || 0)} className={inputClass} />
+                <input type="number" min={0} step="0.01" value={form.valor} onChange={(e) => update('valor', Math.max(0, Number(e.target.value) || 0))} className={inputClass} />
               </Field>
               <Field label="Forma de pagamento">
                 <input type="text" value={form.formaPagamento} onChange={(e) => update('formaPagamento', e.target.value)} className={inputClass} />
@@ -287,7 +311,7 @@ export default function ContratoPrestacaoServicosPage() {
             {!form.prazoIndeterminado && (
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Data de início"><input type="date" value={form.dataInicio} onChange={(e) => update('dataInicio', e.target.value)} className={inputClass} /></Field>
-                <Field label="Data de término"><input type="date" value={form.dataFim} onChange={(e) => update('dataFim', e.target.value)} className={inputClass} /></Field>
+                <Field label="Data de término" error={erroDatas}><input type="date" min={form.dataInicio || undefined} value={form.dataFim} onChange={(e) => update('dataFim', e.target.value)} className={inputClass} /></Field>
               </div>
             )}
 
@@ -299,7 +323,7 @@ export default function ContratoPrestacaoServicosPage() {
               <div className="col-span-2">
                 <Field label="Cidade do foro"><input type="text" value={form.cidadeForo} onChange={(e) => update('cidadeForo', e.target.value)} className={inputClass} /></Field>
               </div>
-              <Field label="UF"><input type="text" maxLength={2} value={form.ufForo} onChange={(e) => update('ufForo', e.target.value.toUpperCase())} className={inputClass} /></Field>
+              <Field label="UF"><input type="text" maxLength={2} value={form.ufForo} onChange={(e) => update('ufForo', e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))} className={inputClass} /></Field>
             </div>
             <Field label="Cidade da assinatura (opcional)"><input type="text" value={form.cidadeAssinatura} onChange={(e) => update('cidadeAssinatura', e.target.value)} className={inputClass} /></Field>
 
@@ -410,7 +434,7 @@ export default function ContratoPrestacaoServicosPage() {
 
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-6">Como usar a ferramenta</h2>
           <ol className="text-gray-600 dark:text-gray-400 list-decimal pl-5 space-y-1">
-            <li>Preencha os dados completos do contratante (quem está pagando pelo serviço).</li>
+            <li>Preencha os dados completos do contratante (quem está pagando pelo serviço). Se for empresa, digite o CNPJ e clique em &quot;Buscar&quot; para preencher a razão social e o endereço automaticamente. O formulário valida os dígitos do CPF e do CNPJ, inclusive no novo formato alfanumérico.</li>
             <li>Preencha os dados completos da contratada (quem vai prestar o serviço).</li>
             <li>Descreva detalhadamente o objeto do contrato.</li>
             <li>Defina valor, forma de pagamento e prazo.</li>
@@ -441,17 +465,5 @@ export default function ContratoPrestacaoServicosPage() {
         </div>
       </div>
     </>
-  );
-}
-
-const inputClass =
-  'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{label}</span>
-      {children}
-    </label>
   );
 }

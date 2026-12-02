@@ -4,6 +4,8 @@ import './globals.css';
 import { ThemeProvider } from './components/ThemeProvider';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { OG_IMAGE } from './components/seo';
+import { ANO_REFERENCIA } from './data/mei';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const plusJakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-plus-jakarta', display: 'swap' });
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
     template: '%s | DocsMEI',
   },
   description:
-    'Documentos profissionais grátis para MEI e autônomos: orçamentos, contratos de prestação de serviços e locação, declarações, procurações e calculadora DAS-MEI 2026.',
+    `Documentos profissionais grátis para MEI e autônomos: orçamentos, contratos de prestação de serviços e locação, declarações, procurações e calculadora DAS-MEI ${ANO_REFERENCIA}.`,
   keywords: [
     'documentos para mei',
     'modelo de orçamento',
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
     'contrato de locação',
     'declaração de residência',
     'procuração simples',
-    'das mei 2026',
+    `das mei ${ANO_REFERENCIA}`,
     'gerador de documentos grátis',
     'modelo de contrato',
     'autônomo',
@@ -37,22 +39,15 @@ export const metadata: Metadata = {
     siteName: 'DocsMEI',
     title: 'DocsMEI - Documentos e Contratos para MEI Online Grátis',
     description:
-      'Crie orçamentos, contratos, declarações e procurações em PDF. Calculadora DAS-MEI 2026. 100% grátis e processado no seu navegador.',
-    images: [
-      {
-        url: 'https://docsmei.com/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'DocsMEI - Documentos para MEI e autônomos',
-      },
-    ],
+      `Crie orçamentos, contratos, declarações e procurações em PDF. Calculadora DAS-MEI ${ANO_REFERENCIA}. 100% grátis e processado no seu navegador.`,
+    images: [OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'DocsMEI - Documentos e Contratos para MEI Online Grátis',
     description:
-      'Crie orçamentos, contratos, declarações e procurações em PDF. Calculadora DAS-MEI 2026. Grátis.',
-    images: ['https://docsmei.com/og-image.jpg'],
+      `Crie orçamentos, contratos, declarações e procurações em PDF. Calculadora DAS-MEI ${ANO_REFERENCIA}. Grátis.`,
+    images: [OG_IMAGE.url],
   },
   alternates: {
     canonical: 'https://docsmei.com',

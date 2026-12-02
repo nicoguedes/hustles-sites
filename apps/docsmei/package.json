@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "fetch:data": "node scripts/fetch-salario-minimo.mjs && node scripts/fetch-feriados.mjs",
+    "prebuild": "node scripts/fetch-salario-minimo.mjs && node scripts/fetch-feriados.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

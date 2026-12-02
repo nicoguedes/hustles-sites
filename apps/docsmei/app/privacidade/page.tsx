@@ -1,17 +1,14 @@
 import type { Metadata } from 'next';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { pageMetadata } from '../components/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/privacidade',
   title: 'Política de Privacidade',
   description:
-    'Política de Privacidade do DocsMEI. Saiba como tratamos seus dados, processamento client-side, cookies do AdSense e seus direitos sob a LGPD.',
-  alternates: { canonical: 'https://docsmei.com/privacidade' },
-  openGraph: {
-    title: 'Política de Privacidade - DocsMEI',
-    description: 'Como o DocsMEI trata seus dados e respeita sua privacidade.',
-    url: 'https://docsmei.com/privacidade',
-  },
-};
+    'Política de Privacidade do DocsMEI. Saiba como tratamos seus dados, processamento no navegador, consultas opcionais de CNPJ/CEP, cookies do AdSense e seus direitos sob a LGPD.',
+  ogTitle: 'Política de Privacidade - DocsMEI',
+});
 
 export default function PrivacidadePage() {
   return (
@@ -22,7 +19,7 @@ export default function PrivacidadePage() {
         Política de Privacidade
       </h1>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-8">
-        Última atualização: 13 de abril de 2026
+        Última atualização: 2 de dezembro de 2026
       </p>
 
       <div className="prose prose-gray dark:prose-invert max-w-none space-y-5">
@@ -43,10 +40,19 @@ export default function PrivacidadePage() {
           pdf-lib diretamente no navegador e baixados localmente.
         </p>
         <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-          Algumas ferramentas oferecem a opção de salvar um rascunho no seu dispositivo usando o
-          localStorage do navegador. Esses rascunhos ficam apenas no seu próprio computador ou celular
+          As ferramentas salvam automaticamente um rascunho no seu dispositivo usando o
+          localStorage do navegador, para que você não perca o que digitou. Esses rascunhos ficam apenas no seu próprio computador ou celular
           e podem ser apagados a qualquer momento limpando os dados do site nas configurações do
-          navegador.
+          navegador. Em computadores compartilhados, recomendamos usar uma janela anônima.
+        </p>
+        <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+          <strong>Consultas opcionais de CNPJ e CEP.</strong> Alguns formulários têm um botão
+          &quot;Buscar&quot; ao lado do CNPJ ou do CEP. Somente quando você clica nele, o número
+          digitado (e nada mais) é enviado diretamente do seu navegador para a{' '}
+          <a href="https://brasilapi.com.br" target="_blank" rel="noopener" className="text-indigo-600 dark:text-indigo-400 hover:underline">BrasilAPI</a>,
+          um projeto público e gratuito que devolve dados cadastrais públicos (razão social e
+          endereço do CNPJ, na base aberta da Receita Federal, ou logradouro do CEP). O DocsMEI não
+          recebe nem armazena essas consultas.
         </p>
 
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mt-8">2. Informações que coletamos automaticamente</h2>
@@ -113,6 +119,7 @@ export default function PrivacidadePage() {
           <li><strong>Cloudflare Pages:</strong> hospedagem do site e CDN.</li>
           <li><strong>Google Fonts:</strong> fontes tipográficas.</li>
           <li><strong>Google AdSense:</strong> exibição de anúncios automáticos.</li>
+          <li><strong>BrasilAPI:</strong> consulta opcional de CNPJ e CEP, acionada apenas quando você clica em &quot;Buscar&quot;.</li>
         </ul>
 
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mt-8">7. Alterações desta política</h2>
