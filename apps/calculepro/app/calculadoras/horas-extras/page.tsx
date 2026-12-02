@@ -2,6 +2,13 @@
 
 import { useState, useMemo } from 'react';
 import { MoneyInput } from '@hustles/ui';
+import { calcINSS, calcIRRF, TAX_YEAR } from '@/app/data/tributos';
+
+function liquido(bruto: number) {
+  const inss = calcINSS(bruto);
+  const irrf = calcIRRF({ rendimentos: bruto, inss }).irrf;
+  return { inss, irrf, liquido: bruto - inss - irrf };
+}
 
 const fmt = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
@@ -13,12 +20,16 @@ export default function HorasExtrasPage() {
   const [horasExtras100, setHorasExtras100] = useState(0);
   const [horasNoturnas, setHorasNoturnas] = useState(0);
   const [diasUteis, setDiasUteis] = useState(22);
+  const [adicionalHE, setAdicionalHE] = useState(50);
 
   const resultado = useMemo(() => {
-    const valorHora = salario / horasMensais;
+    // Guardas contra campos vazios/zerados (evita Infinity/NaN)
+    const valorHora = horasMensais > 0 && salario > 0 ? salario / horasMensais : 0;
+    const uteis = Math.min(Math.max(diasUteis || 0, 0), 31);
+    const pctHE = Math.max(adicionalHE || 0, 50) / 100; // mínimo constitucional de 50%
 
-    // Hora extra 50% (dias úteis)
-    const valorHE50 = valorHora * 1.5;
+    // Hora extra em dias úteis (mínimo 50%, convenções podem prever mais)
+    const valorHE50 = valorHora * (1 + pctHE);
     const totalHE50 = valorHE50 * horasExtras50;
 
     // Hora extra 100% (domingos e feriados)
@@ -34,10 +45,14 @@ export default function HorasExtrasPage() {
 
     // Reflexo no DSR (Descanso Semanal Remunerado)
     // DSR = (total HE no mês / dias úteis) × domingos e feriados
-    const domingosFeriados = 30 - diasUteis;
-    const reflexoDSR = diasUteis > 0 ? (totalHorasExtras / diasUteis) * domingosFeriados : 0;
+    const domingosFeriados = Math.max(0, 30 - uteis);
+    const reflexoDSR = uteis > 0 ? (totalHorasExtras / uteis) * domingosFeriados : 0;
 
     const totalComDSR = totalHorasExtras + reflexoDSR;
+
+    // Impacto no salário líquido com as tabelas de INSS e IRRF vigentes
+    const semHE = liquido(Math.max(0, salario || 0));
+    const comHE = liquido(Math.max(0, salario || 0) + totalComDSR);
 
     return {
       valorHora,
@@ -51,8 +66,11 @@ export default function HorasExtrasPage() {
       reflexoDSR,
       domingosFeriados,
       totalComDSR,
+      pctHE,
+      semHE,
+      comHE,
     };
-  }, [salario, horasMensais, horasExtras50, horasExtras100, horasNoturnas, diasUteis]);
+  }, [salario, horasMensais, horasExtras50, horasExtras100, horasNoturnas, diasUteis, adicionalHE]);
 
   const inputClass =
     'w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
@@ -126,7 +144,7 @@ export default function HorasExtrasPage() {
             Calculadora de Horas Extras
           </h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">
-            Calcule o valor de horas extras (50% e 100%), adicional noturno e reflexos no DSR.
+            Calcule o valor de horas extras (50% e 100%), adicional noturno, reflexos no DSR e o impacto no salário líquido com as tabelas de INSS e IRRF de {TAX_YEAR}.
           </p>
         </div>
 
@@ -150,6 +168,12 @@ export default function HorasExtrasPage() {
                 Dias úteis no mês
               </label>
               <input type="number" min={15} max={26} value={diasUteis} onChange={(e) => setDiasUteis(Number(e.target.value))} className={inputClass} />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Adicional da hora extra em dias úteis (%)
+              </label>
+              <input type="number" min={50} max={150} step={5} value={adicionalHE} onChange={(e) => setAdicionalHE(Number(e.target.value))} className={inputClass} />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -186,7 +210,7 @@ export default function HorasExtrasPage() {
             {horasExtras50 > 0 && (
               <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
                 <span className="text-gray-600 dark:text-gray-400">
-                  Horas extras 50% ({horasExtras50}h × {fmt(resultado.valorHE50)})
+                  Horas extras {Math.round(resultado.pctHE * 100)}% ({horasExtras50}h × {fmt(resultado.valorHE50)})
                 </span>
                 <span className="font-medium text-gray-900 dark:text-white">{fmt(resultado.totalHE50)}</span>
               </div>
@@ -221,6 +245,23 @@ export default function HorasExtrasPage() {
               <span className="font-bold text-indigo-700 dark:text-indigo-300 text-base">Total com DSR</span>
               <span className="font-bold text-indigo-700 dark:text-indigo-300 text-base">{fmt(resultado.totalComDSR)}</span>
             </div>
+          </div>
+
+          <div className="mt-6">
+            <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-2">Impacto no salário líquido ({TAX_YEAR})</h3>
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-xl">
+                <p className="text-xs text-gray-500 dark:text-gray-400">Líquido sem horas extras</p>
+                <p className="font-bold text-gray-900 dark:text-white">{fmt(resultado.semHE.liquido)}</p>
+              </div>
+              <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-xl">
+                <p className="text-xs text-gray-500 dark:text-gray-400">Líquido com horas extras + DSR</p>
+                <p className="font-bold text-gray-900 dark:text-white">{fmt(resultado.comHE.liquido)}</p>
+              </div>
+            </div>
+            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+              Ganho líquido: {fmt(resultado.comHE.liquido - resultado.semHE.liquido)} (INSS {fmt(resultado.comHE.inss)} e IRRF {fmt(resultado.comHE.irrf)} sobre o total, sem dependentes).
+            </p>
           </div>
         </div>
 
@@ -281,7 +322,45 @@ export default function HorasExtrasPage() {
             mês: R$ 464,88 brutos, antes dos descontos de INSS e IRRF.
           </p>
 
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Banco de horas</h3>
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Qual divisor usar para encontrar o valor da hora</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            O divisor é o número de horas pagas por mês e depende da jornada semanal do contrato. Ele inclui os
+            descansos semanais remunerados, por isso não é simplesmente horas por dia × dias úteis. Os divisores
+            mais comuns são:
+          </p>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
+            <li><strong>44 horas semanais:</strong> divisor 220 (jornada padrão da CLT)</li>
+            <li><strong>40 horas semanais:</strong> divisor 200</li>
+            <li><strong>36 horas semanais:</strong> divisor 180 (comum em escalas 12x36 e na saúde)</li>
+            <li><strong>30 horas semanais:</strong> divisor 150 (bancários, operadores de telemarketing)</li>
+          </ul>
+          <p className="text-gray-600 dark:text-gray-400">
+            Com salário de R$ 3.000 e jornada de 40 horas, a hora normal vale R$ 3.000 ÷ 200 = R$ 15,00, a hora
+            extra a 50% vale R$ 22,50 e a hora a 100% vale R$ 30,00. Usar o divisor errado é um dos erros mais
+            comuns em cálculos de horas extras e pode gerar diferenças significativas ao longo dos meses.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Horas extras, INSS e Imposto de Renda em {TAX_YEAR}</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            As horas extras e o reflexo no DSR somam-se ao salário do mês e sofrem os mesmos descontos: INSS
+            progressivo (7,5% a 14%, até o teto) e IRRF. Em {TAX_YEAR}, a Lei 15.270/2025 zerou o IR de quem tem
+            rendimentos tributáveis de até R$ 5.000 por mês e reduziu o imposto até R$ 7.350. Isso significa que
+            horas extras podem fazer o salário ultrapassar o limite de isenção: quem ganha R$ 4.800 e recebe
+            R$ 500 de horas extras passa a ter R$ 5.300 de rendimentos e volta a pagar uma parte do IR. Por isso a
+            calculadora mostra o ganho líquido real das horas extras, já com INSS e IRRF calculados pelas tabelas
+            vigentes, e não apenas o valor bruto.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Hora noturna reduzida</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Para o trabalhador urbano, a hora noturna (das 22h às 5h) tem 52 minutos e 30 segundos (art. 73, §1º,
+            da CLT). Assim, quem trabalha das 22h às 5h cumpre 7 horas no relógio, mas recebe por 8 horas, todas com
+            adicional mínimo de 20%. Se essas horas também forem extras, o adicional noturno incide sobre a hora já
+            acrescida do percentual de hora extra. Para trabalhadores rurais as regras são diferentes: o adicional
+            é de 25% e o horário noturno varia entre lavoura (21h às 5h) e pecuária (20h às 4h).
+          </p>
+
+<h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Banco de horas</h3>
           <p className="text-gray-600 dark:text-gray-400">
             A CLT permite a adoção do regime de banco de horas, no qual as horas extras são
             compensadas com folgas em vez de serem pagas em dinheiro. Existem duas modalidades:

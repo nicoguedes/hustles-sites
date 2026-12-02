@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/app/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Calculadora de Porcentagem Online — Grátis e Fácil',
+export const metadata: Metadata = pageMetadata({
+  path: '/calculadoras/porcentagem',
+  title: 'Calculadora de Porcentagem Online: Quanto é X% de Y?',
   description:
-    'Calcule porcentagem facilmente: quanto é X% de Y, aumento e desconto percentual, diferença entre valores e regra de três. Resultado instantâneo.',
+    'Calcule porcentagem em segundos: quanto é X% de um valor, X é quantos % de Y, aumento, desconto e variação percentual. Fórmulas e exemplos. Grátis.',
   keywords: [
     'calculadora de porcentagem',
     'calcular porcentagem',
@@ -15,13 +17,7 @@ export const metadata: Metadata = {
     'diferença percentual',
     'porcentagem de um valor',
   ],
-  openGraph: {
-    type: 'website',
-    title: 'Calculadora de Porcentagem Online — Grátis e Fácil',
-    description: 'Calcule porcentagem: X% de Y, aumento, desconto e mais. Gratuito.',
-    url: 'https://calculepro.com.br/calculadoras/porcentagem',
-  },
-};
+});
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

@@ -1,34 +1,65 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/app/lib/seo';
+import {
+  calcINSS,
+  fmtBRL,
+  INSS_TETO,
+  IR_DEDUCAO_DEPENDENTE,
+  IR_DESCONTO_SIMPLIFICADO,
+  IR_REDUCAO,
+  SALARIO_MINIMO,
+  TAX_YEAR,
+} from '@/app/data/tributos';
+
+const homeFaq = [
+  {
+    q: 'As calculadoras do CalculePro estão atualizadas para 2026?',
+    a: `Sim. As calculadoras trabalhistas usam o salário mínimo de ${fmtBRL(SALARIO_MINIMO)}, a tabela do INSS de 2026 (teto de ${fmtBRL(INSS_TETO)}) e o IRRF com a redução da Lei 15.270/2025, que zera o imposto para rendimentos de até ${fmtBRL(IR_REDUCAO.limiteIsencao)} por mês.`,
+  },
+  {
+    q: 'O CalculePro é realmente gratuito?',
+    a: 'Sim. Todas as calculadoras são gratuitas, sem limite de uso e sem cadastro. O site é mantido por anúncios exibidos pelo Google AdSense.',
+  },
+  {
+    q: 'Meus dados salariais são enviados para algum servidor?',
+    a: 'Não. Todos os cálculos acontecem no seu próprio navegador. Os valores digitados não são enviados nem armazenados em servidores do CalculePro.',
+  },
+  {
+    q: 'Posso usar o resultado da rescisão para conferir o TRCT da empresa?',
+    a: 'Sim, como conferência. A calculadora de rescisão usa as datas de admissão e desligamento, o aviso prévio proporcional e as regras de INSS e IRRF vigentes. Diferenças podem surgir por médias de horas extras, convenções coletivas ou descontos específicos; em caso de dúvida, procure o sindicato ou um advogado trabalhista.',
+  },
+  {
+    q: 'Com que frequência as tabelas são atualizadas?',
+    a: 'As tabelas legais (INSS, IRRF e salário mínimo) são revisadas sempre que o governo publica novos valores, normalmente em janeiro. As taxas de mercado usadas na calculadora de juros compostos (Selic, CDI, IPCA e poupança) são atualizadas automaticamente a partir do Banco Central a cada nova publicação do site.',
+  },
+];
 
 export const metadata: Metadata = {
-  title: 'CalculePro - Calculadoras Online Gratuitas',
-  description:
-    'Calculadoras online gratuitas: salário líquido, rescisão trabalhista, férias, horas extras, porcentagem e IMC. Resultados precisos e atualizados para 2025.',
-  keywords: [
-    'calculadora online grátis',
-    'calculadoras trabalhistas',
-    'calculadora salário líquido',
-    'calculadora rescisão',
-    'calculadora férias',
-    'calculadora horas extras',
-    'calculadora motorista app',
-    'custo por km uber',
-  ],
-  openGraph: {
-    type: 'website',
+  ...pageMetadata({
+    path: '/',
     title: 'CalculePro - Calculadoras Online Gratuitas',
     description:
-      'Calculadoras online gratuitas para o dia a dia. Precisas e atualizadas.',
-    url: 'https://calculepro.com.br',
-    images: [{ url: 'https://calculepro.com.br/og-image.jpg', width: 1200, height: 630, alt: 'CalculePro - Calculadoras Online Gratuitas' }],
-  },
+      'Calculadoras online gratuitas: salário líquido, rescisão trabalhista, férias, horas extras, juros compostos, porcentagem e IMC. Tabelas de INSS e IRRF atualizadas para 2026.',
+    keywords: [
+      'calculadora online grátis',
+      'calculadoras trabalhistas',
+      'calculadora salário líquido',
+      'calculadora rescisão',
+      'calculadora férias',
+      'calculadora horas extras',
+      'calculadora motorista app',
+      'custo por km uber',
+    ],
+    ogDescription: 'Calculadoras online gratuitas para o dia a dia. Precisas e atualizadas para 2026.',
+  }),
+  title: { absolute: 'CalculePro - Calculadoras Online Gratuitas' },
 };
 
 const tools = [
   {
     title: 'Calculadora de Salário Líquido',
     description:
-      'Calcule seu salário líquido com desconto de INSS e IRRF. Tabelas atualizadas para 2025.',
+      'Calcule seu salário líquido com desconto de INSS e IRRF. Tabelas de 2026 com a isenção do IR até R$ 5.000.',
     href: '/calculadoras/salario-liquido',
     icon: (
       <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -137,6 +168,20 @@ const tools = [
 export default function HomePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: homeFaq.map((f) => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: { '@type': 'Answer', text: f.a },
+            })),
+          }),
+        }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -292,7 +337,7 @@ export default function HomePage() {
           <p className="text-gray-600 dark:text-gray-400">
             A legislação trabalhista brasileira garante diversos direitos aos trabalhadores com carteira
             assinada, mas os cálculos envolvidos podem ser complexos. O INSS utiliza tabela progressiva com
-            alíquotas de 7,5% a 14%, o IRRF tem cinco faixas de tributação, e a rescisão trabalhista envolve
+            alíquotas de 7,5% a 14%, o IRRF tem cinco faixas de tributação e, desde 2026, um redutor que isenta quem ganha até R$ 5.000, e a rescisão trabalhista envolve
             múltiplas variáveis como saldo de salário, 13º proporcional, férias + 1/3, aviso prévio e FGTS.
             O CalculePro automatiza todos esses cálculos para que você tenha resultados confiáveis em segundos.
           </p>
@@ -323,7 +368,26 @@ export default function HomePage() {
             </li>
           </ul>
 
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-8">
+            Como funciona
+          </h3>
+          <ol className="text-gray-600 dark:text-gray-400 list-decimal pl-5 space-y-2">
+            <li><strong>Escolha a calculadora</strong> que resolve a sua dúvida: <a href="/calculadoras/salario-liquido" className="text-indigo-600 dark:text-indigo-400 hover:underline">salário líquido</a>, <a href="/calculadoras/rescisao-trabalhista" className="text-indigo-600 dark:text-indigo-400 hover:underline">rescisão</a>, <a href="/calculadoras/ferias" className="text-indigo-600 dark:text-indigo-400 hover:underline">férias</a>, <a href="/calculadoras/horas-extras" className="text-indigo-600 dark:text-indigo-400 hover:underline">horas extras</a> ou <a href="/calculadoras/juros-compostos" className="text-indigo-600 dark:text-indigo-400 hover:underline">juros compostos</a>.</li>
+            <li><strong>Preencha os dados</strong> do seu caso, como salário, datas, dependentes ou taxa de juros. Nada é enviado para servidores.</li>
+            <li><strong>Veja o resultado detalhado</strong> na hora, linha por linha, com a explicação das regras e das tabelas usadas logo abaixo de cada ferramenta.</li>
+          </ol>
+
           <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-8">
+            Tabelas trabalhistas de {TAX_YEAR} em resumo
+          </h3>
+          <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-2">
+            <li><strong>Salário mínimo:</strong> {fmtBRL(SALARIO_MINIMO)} por mês (Decreto 12.797/2025).</li>
+            <li><strong>INSS:</strong> alíquotas progressivas de 7,5% a 14%, com teto de {fmtBRL(INSS_TETO)} e desconto máximo de {fmtBRL(calcINSS(INSS_TETO))} para empregados.</li>
+            <li><strong>Imposto de Renda:</strong> imposto zerado para rendimentos de até {fmtBRL(IR_REDUCAO.limiteIsencao)} por mês e redução parcial até {fmtBRL(IR_REDUCAO.limiteReducao)} (Lei 15.270/2025). Dedução de {fmtBRL(IR_DEDUCAO_DEPENDENTE)} por dependente ou desconto simplificado de {fmtBRL(IR_DESCONTO_SIMPLIFICADO)}.</li>
+            <li><strong>FGTS:</strong> depósito de 8% do salário pelo empregador e multa de 40% na demissão sem justa causa (20% no acordo).</li>
+          </ul>
+
+<h3 className="text-xl font-bold text-gray-900 dark:text-white mt-8">
             Privacidade e segurança
           </h3>
           <p className="text-gray-600 dark:text-gray-400">
@@ -341,6 +405,18 @@ export default function HomePage() {
             coletivas, acordos sindicais ou situações específicas. Para decisões financeiras ou
             trabalhistas importantes, recomendamos sempre consultar um contador ou advogado trabalhista.
           </p>
+
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mt-8">
+            Perguntas frequentes
+          </h3>
+          <div className="space-y-4 mt-4">
+            {homeFaq.map((f) => (
+              <details key={f.q} className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+                <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">{f.q}</summary>
+                <p className="mt-2 text-gray-600 dark:text-gray-400">{f.a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
     </>

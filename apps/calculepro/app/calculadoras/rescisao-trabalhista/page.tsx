@@ -1,12 +1,11 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { calcINSS, calcIRRF, IR_DEDUCAO_DEPENDENTE, MoneyInput } from '@hustles/ui';
+import { MoneyInput } from '@hustles/ui';
+import { fmtBRL as fmt } from '@/app/data/tributos';
+import { calcularRescisao, type AvisoPrevio, type TipoRescisao } from '@/app/lib/rescisao';
 
-const fmt = (v: number) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
-
-type TipoRescisao = 'sem-justa-causa' | 'pedido-demissao' | 'acordo' | 'justa-causa';
+const brl = (v: number) => fmt(v).replace(/\u00a0/g, ' ');
 
 const tiposRescisao: { value: TipoRescisao; label: string }[] = [
   { value: 'sem-justa-causa', label: 'Demissão sem justa causa' },
@@ -15,101 +14,41 @@ const tiposRescisao: { value: TipoRescisao; label: string }[] = [
   { value: 'justa-causa', label: 'Demissão por justa causa' },
 ];
 
+// Exemplo do texto, calculado pelas mesmas regras da calculadora
+const EXEMPLO = calcularRescisao({
+  salario: 5000,
+  admissao: '2023-03-01',
+  desligamento: '2026-11-15',
+  tipo: 'sem-justa-causa',
+  aviso: 'indenizado',
+  feriasVencidas: false,
+  saldoFGTS: 10000,
+  dependentes: 0,
+});
+
 export default function RescisaoPage() {
   const [salario, setSalario] = useState(5000);
   const [tipo, setTipo] = useState<TipoRescisao>('sem-justa-causa');
-  const [mesesTrabalhados, setMesesTrabalhados] = useState(24);
-  const [diasTrabalhados, setDiasTrabalhados] = useState(15);
-  const [mesesFerias, setMesesFerias] = useState(8);
+  // Datas padrão fixas (não usar new Date() aqui para evitar divergência de hidratação)
+  const [admissao, setAdmissao] = useState('2023-03-01');
+  const [desligamento, setDesligamento] = useState('2026-11-15');
+  const [aviso, setAviso] = useState<AvisoPrevio>('indenizado');
   const [feriasVencidas, setFeriasVencidas] = useState(false);
   const [saldoFGTS, setSaldoFGTS] = useState(10000);
   const [dependentes, setDependentes] = useState(0);
-  const [avisoPrevioCumprido, setAvisoPrevioCumprido] = useState(false);
 
-  const resultado = useMemo(() => {
-    const salarioDia = salario / 30;
+  const avisoEfetivo: AvisoPrevio =
+    tipo === 'pedido-demissao'
+      ? aviso === 'nao-cumprido' ? 'nao-cumprido' : 'trabalhado'
+      : tipo === 'justa-causa'
+      ? 'trabalhado'
+      : aviso === 'nao-cumprido' ? 'indenizado' : aviso;
 
-    // Saldo de salário
-    const saldoSalario = salarioDia * diasTrabalhados;
-
-    // 13º proporcional
-    const meses13 = tipo === 'justa-causa' ? 0 : Math.min(mesesTrabalhados % 12 || 12, 12);
-    const decimoTerceiro = (salario / 12) * meses13;
-
-    // Férias proporcionais + 1/3
-    const temFerias = tipo !== 'justa-causa';
-    const feriasProporcionais = temFerias ? (salario / 12) * mesesFerias : 0;
-    const tercoFerias = feriasProporcionais / 3;
-
-    // Férias vencidas + 1/3
-    const feriasVencidasValor = feriasVencidas ? salario : 0;
-    const tercoFeriasVencidas = feriasVencidasValor / 3;
-
-    // Aviso prévio (proporcional: 30 dias + 3 dias por ano trabalhado, máx 90 dias)
-    const anosTrabalhados = Math.floor(mesesTrabalhados / 12);
-    const diasAvisoPrevio = Math.min(30 + anosTrabalhados * 3, 90);
-    let avisoPrevio = 0;
-    if (tipo === 'sem-justa-causa' && !avisoPrevioCumprido) {
-      avisoPrevio = salarioDia * diasAvisoPrevio;
-    } else if (tipo === 'acordo' && !avisoPrevioCumprido) {
-      avisoPrevio = (salarioDia * diasAvisoPrevio) * 0.5;
-    }
-
-    // Multa FGTS
-    let multaFGTS = 0;
-    if (tipo === 'sem-justa-causa') {
-      multaFGTS = saldoFGTS * 0.4;
-    } else if (tipo === 'acordo') {
-      multaFGTS = saldoFGTS * 0.2;
-    }
-
-    // Saque FGTS
-    let saqueFGTS = 0;
-    if (tipo === 'sem-justa-causa') {
-      saqueFGTS = saldoFGTS;
-    } else if (tipo === 'acordo') {
-      saqueFGTS = saldoFGTS * 0.8;
-    }
-
-    // Total bruto
-    const totalBruto =
-      saldoSalario +
-      decimoTerceiro +
-      feriasProporcionais +
-      tercoFerias +
-      feriasVencidasValor +
-      tercoFeriasVencidas +
-      avisoPrevio +
-      multaFGTS;
-
-    // Descontos (INSS e IRRF sobre saldo salário + 13º)
-    const baseINSS = saldoSalario;
-    const inss = calcINSS(baseINSS);
-    const baseIR = saldoSalario + decimoTerceiro - inss - IR_DEDUCAO_DEPENDENTE * dependentes;
-    const irrf = calcIRRF(Math.max(0, baseIR));
-
-    const totalDescontos = inss + irrf;
-    const totalLiquido = totalBruto - totalDescontos;
-
-    return {
-      saldoSalario,
-      decimoTerceiro,
-      meses13,
-      feriasProporcionais,
-      tercoFerias,
-      feriasVencidasValor,
-      tercoFeriasVencidas,
-      avisoPrevio,
-      diasAvisoPrevio,
-      multaFGTS,
-      saqueFGTS,
-      totalBruto,
-      inss,
-      irrf,
-      totalDescontos,
-      totalLiquido,
-    };
-  }, [salario, tipo, mesesTrabalhados, diasTrabalhados, mesesFerias, feriasVencidas, saldoFGTS, dependentes, avisoPrevioCumprido]);
+  const resultado = useMemo(
+    () =>
+      calcularRescisao({ salario, admissao, desligamento, tipo, aviso: avisoEfetivo, feriasVencidas, saldoFGTS, dependentes }),
+    [salario, admissao, desligamento, tipo, avisoEfetivo, feriasVencidas, saldoFGTS, dependentes],
+  );
 
   const inputClass =
     'w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
@@ -218,21 +157,40 @@ export default function RescisaoPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Meses trabalhados (total)
+                Data de admissão
               </label>
-              <input type="number" min={1} max={480} value={mesesTrabalhados} onChange={(e) => setMesesTrabalhados(Number(e.target.value))} className={inputClass} />
+              <input type="date" value={admissao} onChange={(e) => setAdmissao(e.target.value)} className={inputClass} />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Dias trabalhados no mês atual
+                Data de desligamento (último dia trabalhado)
               </label>
-              <input type="number" min={0} max={30} value={diasTrabalhados} onChange={(e) => setDiasTrabalhados(Number(e.target.value))} className={inputClass} />
+              <input type="date" value={desligamento} onChange={(e) => setDesligamento(e.target.value)} className={inputClass} />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Meses de férias proporcionais (0-12)
+                Aviso prévio
               </label>
-              <input type="number" min={0} max={12} value={mesesFerias} onChange={(e) => setMesesFerias(Number(e.target.value))} className={inputClass} />
+              <select
+                value={avisoEfetivo}
+                onChange={(e) => setAviso(e.target.value as AvisoPrevio)}
+                disabled={tipo === 'justa-causa'}
+                className={inputClass}
+              >
+                {tipo === 'pedido-demissao' ? (
+                  <>
+                    <option value="trabalhado">Cumprido (trabalhado)</option>
+                    <option value="nao-cumprido">Não cumprido (desconto de 30 dias)</option>
+                  </>
+                ) : tipo === 'justa-causa' ? (
+                  <option value="trabalhado">Não se aplica</option>
+                ) : (
+                  <>
+                    <option value="indenizado">Indenizado (pago pela empresa)</option>
+                    <option value="trabalhado">Trabalhado</option>
+                  </>
+                )}
+              </select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -244,29 +202,32 @@ export default function RescisaoPage() {
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Dependentes (IR)
               </label>
-              <input type="number" min={0} max={10} value={dependentes} onChange={(e) => setDependentes(Number(e.target.value))} className={inputClass} />
+              <input type="number" min={0} max={10} value={dependentes} onChange={(e) => setDependentes(Math.max(0, Math.floor(Number(e.target.value) || 0)))} className={inputClass} />
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-4">
             <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
               <input type="checkbox" checked={feriasVencidas} onChange={(e) => setFeriasVencidas(e.target.checked)} className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
-              Possui férias vencidas
+              Possui um período de férias vencidas (não gozadas)
             </label>
-            {(tipo === 'sem-justa-causa' || tipo === 'acordo') && (
-              <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
-                <input type="checkbox" checked={avisoPrevioCumprido} onChange={(e) => setAvisoPrevioCumprido(e.target.checked)} className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
-                Aviso prévio cumprido
-              </label>
-            )}
           </div>
         </div>
 
         {/* Results */}
+        {resultado.erro !== null ? (
+          <div className="bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-300 rounded-2xl border border-red-200 dark:border-red-800 p-6 mb-6 text-sm">
+            {resultado.erro}
+          </div>
+        ) : (
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Resultado da Rescisão</h2>
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Resultado da Rescisão</h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+            Tempo de serviço: {resultado.anos} {resultado.anos === 1 ? 'ano completo' : 'anos completos'}
+            {resultado.avisoProjetado ? ` · aviso indenizado projetado em ${Math.round(resultado.diasAvisoPagos)} dias para 13º e férias` : ''}
+          </p>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-              <span className="text-gray-600 dark:text-gray-400">Saldo de salário ({diasTrabalhados} dias)</span>
+              <span className="text-gray-600 dark:text-gray-400">Saldo de salário ({resultado.diasSaldo} dias)</span>
               <span className="font-medium text-gray-900 dark:text-white">{fmt(resultado.saldoSalario)}</span>
             </div>
             {resultado.decimoTerceiro > 0 && (
@@ -276,16 +237,16 @@ export default function RescisaoPage() {
               </div>
             )}
             {resultado.feriasProporcionais > 0 && (
-              <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-                <span className="text-gray-600 dark:text-gray-400">Férias proporcionais ({mesesFerias}/12 avos)</span>
-                <span className="font-medium text-gray-900 dark:text-white">{fmt(resultado.feriasProporcionais)}</span>
-              </div>
-            )}
-            {resultado.tercoFerias > 0 && (
-              <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-                <span className="text-gray-600 dark:text-gray-400">1/3 de férias proporcionais</span>
-                <span className="font-medium text-gray-900 dark:text-white">{fmt(resultado.tercoFerias)}</span>
-              </div>
+              <>
+                <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+                  <span className="text-gray-600 dark:text-gray-400">Férias proporcionais ({resultado.mesesFerias}/12 avos)</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{fmt(resultado.feriasProporcionais)}</span>
+                </div>
+                <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+                  <span className="text-gray-600 dark:text-gray-400">1/3 de férias proporcionais</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{fmt(resultado.tercoFerias)}</span>
+                </div>
+              </>
             )}
             {resultado.feriasVencidasValor > 0 && (
               <>
@@ -302,17 +263,9 @@ export default function RescisaoPage() {
             {resultado.avisoPrevio > 0 && (
               <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
                 <span className="text-gray-600 dark:text-gray-400">
-                  Aviso prévio indenizado ({resultado.diasAvisoPrevio} dias{tipo === 'acordo' ? ' × 50%' : ''})
+                  Aviso prévio indenizado ({resultado.diasAviso} dias{tipo === 'acordo' ? ' × 50%' : ''})
                 </span>
                 <span className="font-medium text-gray-900 dark:text-white">{fmt(resultado.avisoPrevio)}</span>
-              </div>
-            )}
-            {resultado.multaFGTS > 0 && (
-              <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-                <span className="text-gray-600 dark:text-gray-400">
-                  Multa FGTS ({tipo === 'acordo' ? '20%' : '40%'})
-                </span>
-                <span className="font-medium text-gray-900 dark:text-white">{fmt(resultado.multaFGTS)}</span>
               </div>
             )}
 
@@ -322,27 +275,44 @@ export default function RescisaoPage() {
             </div>
 
             <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-              <span className="text-red-500">(-) INSS</span>
+              <span className="text-red-500">(-) INSS (saldo de salário e 13º)</span>
               <span className="text-red-500">{fmt(resultado.inss)}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-              <span className="text-red-500">(-) IRRF</span>
+              <span className="text-red-500">(-) IRRF (saldo de salário e 13º)</span>
               <span className="text-red-500">{fmt(resultado.irrf)}</span>
             </div>
+            {resultado.descontoAviso > 0 && (
+              <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+                <span className="text-red-500">(-) Aviso prévio não cumprido (30 dias)</span>
+                <span className="text-red-500">{fmt(resultado.descontoAviso)}</span>
+              </div>
+            )}
 
             <div className="flex justify-between py-3 bg-indigo-50 dark:bg-indigo-950 rounded-xl px-4 mt-2">
-              <span className="font-bold text-indigo-700 dark:text-indigo-300 text-base">Total líquido da rescisão</span>
+              <span className="font-bold text-indigo-700 dark:text-indigo-300 text-base">Total líquido a receber da empresa</span>
               <span className="font-bold text-indigo-700 dark:text-indigo-300 text-base">{fmt(resultado.totalLiquido)}</span>
             </div>
 
-            {resultado.saqueFGTS > 0 && (
-              <div className="flex justify-between py-3 bg-green-50 dark:bg-green-950 rounded-xl px-4 mt-2">
-                <span className="font-bold text-green-700 dark:text-green-300">Saque FGTS ({tipo === 'acordo' ? '80%' : '100%'})</span>
-                <span className="font-bold text-green-700 dark:text-green-300">{fmt(resultado.saqueFGTS)}</span>
+            {resultado.totalFGTS > 0 && (
+              <div className="bg-green-50 dark:bg-green-950 rounded-xl px-4 py-3 mt-2 space-y-1">
+                <div className="flex justify-between text-green-700 dark:text-green-300 text-xs">
+                  <span>Saldo FGTS + depósito do mês da rescisão ({fmt(resultado.depositoRescisao)}){tipo === 'acordo' ? ' × 80%' : ''}</span>
+                  <span>{fmt(resultado.saqueSaldo)}</span>
+                </div>
+                <div className="flex justify-between text-green-700 dark:text-green-300 text-xs">
+                  <span>Multa do FGTS ({tipo === 'acordo' ? '20%' : '40%'}), depositada na conta vinculada</span>
+                  <span>{fmt(resultado.multaFGTS)}</span>
+                </div>
+                <div className="flex justify-between font-bold text-green-700 dark:text-green-300">
+                  <span>Total disponível para saque no FGTS</span>
+                  <span>{fmt(resultado.totalFGTS)}</span>
+                </div>
               </div>
             )}
           </div>
         </div>
+        )}
 
         {/* SEO Content */}
         <div className="prose prose-gray dark:prose-invert max-w-none mt-10">
@@ -394,15 +364,39 @@ export default function RescisaoPage() {
 
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Exemplo prático: rescisão sem justa causa</h3>
           <p className="text-gray-600 dark:text-gray-400">
-            Um trabalhador com salário de R$ 5.000, 24 meses de empresa, 15 dias trabalhados no
-            último mês, 8 meses de férias proporcionais e R$ 10.000 de saldo FGTS teria direito a:
-            saldo de salário (R$ 2.500), 13º proporcional de 12/12 (R$ 5.000, pois completou o ciclo),
-            férias proporcionais de 8/12 (R$ 3.333 + R$ 1.111 de 1/3), aviso prévio indenizado de
-            36 dias (R$ 6.000), multa de 40% do FGTS (R$ 4.000) e saque integral do FGTS (R$ 10.000).
-            O total bruto seria de aproximadamente R$ 21.944, sujeito a descontos de INSS e IRRF.
+            Um trabalhador com salário de R$ 5.000, admitido em 01/03/2023 e demitido sem justa causa em
+            15/11/2026 com aviso prévio indenizado e R$ 10.000 de saldo no FGTS, tem 3 anos completos de empresa
+            e, portanto, {EXEMPLO.erro === null ? EXEMPLO.diasAviso : 39} dias de aviso prévio. Como o aviso indenizado projeta o contrato até 24/12/2026,
+            ele recebe: saldo de salário de 15 dias ({brl(EXEMPLO.erro === null ? EXEMPLO.saldoSalario : 0)}), 13º proporcional de
+            {' '}{EXEMPLO.erro === null ? EXEMPLO.meses13 : 0}/12 ({brl(EXEMPLO.erro === null ? EXEMPLO.decimoTerceiro : 0)}), férias proporcionais de
+            {' '}{EXEMPLO.erro === null ? EXEMPLO.mesesFerias : 0}/12 com 1/3 ({brl(EXEMPLO.erro === null ? EXEMPLO.feriasProporcionais + EXEMPLO.tercoFerias : 0)}) e aviso
+            prévio indenizado ({brl(EXEMPLO.erro === null ? EXEMPLO.avisoPrevio : 0)}). O total bruto é de
+            {' '}{brl(EXEMPLO.erro === null ? EXEMPLO.totalBruto : 0)}; com INSS e IRRF sobre o saldo de salário e o 13º, o líquido fica em
+            {' '}{brl(EXEMPLO.erro === null ? EXEMPLO.totalLiquido : 0)}. Além disso, pode sacar {brl(EXEMPLO.erro === null ? EXEMPLO.totalFGTS : 0)} do FGTS
+            (saldo, depósito do mês da rescisão e multa de 40%).
           </p>
 
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Prazos para pagamento</h3>
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Como contamos os avos de 13º e férias</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            O 13º proporcional considera os meses do ano do desligamento: cada mês com 15 dias ou mais de
+            trabalho vale 1/12 (Lei 4.090/1962). As férias proporcionais contam a partir do último aniversário de
+            admissão (início do período aquisitivo), e a fração de 15 dias ou mais também vale 1/12 (art. 146 da
+            CLT). Quando o aviso prévio é indenizado, o contrato é projetado pelos dias de aviso (art. 487, §1º, da
+            CLT e OJ 82 do TST), o que pode acrescentar um ou mais avos. Por isso a calculadora pede as datas de
+            admissão e desligamento, em vez de apenas o número de meses trabalhados.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">INSS e Imposto de Renda na rescisão</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Nem todas as verbas rescisórias sofrem descontos. O saldo de salário e o 13º proporcional têm INSS e
+            IRRF, calculados separadamente (o 13º tem tributação exclusiva). Já o aviso prévio indenizado, as
+            férias indenizadas (vencidas e proporcionais) com o terço constitucional e a multa do FGTS são isentos
+            de INSS e de Imposto de Renda. Em 2026, a redução da Lei 15.270/2025 também se aplica ao saldo de
+            salário e ao 13º: se cada parcela não passar de R$ 5.000, o IRRF dela é zerado. Os depósitos de FGTS
+            do mês da rescisão (8% sobre saldo de salário, 13º e aviso indenizado) entram na base da multa.
+          </p>
+
+<h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Prazos para pagamento</h3>
           <p className="text-gray-600 dark:text-gray-400">
             Conforme o art. 477 da CLT (alterado pela reforma trabalhista), o empregador tem até
             10 dias corridos a partir do término do contrato para efetuar o pagamento das verbas

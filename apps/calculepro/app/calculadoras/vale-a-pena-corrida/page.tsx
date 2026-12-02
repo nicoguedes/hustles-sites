@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { createWorker, type Worker } from 'tesseract.js';
 import { MoneyInput } from '@hustles/ui';
+import { FUEL_DEFAULTS, FUEL_PERIOD_LABEL } from '@/app/data/fuel';
 
 const fmt = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
@@ -107,7 +108,7 @@ function parseScreenshot(text: string): OcrResult {
 export default function ValeAPenaCorridaPage() {
   // Veículo
   const [combustivel, setCombustivel] = useState<Combustivel>('gasolina');
-  const [precoCombustivel, setPrecoCombustivel] = useState(5.89);
+  const [precoCombustivel, setPrecoCombustivel] = useState(FUEL_DEFAULTS.gasolina);
   const [consumoKm, setConsumoKm] = useState(12);
 
   // Custos fixos mensais
@@ -696,9 +697,9 @@ export default function ValeAPenaCorridaPage() {
                         key={c}
                         onClick={() => {
                           setCombustivel(c);
-                          if (c === 'gasolina') { setPrecoCombustivel(5.89); setConsumoKm(12); }
-                          if (c === 'etanol') { setPrecoCombustivel(3.99); setConsumoKm(8); }
-                          if (c === 'gnv') { setPrecoCombustivel(4.39); setConsumoKm(14); }
+                          if (c === 'gasolina') { setPrecoCombustivel(FUEL_DEFAULTS.gasolina); setConsumoKm(12); }
+                          if (c === 'etanol') { setPrecoCombustivel(FUEL_DEFAULTS.etanol); setConsumoKm(8); }
+                          if (c === 'gnv') { setPrecoCombustivel(FUEL_DEFAULTS.gnv); setConsumoKm(14); }
                         }}
                         className={`flex-1 py-2 rounded-xl text-xs font-medium transition-all capitalize ${
                           combustivel === c
@@ -827,6 +828,37 @@ export default function ValeAPenaCorridaPage() {
             compensam. Foque em corridas próximas com boa relação valor/distância.
           </p>
 
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Exemplo: corrida de R$ 15 por 8 km</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Suponha uma corrida que paga R$ 15,00 por 8 km e 20 minutos, com o passageiro a 2 km de distância.
+            Com gasolina a {fmt(FUEL_DEFAULTS.gasolina)} (média nacional da ANP em {FUEL_PERIOD_LABEL}) e um carro que
+            faz 12 km/l, o combustível custa {fmt(FUEL_DEFAULTS.gasolina / 12)} por km. Somando cerca de R$ 0,23/km de
+            custos fixos diluídos, o custo total é de aproximadamente {fmt(FUEL_DEFAULTS.gasolina / 12 + 0.23)} por km.
+            Como você roda 10 km no total (8 da corrida + 2 até o embarque), o custo da corrida fica em torno de
+            {' '}{fmt((FUEL_DEFAULTS.gasolina / 12 + 0.23) * 10)}, e o lucro em {fmt(15 - (FUEL_DEFAULTS.gasolina / 12 + 0.23) * 10)}.
+            Considerando 24 minutos de trabalho (20 da corrida + 4 de deslocamento), isso equivale a cerca de
+            {' '}{fmt(((15 - (FUEL_DEFAULTS.gasolina / 12 + 0.23) * 10) / 24) * 60)} por hora: é esse número que deve ser
+            comparado com a sua meta.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Como usar a leitura de print (OCR)</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Em vez de digitar os dados, você pode enviar um print da tela da oferta de corrida. A calculadora lê o
+            texto da imagem diretamente no seu navegador (nenhuma imagem é enviada para servidores), identifica o
+            valor em reais, a distância e o tempo até o passageiro e da corrida, e preenche os campos
+            automaticamente. Confira sempre os valores lidos antes de decidir, pois prints com baixa resolução ou
+            layouts diferentes podem gerar leituras incorretas.
+          </p>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Ganho por hora x ganho por km</h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Muitos motoristas olham só o valor por km, mas o indicador que realmente define a renda do mês é o
+            ganho por hora. Uma corrida longa em rodovia pode pagar pouco por km e ainda assim render bem por hora,
+            enquanto uma corrida curta no trânsito pesado pode pagar bem por km e render pouco por hora. O ideal é
+            definir uma meta de ganho por hora (por exemplo, R$ 25 ou R$ 30 líquidos) e um custo por km realista
+            para o seu carro, e aceitar apenas as corridas que atendem às duas condições.
+          </p>
+
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">Dicas para maximizar o lucro</h3>
           <ul className="text-gray-600 dark:text-gray-400 list-disc pl-5 space-y-1">
             <li>Configure suas regiões no app para ficar em áreas com alta demanda</li>
@@ -834,6 +866,42 @@ export default function ValeAPenaCorridaPage() {
             <li>Evite aceitar corridas com passageiro muito distante (mais de 5 km)</li>
             <li>Conheça seu custo por km — essa é a informação mais importante</li>
           </ul>
+
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-8">Perguntas Frequentes</h3>
+          <div className="space-y-4 mt-4">
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">Como saber se uma corrida de Uber vale a pena?</summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Compare o valor oferecido pelo app com o custo real da corrida, que inclui combustível, desgaste do
+                veículo e o tempo gasto (inclusive o deslocamento até o passageiro). Se o lucro por hora ficar abaixo
+                de R$ 20-25, geralmente a corrida não compensa.
+              </p>
+            </details>
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">Devo considerar a distância até o passageiro no cálculo?</summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Sim, obrigatoriamente. Os quilômetros rodados até o passageiro têm custo de combustível e desgaste,
+                mas você não recebe nada por eles. Quanto maior a distância até o passageiro, pior a corrida. Evite
+                aceitar corridas com mais de 5 km de deslocamento até o embarque.
+              </p>
+            </details>
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">Qual o valor mínimo por km para aceitar uma corrida?</summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                O valor mínimo por km depende do seu custo total por km (combustível + custos fixos diluídos). Em
+                média, o custo fica entre R$ 0,70 e R$ 1,20/km. Para ter lucro, o app precisa pagar acima desse
+                valor, considerando também a distância até o passageiro.
+              </p>
+            </details>
+            <details className="group bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
+              <summary className="font-semibold text-gray-900 dark:text-white cursor-pointer">Como aumentar o lucro como motorista de aplicativo?</summary>
+              <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Trabalhe em horários de pico (manhã, fim de tarde e madrugadas de fim de semana), fique em regiões
+                com alta demanda, recuse corridas com grande deslocamento até o passageiro e conheça seu custo por km
+                para tomar decisões rápidas.
+              </p>
+            </details>
+          </div>
 
           <p className="text-xs text-gray-400 dark:text-gray-600 mt-8">
             <strong>Aviso:</strong> Os valores são estimativas baseadas nos dados informados.

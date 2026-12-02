@@ -1,28 +1,49 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { calcINSS, calcIRRF, IR_DEDUCAO_DEPENDENTE, INSS_BRACKETS, IR_BRACKETS, TAX_VERSION, MoneyInput } from '@hustles/ui';
+import { MoneyInput } from '@hustles/ui';
+import {
+  calcINSS,
+  calcIRRF,
+  fmtBRL as fmt,
+  INSS_BRACKETS,
+  INSS_TETO,
+  IR_BRACKETS,
+  IR_DEDUCAO_DEPENDENTE,
+  IR_DESCONTO_SIMPLIFICADO,
+  IR_REDUCAO,
+  SALARIO_MINIMO,
+  TAX_YEAR,
+} from '@/app/data/tributos';
 
-const fmt = (v: number) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
+const pct = (v: number) => `${(v * 100).toFixed(1).replace('.', ',')}%`;
+const brl = (v: number) => fmt(v).replace(/\u00a0/g, ' ');
 
-const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+function calcular(salarioBruto: number, dependentes: number, pensao: number, outrosDescontos: number) {
+  const bruto = Number.isFinite(salarioBruto) && salarioBruto > 0 ? salarioBruto : 0;
+  const inss = calcINSS(bruto);
+  const ir = calcIRRF({ rendimentos: bruto, inss, dependentes, pensao });
+  const totalDescontos = inss + ir.irrf + pensao + outrosDescontos;
+  const liquido = bruto - totalDescontos;
+  const percentualDescontos = bruto > 0 ? totalDescontos / bruto : 0;
+  return { bruto, inss, ir, totalDescontos, liquido, percentualDescontos };
+}
+
+// Exemplos do texto calculados com as mesmas funções (sempre coerentes com as tabelas vigentes)
+const ex5000 = calcular(5000, 0, 0, 0);
+const ex7000 = calcular(7000, 0, 0, 0);
+const inssMaximo = calcINSS(INSS_TETO);
 
 export default function SalarioLiquidoPage() {
   const [salarioBruto, setSalarioBruto] = useState(5000);
   const [dependentes, setDependentes] = useState(0);
+  const [pensao, setPensao] = useState(0);
   const [outrosDescontos, setOutrosDescontos] = useState(0);
 
-  const resultado = useMemo(() => {
-    const inss = calcINSS(salarioBruto);
-    const baseIR = salarioBruto - inss - IR_DEDUCAO_DEPENDENTE * dependentes - outrosDescontos;
-    const irrf = calcIRRF(Math.max(0, baseIR));
-    const totalDescontos = inss + irrf + outrosDescontos;
-    const liquido = salarioBruto - totalDescontos;
-    const percentualDescontos = salarioBruto > 0 ? totalDescontos / salarioBruto : 0;
-
-    return { inss, irrf, baseIR: Math.max(0, baseIR), totalDescontos, liquido, percentualDescontos };
-  }, [salarioBruto, dependentes, outrosDescontos]);
+  const resultado = useMemo(
+    () => calcular(salarioBruto, Math.max(0, dependentes || 0), Math.max(0, pensao || 0), Math.max(0, outrosDescontos || 0)),
+    [salarioBruto, dependentes, pensao, outrosDescontos],
+  );
 
   const inputClass =
     'w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
@@ -58,7 +79,7 @@ export default function SalarioLiquidoPage() {
                 name: 'Como calcular o salário líquido?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'O salário líquido é calculado subtraindo os descontos obrigatórios do salário bruto. Primeiro aplica-se a tabela progressiva do INSS, depois calcula-se o IRRF sobre a base (bruto menos INSS e deduções por dependentes). Salário líquido = bruto - INSS - IRRF - outros descontos.',
+                  text: 'O salário líquido é o salário bruto menos os descontos. Primeiro aplica-se a tabela progressiva do INSS; depois calcula-se o IRRF sobre a base (bruto menos INSS, dependentes e pensão alimentícia, ou menos o desconto simplificado, o que for mais vantajoso) e abate-se a redução da Lei 15.270/2025. Salário líquido = bruto − INSS − IRRF − outros descontos.',
                 },
               },
               {
@@ -82,7 +103,7 @@ export default function SalarioLiquidoPage() {
                 name: 'Quem tem direito à isenção do Imposto de Renda?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Ficam isentos do IRRF os trabalhadores cuja base de cálculo (salário bruto menos INSS e deduções por dependentes) fique dentro da faixa de isenção da tabela do Imposto de Renda. O governo atualiza essa faixa periodicamente, sendo importante consultar a tabela vigente.',
+                  text: `Desde janeiro de 2026, com a Lei 15.270/2025, quem recebe até ${brl(IR_REDUCAO.limiteIsencao)} de rendimentos tributáveis por mês (de uma mesma fonte pagadora) tem o IRRF zerado por um redutor de até ${brl(IR_REDUCAO.reducaoMaxima)}. Entre ${brl(IR_REDUCAO.limiteIsencao + 0.01)} e ${brl(IR_REDUCAO.limiteReducao)} o imposto é reduzido de forma decrescente; acima disso vale a tabela progressiva normal. Portadores de doenças graves previstas em lei também são isentos.`,
                 },
               },
             ],
@@ -96,13 +117,13 @@ export default function SalarioLiquidoPage() {
             Calculadora de Salário Líquido
           </h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">
-            Calcule seu salário líquido com descontos de INSS e IRRF. Tabelas atualizadas para {TAX_VERSION}.
+            Calcule seu salário líquido com descontos de INSS e IRRF. Tabelas oficiais de {TAX_YEAR}, já com a isenção do IR até R$ 5.000 (Lei 15.270/2025).
           </p>
         </div>
 
         {/* Inputs */}
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Salário bruto mensal
@@ -123,13 +144,24 @@ export default function SalarioLiquidoPage() {
                 min={0}
                 max={10}
                 value={dependentes}
-                onChange={(e) => setDependentes(Number(e.target.value))}
+                onChange={(e) => setDependentes(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
                 className={inputClass}
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Outros descontos
+                Pensão alimentícia (judicial)
+              </label>
+              <MoneyInput
+                value={pensao}
+                onChange={setPensao}
+                locale="pt-BR"
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Outros descontos (VT, plano de saúde etc.)
               </label>
               <MoneyInput
                 value={outrosDescontos}
@@ -146,20 +178,42 @@ export default function SalarioLiquidoPage() {
           <div className="space-y-2 text-sm">
             <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
               <span className="text-gray-600 dark:text-gray-400">Salário bruto</span>
-              <span className="font-medium text-gray-900 dark:text-white">{fmt(salarioBruto)}</span>
+              <span className="font-medium text-gray-900 dark:text-white">{fmt(resultado.bruto)}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
               <span className="text-red-500">(-) INSS</span>
               <span className="text-red-500">{fmt(resultado.inss)}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-              <span className="text-gray-400 text-xs pl-4">Base de cálculo IR</span>
-              <span className="text-gray-400 text-xs">{fmt(resultado.baseIR)}</span>
+              <span className="text-gray-400 text-xs pl-4">
+                Dedução do IR ({resultado.ir.usouSimplificado ? 'desconto simplificado' : 'deduções legais'})
+              </span>
+              <span className="text-gray-400 text-xs">{fmt(resultado.ir.deducaoUsada)}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
-              <span className="text-red-500">(-) IRRF</span>
-              <span className="text-red-500">{fmt(resultado.irrf)}</span>
+              <span className="text-gray-400 text-xs pl-4">Base de cálculo IR</span>
+              <span className="text-gray-400 text-xs">{fmt(resultado.ir.baseCalculo)}</span>
             </div>
+            <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+              <span className="text-gray-400 text-xs pl-4">IR pela tabela progressiva</span>
+              <span className="text-gray-400 text-xs">{fmt(resultado.ir.impostoTabela)}</span>
+            </div>
+            {resultado.ir.reducao > 0 && (
+              <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+                <span className="text-green-600 dark:text-green-400 text-xs pl-4">Redução Lei 15.270/2025</span>
+                <span className="text-green-600 dark:text-green-400 text-xs">− {fmt(resultado.ir.reducao)}</span>
+              </div>
+            )}
+            <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+              <span className="text-red-500">(-) IRRF</span>
+              <span className="text-red-500">{fmt(resultado.ir.irrf)}</span>
+            </div>
+            {pensao > 0 && (
+              <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
+                <span className="text-red-500">(-) Pensão alimentícia</span>
+                <span className="text-red-500">{fmt(pensao)}</span>
+              </div>
+            )}
             {outrosDescontos > 0 && (
               <div className="flex justify-between py-2 border-b border-gray-100 dark:border-gray-800">
                 <span className="text-red-500">(-) Outros descontos</span>
@@ -180,7 +234,7 @@ export default function SalarioLiquidoPage() {
         {/* INSS Table */}
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
-            Tabela INSS {TAX_VERSION}
+            Tabela INSS {TAX_YEAR}
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -196,18 +250,22 @@ export default function SalarioLiquidoPage() {
                     <td className="py-2 pr-4 text-gray-700 dark:text-gray-300">
                       {i === 0 ? 'Até' : `De ${fmt(INSS_BRACKETS[i - 1].max + 0.01)} até`} {fmt(b.max)}
                     </td>
-                    <td className="py-2 text-gray-700 dark:text-gray-300">{(b.rate * 100).toFixed(1)}%</td>
+                    <td className="py-2 text-gray-700 dark:text-gray-300">{(b.rate * 100).toFixed(1).replace('.', ',')}%</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+            Teto de contribuição: {fmt(INSS_TETO)} (desconto máximo de {fmt(inssMaximo)}). Salário mínimo {TAX_YEAR}: {fmt(SALARIO_MINIMO)}.
+            Fonte: Portaria Interministerial MPS/MF nº 13/2026.
+          </p>
         </div>
 
         {/* IR Table */}
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
-            Tabela IRRF {TAX_VERSION}
+            Tabela IRRF {TAX_YEAR}
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -229,7 +287,7 @@ export default function SalarioLiquidoPage() {
                         : `De ${fmt(IR_BRACKETS[i - 1].max + 0.01)} até ${fmt(b.max)}`}
                     </td>
                     <td className="py-2 pr-4 text-gray-700 dark:text-gray-300">
-                      {b.rate === 0 ? 'Isento' : `${(b.rate * 100).toFixed(1)}%`}
+                      {b.rate === 0 ? 'Isento' : `${(b.rate * 100).toFixed(1).replace('.', ',')}%`}
                     </td>
                     <td className="py-2 text-gray-700 dark:text-gray-300">{fmt(b.deduction)}</td>
                   </tr>
@@ -237,6 +295,11 @@ export default function SalarioLiquidoPage() {
               </tbody>
             </table>
           </div>
+          <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+            Dedução por dependente: {fmt(IR_DEDUCAO_DEPENDENTE)}. Desconto simplificado mensal: {fmt(IR_DESCONTO_SIMPLIFICADO)}.
+            Redução da Lei 15.270/2025: até {fmt(IR_REDUCAO.reducaoMaxima)} (imposto zerado) para rendimentos de até {fmt(IR_REDUCAO.limiteIsencao)};
+            de {fmt(IR_REDUCAO.limiteIsencao + 0.01)} a {fmt(IR_REDUCAO.limiteReducao)}, redução de R$ 978,62 − 0,133145 × rendimentos. Fonte: Receita Federal.
+          </p>
         </div>
 
         {/* SEO Content */}
@@ -264,11 +327,12 @@ export default function SalarioLiquidoPage() {
             Passo a passo do cálculo
           </h3>
           <ol className="text-gray-600 dark:text-gray-400 list-decimal pl-5 space-y-1">
-            <li>Aplique a tabela progressiva do INSS sobre o salário bruto (alíquotas de 7,5% a 14%)</li>
-            <li>Subtraia o INSS do salário bruto para obter a base de cálculo do IR</li>
-            <li>Deduza R$ {IR_DEDUCAO_DEPENDENTE.toFixed(2).replace('.', ',')} por dependente da base do IR</li>
-            <li>Aplique a tabela progressiva do IRRF sobre a base de cálculo</li>
-            <li>Salário líquido = Bruto - INSS - IRRF - Outros descontos</li>
+            <li>Aplique a tabela progressiva do INSS sobre o salário bruto (alíquotas de 7,5% a 14%, faixa por faixa, até o teto de {brl(INSS_TETO)})</li>
+            <li>Some as deduções legais do IR: INSS + {brl(IR_DEDUCAO_DEPENDENTE)} por dependente + pensão alimentícia judicial</li>
+            <li>Compare com o desconto simplificado de {brl(IR_DESCONTO_SIMPLIFICADO)} e use o que for maior (mais vantajoso)</li>
+            <li>Subtraia essa dedução do salário bruto para obter a base de cálculo e aplique a tabela progressiva do IRRF</li>
+            <li>Abata a redução da Lei 15.270/2025: imposto zerado até {brl(IR_REDUCAO.limiteIsencao)} de rendimentos e redução decrescente até {brl(IR_REDUCAO.limiteReducao)}</li>
+            <li>Salário líquido = Bruto − INSS − IRRF − pensão − outros descontos</li>
           </ol>
 
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">
@@ -288,7 +352,7 @@ export default function SalarioLiquidoPage() {
           </h3>
           <p className="text-gray-600 dark:text-gray-400">
             A base de cálculo do Imposto de Renda Retido na Fonte é o salário bruto menos o desconto
-            do INSS e menos as deduções legais, como o valor por dependente (R$ {IR_DEDUCAO_DEPENDENTE.toFixed(2).replace('.', ',')} por
+            do INSS e menos as deduções legais, como o valor por dependente ({brl(IR_DEDUCAO_DEPENDENTE)} por
             dependente) e pensão alimentícia. Se a base de cálculo ficar dentro da faixa de isenção,
             o trabalhador não pagará IRRF. Quanto mais dependentes, menor a base de cálculo e,
             consequentemente, menor o imposto a pagar.
@@ -298,11 +362,14 @@ export default function SalarioLiquidoPage() {
             Exemplo prático
           </h3>
           <p className="text-gray-600 dark:text-gray-400">
-            Considere um trabalhador com salário bruto de R$ 5.000,00, sem dependentes e sem outros
-            descontos. Primeiro, calcula-se o INSS progressivo sobre cada faixa, resultando em
-            aproximadamente R$ 522,00 de INSS. A base de cálculo do IR será R$ 5.000 - R$ 522 =
-            R$ 4.478. Aplicando a tabela do IRRF, o imposto será de aproximadamente R$ 207. O salário
-            líquido será: R$ 5.000 - R$ 522 - R$ 207 = R$ 4.271, ou seja, cerca de 14,6% de descontos.
+            Considere um trabalhador com salário bruto de R$ 5.000,00, sem dependentes. O INSS progressivo
+            soma {brl(ex5000.inss)}. Como esse valor é menor que o desconto simplificado, a base do IR é
+            R$ 5.000,00 − {brl(IR_DESCONTO_SIMPLIFICADO)} = {brl(ex5000.ir.baseCalculo)}, o que gera
+            {brl(ex5000.ir.impostoTabela)} pela tabela. Como os rendimentos não passam de R$ 5.000,00, a redução
+            da Lei 15.270/2025 zera o imposto: IRRF de {brl(ex5000.ir.irrf)} e salário líquido de {brl(ex5000.liquido)}.
+            Já com salário de R$ 7.000,00, o INSS é {brl(ex7000.inss)}, a base fica em {brl(ex7000.ir.baseCalculo)},
+            o imposto pela tabela é {brl(ex7000.ir.impostoTabela)} e a redução é de apenas {brl(ex7000.ir.reducao)}
+            (R$ 978,62 − 0,133145 × R$ 7.000), resultando em IRRF de {brl(ex7000.ir.irrf)} e líquido de {brl(ex7000.liquido)}.
           </p>
 
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">
@@ -317,13 +384,19 @@ export default function SalarioLiquidoPage() {
           </ul>
 
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-6">
-            O que mudou em {TAX_VERSION}?
+            O que mudou em {TAX_YEAR}?
           </h3>
           <p className="text-gray-600 dark:text-gray-400">
-            As tabelas do INSS e IRRF são atualizadas anualmente pelo governo federal. A faixa de
-            isenção do Imposto de Renda é um dos pontos mais observados, pois define o limite a
-            partir do qual o trabalhador começa a pagar IR. Fique atento às mudanças nas faixas
-            e alíquotas que podem impactar diretamente o valor do seu salário líquido.
+            {TAX_YEAR} trouxe a maior mudança no IR do trabalhador em décadas. A Lei 15.270/2025 criou um redutor
+            mensal que, na prática, isenta quem ganha até {brl(IR_REDUCAO.limiteIsencao)} por mês e reduz o imposto
+            de quem ganha até {brl(IR_REDUCAO.limiteReducao)}. A tabela progressiva em si não mudou (isenção da tabela
+            até {brl(IR_BRACKETS[0].max)} e alíquota máxima de 27,5%): o desconto é aplicado depois do cálculo normal.
+            A regra vale também para o 13º salário e para as férias, que são tributados em separado.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400">
+            No INSS, a Portaria Interministerial MPS/MF nº 13/2026 reajustou as faixas pela inflação: a primeira
+            faixa acompanha o novo salário mínimo de {brl(SALARIO_MINIMO)} e o teto subiu para {brl(INSS_TETO)},
+            com desconto máximo de {brl(inssMaximo)} para empregados. Quem ganha acima do teto paga sempre esse valor fixo.
           </p>
 
           <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-8">
@@ -349,10 +422,12 @@ export default function SalarioLiquidoPage() {
                 Quem tem direito à isenção do Imposto de Renda?
               </summary>
               <p className="mt-2 text-gray-600 dark:text-gray-400">
-                Ficam isentos do IRRF os trabalhadores cuja base de cálculo (salário bruto menos
-                INSS e deduções por dependentes) fique dentro da faixa de isenção da tabela do
-                Imposto de Renda. Portadores de doenças graves listadas na legislação e pessoas com
-                mais de 65 anos que recebam aposentadoria também possuem isenções adicionais.
+                Desde janeiro de 2026, com a Lei 15.270/2025, quem recebe até {brl(IR_REDUCAO.limiteIsencao)} de
+                rendimentos tributáveis por mês (de uma mesma fonte pagadora) tem o IRRF zerado por um redutor
+                de até {brl(IR_REDUCAO.reducaoMaxima)}. Entre {brl(IR_REDUCAO.limiteIsencao + 0.01)} e {brl(IR_REDUCAO.limiteReducao)} o
+                imposto é reduzido de forma decrescente; acima disso vale a tabela progressiva normal. Portadores
+                de doenças graves listadas na legislação e aposentados com mais de 65 anos (parcela isenta) também
+                possuem isenções específicas.
               </p>
             </details>
 
@@ -374,7 +449,7 @@ export default function SalarioLiquidoPage() {
               </summary>
               <p className="mt-2 text-gray-600 dark:text-gray-400">
                 Sim. Cada dependente (filhos, cônjuge ou companheiro, pais que dependem financeiramente)
-                permite deduzir R$ {IR_DEDUCAO_DEPENDENTE.toFixed(2).replace('.', ',')} da base de cálculo do IRRF. Isso pode reduzir a
+                permite deduzir {brl(IR_DEDUCAO_DEPENDENTE)} da base de cálculo do IRRF. Isso pode reduzir a
                 alíquota efetiva ou até mesmo tornar o trabalhador isento do imposto, dependendo da
                 faixa salarial.
               </p>
