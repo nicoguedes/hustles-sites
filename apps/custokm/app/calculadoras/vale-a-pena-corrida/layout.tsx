@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Calcular Corrida Uber e 99 — Simulador Vale a Pena Aceitar?',
+  title: 'Vale a Pena Essa Corrida? Calculadora de Lucro por Corrida Uber e 99',
   description:
-    'Calculadora para calcular corrida Uber e 99 grátis. Tire um print da tela do app e descubra o lucro real da corrida em segundos. Simulador com custo por km e ganho por hora.',
+    'Vale a pena aceitar essa corrida? Envie o print do Uber ou 99 e veja em segundos o lucro real, o valor por km e o ganho por hora, já descontando combustível e custos do carro.',
   keywords: [
     'calcular corrida uber',
     'calculadora corrida uber e 99',
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
     'ganho por corrida 99',
     'quanto ganha por corrida',
   ],
+  alternates: { canonical: '/calculadoras/vale-a-pena-corrida' },
   openGraph: {
     title: 'Calcular Corrida Uber e 99 — Simulador de Lucro Real',
     description: 'Tire um print e calcule a corrida Uber em segundos. Simulador grátis com lucro real, custo por km e ganho por hora.',

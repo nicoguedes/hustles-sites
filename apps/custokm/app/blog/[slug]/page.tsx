@@ -18,6 +18,7 @@ export function generateMetadata({
     title: post.title,
     description: post.description,
     keywords: post.keywords,
+    alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       title: post.title,
       description: post.description,
@@ -59,11 +60,12 @@ export default function BlogPostPage({
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             '@context': 'https://schema.org',
-            '@type': 'Article',
+            '@type': 'BlogPosting',
             headline: post.title,
             description: post.description,
-            datePublished: post.date,
-            dateModified: post.date,
+            image: ['https://custokm.com.br/og-image.jpg'],
+            datePublished: `${post.date}T12:00:00-03:00`,
+            dateModified: `${post.updated ?? post.date}T12:00:00-03:00`,
             author: {
               '@type': 'Organization',
               name: 'Equipe CustoKm',
@@ -75,7 +77,7 @@ export default function BlogPostPage({
               url: 'https://custokm.com.br',
               logo: {
                 '@type': 'ImageObject',
-                url: 'https://custokm.com.br/favicon.svg',
+                url: 'https://custokm.com.br/og-image.jpg',
               },
             },
             mainEntityOfPage: {

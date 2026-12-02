@@ -20,6 +20,7 @@ export const metadata: Metadata = {
     'motorista de aplicativo impostos',
     'lucro líquido uber',
   ],
+  alternates: { canonical: '/calculadoras/custo-km' },
   openGraph: {
     title: 'Custo por Km Uber e 99 — Calculadora de Custo Real',
     description: 'Calcule o custo real por km e o lucro líquido mensal como motorista de Uber, 99 e iFood. Calculadora gratuita.',

@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     'custo uber',
     'lucro motorista aplicativo',
   ],
+  alternates: { canonical: '/blog' },
   openGraph: {
     title: 'Blog CustoKm — Dicas para Motoristas de App',
     description:

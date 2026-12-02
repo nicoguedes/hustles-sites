@@ -1,4 +1,11 @@
 import type { Metadata } from 'next';
+import { FaqSection } from './components/FaqSection';
+import { getFuelPrice, FUEL_PERIOD_LABEL } from './data/fuel';
+import { blogPosts } from './data/blog-posts';
+
+const fmtBRL = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
+const gasolinaBR = getFuelPrice('BR', 'gasolina');
+const etanolBR = getFuelPrice('BR', 'etanol');
 
 export const metadata: Metadata = {
   title: 'Calculadora Uber e 99: Calcular Corrida e Lucro Real | CustoKm',
@@ -19,6 +26,7 @@ export const metadata: Metadata = {
     'motorista de aplicativo',
     'aceitar corrida uber',
   ],
+  alternates: { canonical: '/' },
   openGraph: {
     title: 'Calculadora Uber e 99 — Calcular Corrida e Lucro Real Grátis',
     description:
@@ -182,49 +190,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* FAQ JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Como calcular corrida Uber antes de aceitar?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Para calcular corrida Uber antes de aceitar, tire um print da tela do app e use o CustoKm. O simulador lê automaticamente o valor, distância e tempo da corrida, e calcula o lucro real considerando combustível, desgaste do carro e seu tempo. Em segundos você sabe se vale a pena aceitar ou recusar.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Existe aplicativo para calcular corrida Uber e 99?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Sim, o CustoKm é um aplicativo gratuito para calcular corrida Uber e 99 direto no navegador. Funciona como uma calculadora de lucro real, considerando todos os custos do veículo: combustível, manutenção, seguro, IPVA, depreciação e impostos. Não precisa instalar nada — funciona no celular pelo navegador.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Quanto um motorista de Uber ganha por mês em 2026?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O ganho líquido de um motorista de Uber varia de R$ 3.000 a R$ 6.000 por mês, dependendo da cidade, horários e quantidade de horas trabalhadas. O fator mais importante é conhecer seu custo por km e usar uma calculadora como o CustoKm para recusar corridas que não compensam.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual o custo real por km rodado no Uber?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'O custo real por km de um motorista de Uber inclui combustível, manutenção, seguro, IPVA, depreciação e impostos. Em média, um motorista gasta entre R$ 0,70 e R$ 1,20 por km rodado. Use o simulador do CustoKm para calcular o custo exato do seu veículo.',
-                },
-              },
-            ],
-          }),
-        }}
+      <FaqSection
+        items={[
+          { q: 'Quanto custa o combustível por km rodado hoje?', a: `Com a gasolina a ${fmtBRL(gasolinaBR)} por litro (média nacional da ANP em ${FUEL_PERIOD_LABEL}), um carro que faz 12 km/l gasta ${fmtBRL(gasolinaBR / 12)} de combustível por km. No etanol (${fmtBRL(etanolBR)}/litro) e com consumo de 8 km/l, o custo sobe para ${fmtBRL(etanolBR / 8)} por km. O CustoKm já preenche o preço médio do seu estado, e você pode editar com o valor do seu posto.` },
+          { q: 'Existe aplicativo para calcular corrida Uber e 99?', a: 'Sim, o CustoKm é um aplicativo gratuito para calcular corrida Uber e 99 direto no navegador. Funciona como uma calculadora de lucro real, considerando todos os custos do veículo: combustível, manutenção, seguro, IPVA, depreciação e impostos. Não precisa instalar nada — funciona no celular pelo navegador.' },
+          { q: 'Quanto sobra para o motorista de Uber no fim do mês?', a: 'Depende do faturamento e, principalmente, do custo por km do seu carro. Exemplo: rodando 200 km por dia, 25 dias por mês, com custo total de R$ 0,90/km, o carro consome R$ 4.500 por mês. Se o faturamento bruto for R$ 8.000, o lucro real é de R$ 3.500, bem abaixo do que o app mostra. A calculadora de custo por km do CustoKm faz essa conta com os números do seu veículo.' },
+          { q: 'Qual o custo real por km rodado no Uber?', a: 'O custo real por km de um motorista de Uber inclui combustível, manutenção, seguro, IPVA, depreciação e impostos. Em média, um motorista gasta entre R$ 0,70 e R$ 1,20 por km rodado. Use o simulador do CustoKm para calcular o custo exato do seu veículo.' },
+        ]}
       />
 
       {/* SEO Content */}
@@ -277,6 +249,25 @@ export default function HomePage() {
             Em segundos você tem o veredicto: aceitar ou recusar. Grátis, sem cadastro e sem limites de uso.
           </p>
         </div>
+      </section>
+
+      {/* Guias — links internos para o blog */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-16">
+        <h2 className="text-2xl font-bold font-display text-white mb-2">Guias para motoristas de app</h2>
+        <p className="text-sm text-gray-500 mb-6">Entenda cada custo do carro e decida melhor quais corridas aceitar.</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {blogPosts.slice(0, 6).map((post) => (
+            <a
+              key={post.slug}
+              href={`/blog/${post.slug}`}
+              className="block rounded-xl border border-gray-800 bg-gray-900/60 p-4 hover:border-green-500/50 transition-colors"
+            >
+              <h3 className="text-sm font-semibold text-gray-100">{post.title}</h3>
+              <p className="mt-1 text-xs text-gray-500 line-clamp-2">{post.description}</p>
+            </a>
+          ))}
+        </div>
+        <a href="/blog" className="mt-4 inline-block text-sm text-green-400 hover:underline">Ver todos os guias →</a>
       </section>
     </>
   );

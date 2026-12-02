@@ -5,6 +5,9 @@ import { createWorker, type Worker } from 'tesseract.js';
 import { MoneyInput } from '@hustles/ui';
 import { vehicles, type Vehicle } from '../../data/vehicles';
 import { VehicleSelector } from '../../components/VehicleSelector';
+import { FaqSection } from '../../components/FaqSection';
+import { FuelPriceFields } from '../../components/FuelPriceFields';
+import { getFuelPrice, UF_OPTIONS, type Combustivel } from '../../data/fuel';
 
 const fmt = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
@@ -12,13 +15,13 @@ const fmt = (v: number) =>
 const fmtKm = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 3 }).format(v);
 
-type Combustivel = 'gasolina' | 'etanol' | 'gnv';
-
 const STORAGE_KEY = 'custokm-motorista-config';
 
 interface MotoristaConfig {
   combustivel: Combustivel;
   precoCombustivel: number;
+  uf?: string;
+  precoManual?: boolean;
   consumoKm: number;
   seguro: number;
   manutencao: number;
@@ -98,7 +101,9 @@ function parseScreenshot(text: string): OcrResult {
 
 export default function ValeAPenaCorridaPage() {
   const [combustivel, setCombustivel] = useState<Combustivel>('gasolina');
-  const [precoCombustivel, setPrecoCombustivel] = useState(5.89);
+  const [uf, setUf] = useState('BR');
+  const [precoCombustivel, setPrecoCombustivel] = useState(() => getFuelPrice('BR', 'gasolina'));
+  const [precoManual, setPrecoManual] = useState(false);
   const [consumoKm, setConsumoKm] = useState(12);
 
   const [seguro, setSeguro] = useState(250);
@@ -130,8 +135,20 @@ export default function ValeAPenaCorridaPage() {
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     const saved = loadConfig();
-    if (saved.combustivel) setCombustivel(saved.combustivel);
-    if (saved.precoCombustivel != null) setPrecoCombustivel(saved.precoCombustivel);
+    const comb = saved.combustivel ?? 'gasolina';
+    // ?uf=SP (links das páginas de preço por estado) tem prioridade sobre o estado salvo
+    const qUf = new URLSearchParams(window.location.search).get('uf')?.toUpperCase();
+    const fromQuery = !!qUf && UF_OPTIONS.includes(qUf);
+    const savedUf = fromQuery ? qUf! : saved.uf ?? 'BR';
+    setCombustivel(comb);
+    setUf(savedUf);
+    // Só mantém o preço salvo se o usuário editou manualmente; senão usa a média ANP atual
+    if (!fromQuery && saved.precoManual && saved.precoCombustivel != null) {
+      setPrecoCombustivel(saved.precoCombustivel);
+      setPrecoManual(true);
+    } else {
+      setPrecoCombustivel(getFuelPrice(savedUf, comb));
+    }
     if (saved.consumoKm != null) setConsumoKm(saved.consumoKm);
     if (saved.seguro != null) setSeguro(saved.seguro);
     if (saved.manutencao != null) setManutencao(saved.manutencao);
@@ -147,8 +164,8 @@ export default function ValeAPenaCorridaPage() {
 
   useEffect(() => {
     if (!loaded) return;
-    saveConfig({ combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora, vehicleName: vehicleName ?? undefined });
-  }, [loaded, combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora, vehicleName]);
+    saveConfig({ combustivel, precoCombustivel, uf, precoManual, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora, vehicleName: vehicleName ?? undefined });
+  }, [loaded, combustivel, precoCombustivel, uf, precoManual, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora, vehicleName]);
 
   // OCR
   const [ocrStatus, setOcrStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
@@ -257,6 +274,9 @@ export default function ValeAPenaCorridaPage() {
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
         <div className="mb-8">
+          <p className="mb-2 inline-block rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1 text-xs font-medium text-green-400">
+            Para motoristas de Uber, 99 e apps de corrida
+          </p>
           <h1 className="text-3xl font-bold text-white">
             Vale a Pena essa Corrida?
           </h1>
@@ -531,7 +551,7 @@ export default function ValeAPenaCorridaPage() {
             />
             <div>
               <h3 className="text-xs font-bold text-gray-500 mb-3 uppercase tracking-wider">Combustível</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-1">Tipo</label>
                   <div className="flex gap-2">
@@ -540,9 +560,11 @@ export default function ValeAPenaCorridaPage() {
                         key={c}
                         onClick={() => {
                           setCombustivel(c);
-                          if (c === 'gasolina') { setPrecoCombustivel(5.89); setConsumoKm(12); }
-                          if (c === 'etanol') { setPrecoCombustivel(3.99); setConsumoKm(8); }
-                          if (c === 'gnv') { setPrecoCombustivel(4.39); setConsumoKm(14); }
+                          setPrecoCombustivel(getFuelPrice(uf, c));
+                          setPrecoManual(false);
+                          if (c === 'gasolina') setConsumoKm(12);
+                          if (c === 'etanol') setConsumoKm(8);
+                          if (c === 'gnv') setConsumoKm(14);
                         }}
                         className={`flex-1 py-2 rounded-xl text-xs font-medium transition-all ${
                           combustivel === c ? 'bg-green-500 text-gray-950' : 'bg-gray-800 text-gray-400'
@@ -553,10 +575,16 @@ export default function ValeAPenaCorridaPage() {
                     ))}
                   </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-1">Preço do {combustivel === 'gnv' ? 'm³' : 'litro'} (R$)</label>
-                  <input type="number" step={0.01} min={0} value={precoCombustivel} onChange={(e) => setPrecoCombustivel(Number(e.target.value))} className={inputClass} />
-                </div>
+                <FuelPriceFields
+                  uf={uf}
+                  combustivel={combustivel}
+                  preco={precoCombustivel}
+                  precoManual={precoManual}
+                  onUfChange={(u) => { setUf(u); setPrecoCombustivel(getFuelPrice(u, combustivel)); setPrecoManual(false); }}
+                  onPrecoChange={(p) => { setPrecoCombustivel(p); setPrecoManual(true); }}
+                  onRestore={() => { setPrecoCombustivel(getFuelPrice(uf, combustivel)); setPrecoManual(false); }}
+                  inputClass={inputClass}
+                />
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-1">Consumo (km/{combustivel === 'gnv' ? 'm³' : 'litro'})</label>
                   <input type="number" step={0.1} min={1} value={consumoKm} onChange={(e) => setConsumoKm(Number(e.target.value))} className={inputClass} />
@@ -621,49 +649,13 @@ export default function ValeAPenaCorridaPage() {
           </a>
         </div>
 
-        {/* FAQ JSON-LD */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'FAQPage',
-              mainEntity: [
-                {
-                  '@type': 'Question',
-                  name: 'Como calcular corrida Uber antes de aceitar?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'Para calcular corrida Uber antes de aceitar, tire um print da tela do app e envie no CustoKm. O simulador lê automaticamente o valor, distância e tempo, e mostra o lucro real da corrida considerando combustível, desgaste do carro e seu tempo. Em segundos você sabe se vale a pena.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Existe aplicativo para calcular corrida Uber grátis?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'Sim, o CustoKm é um aplicativo gratuito para calcular corrida Uber e 99 direto no navegador. Funciona como simulador de corrida com análise de lucro real, custo por km e ganho por hora. Não precisa instalar nada e funciona em qualquer celular.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Qual o valor mínimo para aceitar corrida no Uber e 99?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'O valor mínimo depende do seu custo por km e da sua meta de ganho por hora. Em geral, corridas que pagam menos de R$ 1,00/km tendem a dar prejuízo. Use a calculadora Uber do CustoKm para descobrir o valor mínimo personalizado do seu veículo.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'O simulador funciona com print da 99 e do Uber?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'Sim! O simulador de corrida do CustoKm lê automaticamente o valor, distância e tempo a partir de um print (screenshot) da tela do Uber, 99 ou qualquer outro app de corrida. Basta enviar a imagem e os campos são preenchidos sozinhos. Tudo processado no seu celular, sem enviar dados para servidores.',
-                  },
-                },
-              ],
-            }),
-          }}
+        <FaqSection
+          items={[
+            { q: 'Como calcular corrida Uber antes de aceitar?', a: 'Para calcular corrida Uber antes de aceitar, tire um print da tela do app e envie no CustoKm. O simulador lê automaticamente o valor, distância e tempo, e mostra o lucro real da corrida considerando combustível, desgaste do carro e seu tempo. Em segundos você sabe se vale a pena.' },
+            { q: 'Existe aplicativo para calcular corrida Uber grátis?', a: 'Sim, o CustoKm é um aplicativo gratuito para calcular corrida Uber e 99 direto no navegador. Funciona como simulador de corrida com análise de lucro real, custo por km e ganho por hora. Não precisa instalar nada e funciona em qualquer celular.' },
+            { q: 'Qual o valor mínimo para aceitar corrida no Uber e 99?', a: 'O valor mínimo depende do seu custo por km e da sua meta de ganho por hora. Em geral, corridas que pagam menos de R$ 1,00/km tendem a dar prejuízo. Use a calculadora Uber do CustoKm para descobrir o valor mínimo personalizado do seu veículo.' },
+            { q: 'O simulador funciona com print da 99 e do Uber?', a: 'Sim! O simulador de corrida do CustoKm lê automaticamente o valor, distância e tempo a partir de um print (screenshot) da tela do Uber, 99 ou qualquer outro app de corrida. Basta enviar a imagem e os campos são preenchidos sozinhos. Tudo processado no seu celular, sem enviar dados para servidores.' },
+          ]}
         />
 
         {/* SEO Content */}

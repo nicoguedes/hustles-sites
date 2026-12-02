@@ -4,6 +4,7 @@ export const metadata: Metadata = {
   title: 'Política de Privacidade',
   description:
     'Política de privacidade do CustoKm. Saiba como tratamos seus dados. Processamento 100% no navegador, sem coleta de dados pessoais.',
+  alternates: { canonical: '/privacidade' },
   openGraph: {
     type: 'website',
     locale: 'pt_BR',

@@ -4,6 +4,8 @@ export interface BlogPost {
   description: string;
   keywords: string[];
   date: string;
+  /** Data da última revisão real do conteúdo (AAAA-MM-DD). */
+  updated?: string;
   content: string;
 }
 
@@ -83,6 +85,7 @@ export const blogPosts: BlogPost[] = [
       'custo quilômetro rodado',
     ],
     date: '2026-03-08',
+    updated: '2026-12-02',
     content: `
 <p>Se você é motorista de aplicativo e não sabe o seu <strong>custo por km rodado</strong>, está dirigindo no escuro. Esse número é a base para decidir se uma corrida vale a pena ou se você está pagando para trabalhar.</p>
 
@@ -119,7 +122,7 @@ export const blogPosts: BlogPost[] = [
 <p>O IPVA varia de 2% a 4% do valor do carro, dependendo do estado. Para um carro de R$ 60.000, são R$ 1.200 a R$ 2.400/ano. Somando o licenciamento, dá entre <strong>R$ 0,02 e R$ 0,04 por km</strong>.</p>
 
 <h3>6. Impostos (MEI/DAS)</h3>
-<p>Se você é MEI, paga cerca de R$ 75/mês de DAS. Diluído nos km rodados, representa cerca de <strong>R$ 0,01 por km</strong>. Quem não é MEI e declara como pessoa física pode pagar mais.</p>
+<p>Se você é MEI, paga de R$ 82,05 a R$ 86,05/mês de DAS (valores de 2026). Diluído nos km rodados, representa cerca de <strong>R$ 0,01 por km</strong>. Quem não é MEI e declara como pessoa física pode pagar mais.</p>
 
 <h2>Somando tudo: custo total por km</h2>
 
@@ -390,6 +393,7 @@ export const blogPosts: BlogPost[] = [
       'IPVA 2026',
     ],
     date: '2026-02-28',
+    updated: '2026-12-02',
     content: `
 <p>O <strong>IPVA</strong> (Imposto sobre a Propriedade de Veículos Automotores) é um dos custos fixos que todo motorista de app precisa considerar. Mesmo que você pague em parcelas, ele pesa no orçamento anual e deve entrar no cálculo do custo por km.</p>
 
@@ -420,8 +424,8 @@ export const blogPosts: BlogPost[] = [
 <p>A maioria dos motoristas de app se registra como MEI, com o CNAE 4923-0/01 (transporte rodoviário de passageiros). Como MEI, você paga:</p>
 
 <ul>
-  <li><strong>DAS mensal:</strong> Cerca de R$ 75,90/mês (valor de 2026), que inclui INSS + ISS</li>
-  <li><strong>Limite de faturamento:</strong> R$ 81.000/ano (R$ 6.750/mês)</li>
+  <li><strong>DAS mensal:</strong> R$ 82,05 a R$ 86,05/mês em 2026: R$ 81,05 de INSS (5% do salário mínimo de R$ 1.621) mais R$ 1 de ICMS ou R$ 5 de ISS</li>
+  <li><strong>Limite de faturamento:</strong> R$ 81.000/ano em 2026 (R$ 6.750/mês). A Lei Complementar 238/2026 eleva o limite para R$ 110.000 em 2027 e R$ 140.000 a partir de 2028.</li>
   <li><strong>Declaração anual:</strong> DASN-SIMEI, que deve ser entregue até 31 de maio</li>
 </ul>
 
@@ -429,7 +433,7 @@ export const blogPosts: BlogPost[] = [
 <p>Se ultrapassar R$ 81.000/ano, você precisa migrar para ME (Microempresa) no Simples Nacional. Os impostos serão maiores, mas calculados sobre o faturamento real. Consulte um contador para entender o melhor enquadramento.</p>
 
 <h3>Imposto de Renda</h3>
-<p>Como MEI, você é isento de Imposto de Renda sobre o faturamento do CNPJ (dentro do limite). Mas a parcela considerada rendimento tributável precisa ser declarada na pessoa física. Na prática, apenas 8% do faturamento bruto do MEI de transporte é considerado lucro tributável.</p>
+<p>Como MEI, você é isento de Imposto de Renda sobre o faturamento do CNPJ (dentro do limite). Mas a parcela considerada rendimento tributável precisa ser declarada na pessoa física. Na prática, para transporte de passageiros, a parcela isenta é de 16% do faturamento bruto; o que passar disso (descontadas as despesas comprovadas) pode ser tributável na declaração da pessoa física.</p>
 
 <h2>Dicas para economizar com impostos</h2>
 

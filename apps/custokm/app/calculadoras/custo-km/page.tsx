@@ -4,6 +4,9 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import { MoneyInput } from '@hustles/ui';
 import { vehicles, type Vehicle } from '../../data/vehicles';
 import { VehicleSelector } from '../../components/VehicleSelector';
+import { FaqSection } from '../../components/FaqSection';
+import { FuelPriceFields } from '../../components/FuelPriceFields';
+import { getFuelPrice, UF_OPTIONS, type Combustivel } from '../../data/fuel';
 
 const fmt = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
@@ -11,13 +14,13 @@ const fmt = (v: number) =>
 const fmtKm = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 3 }).format(v);
 
-type Combustivel = 'gasolina' | 'etanol' | 'gnv';
-
 const STORAGE_KEY = 'custokm-motorista-config';
 
 interface MotoristaConfig {
   combustivel: Combustivel;
   precoCombustivel: number;
+  uf?: string;
+  precoManual?: boolean;
   consumoKm: number;
   seguro: number;
   manutencao: number;
@@ -46,7 +49,9 @@ function saveConfig(config: MotoristaConfig) {
 
 export default function CustoKmPage() {
   const [combustivel, setCombustivel] = useState<Combustivel>('gasolina');
-  const [precoCombustivel, setPrecoCombustivel] = useState(5.89);
+  const [uf, setUf] = useState('BR');
+  const [precoCombustivel, setPrecoCombustivel] = useState(() => getFuelPrice('BR', 'gasolina'));
+  const [precoManual, setPrecoManual] = useState(false);
   const [consumoKm, setConsumoKm] = useState(12);
 
   const [seguro, setSeguro] = useState(250);
@@ -65,8 +70,20 @@ export default function CustoKmPage() {
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     const saved = loadConfig();
-    if (saved.combustivel) setCombustivel(saved.combustivel);
-    if (saved.precoCombustivel != null) setPrecoCombustivel(saved.precoCombustivel);
+    const comb = saved.combustivel ?? 'gasolina';
+    // ?uf=SP (links das páginas de preço por estado) tem prioridade sobre o estado salvo
+    const qUf = new URLSearchParams(window.location.search).get('uf')?.toUpperCase();
+    const fromQuery = !!qUf && UF_OPTIONS.includes(qUf);
+    const savedUf = fromQuery ? qUf! : saved.uf ?? 'BR';
+    setCombustivel(comb);
+    setUf(savedUf);
+    // Só mantém o preço salvo se o usuário editou manualmente; senão usa a média ANP atual
+    if (!fromQuery && saved.precoManual && saved.precoCombustivel != null) {
+      setPrecoCombustivel(saved.precoCombustivel);
+      setPrecoManual(true);
+    } else {
+      setPrecoCombustivel(getFuelPrice(savedUf, comb));
+    }
     if (saved.consumoKm != null) setConsumoKm(saved.consumoKm);
     if (saved.seguro != null) setSeguro(saved.seguro);
     if (saved.manutencao != null) setManutencao(saved.manutencao);
@@ -81,8 +98,8 @@ export default function CustoKmPage() {
 
   useEffect(() => {
     if (!loaded) return;
-    saveConfig({ combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, vehicleName: vehicleName ?? undefined });
-  }, [loaded, combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, vehicleName]);
+    saveConfig({ combustivel, precoCombustivel, uf, precoManual, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, vehicleName: vehicleName ?? undefined });
+  }, [loaded, combustivel, precoCombustivel, uf, precoManual, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, vehicleName]);
 
   const resultado = useMemo(() => {
     const kmMes = kmDia * diasMes;
@@ -173,7 +190,7 @@ export default function CustoKmPage() {
             onSelect={handleVehicleSelect}
             onClear={handleVehicleClear}
           />
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-1">Combustível</label>
               <div className="flex gap-2">
@@ -182,9 +199,11 @@ export default function CustoKmPage() {
                     key={c}
                     onClick={() => {
                       setCombustivel(c);
-                      if (c === 'gasolina') { setPrecoCombustivel(5.89); setConsumoKm(12); }
-                      if (c === 'etanol') { setPrecoCombustivel(3.99); setConsumoKm(8); }
-                      if (c === 'gnv') { setPrecoCombustivel(4.39); setConsumoKm(14); }
+                      setPrecoCombustivel(getFuelPrice(uf, c));
+                          setPrecoManual(false);
+                          if (c === 'gasolina') setConsumoKm(12);
+                      if (c === 'etanol') setConsumoKm(8);
+                      if (c === 'gnv') setConsumoKm(14);
                     }}
                     className={`flex-1 py-2 rounded-xl text-xs font-medium transition-all ${
                       combustivel === c ? 'bg-green-500 text-gray-950' : 'bg-gray-800 text-gray-400'
@@ -195,10 +214,16 @@ export default function CustoKmPage() {
                 ))}
               </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">Preço do {combustivel === 'gnv' ? 'm³' : 'litro'} (R$)</label>
-              <input type="number" step={0.01} min={0} value={precoCombustivel} onChange={(e) => setPrecoCombustivel(Number(e.target.value))} className={inputClass} />
-            </div>
+            <FuelPriceFields
+                  uf={uf}
+                  combustivel={combustivel}
+                  preco={precoCombustivel}
+                  precoManual={precoManual}
+                  onUfChange={(u) => { setUf(u); setPrecoCombustivel(getFuelPrice(u, combustivel)); setPrecoManual(false); }}
+                  onPrecoChange={(p) => { setPrecoCombustivel(p); setPrecoManual(true); }}
+                  onRestore={() => { setPrecoCombustivel(getFuelPrice(uf, combustivel)); setPrecoManual(false); }}
+                  inputClass={inputClass}
+                />
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-1">Consumo (km/{combustivel === 'gnv' ? 'm³' : 'litro'})</label>
               <input type="number" step={0.1} min={1} value={consumoKm} onChange={(e) => setConsumoKm(Number(e.target.value))} className={inputClass} />
@@ -361,49 +386,13 @@ export default function CustoKmPage() {
           </a>
         </div>
 
-        {/* FAQ JSON-LD */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'FAQPage',
-              mainEntity: [
-                {
-                  '@type': 'Question',
-                  name: 'Qual o custo por km para motorista de Uber e 99?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'O custo por km de um motorista de Uber ou 99 varia entre R$ 0,70 e R$ 1,20, dependendo do veículo, combustível e região. Esse valor inclui combustível (R$ 0,30 a R$ 0,60/km), manutenção (R$ 0,10 a R$ 0,20/km), depreciação (R$ 0,05 a R$ 0,15/km), além de seguro e IPVA. Use a calculadora do CustoKm para descobrir o custo exato do seu veículo.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Quais custos um motorista de aplicativo precisa considerar?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'Além do combustível, o motorista de aplicativo precisa considerar: manutenção (óleo, pneus, freios, revisões), depreciação do veículo, seguro com cobertura para app, IPVA e licenciamento, parcela do carro (se financiado) e impostos (MEI ou Simples Nacional). Muitos motoristas ignoram esses custos e acham que têm lucro quando na verdade estão no prejuízo.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Motorista de Uber e 99 precisa pagar imposto?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'Sim. Motoristas com faturamento até R$ 81.000/ano podem ser MEI e pagam cerca de R$ 75,90/mês (DAS fixo). Acima desse limite, é necessário migrar para ME com Simples Nacional, pagando aproximadamente 6% sobre o faturamento. A calculadora do CustoKm já inclui os impostos no cálculo do lucro líquido.',
-                  },
-                },
-                {
-                  '@type': 'Question',
-                  name: 'Como calcular o lucro líquido como motorista de aplicativo?',
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: 'Para calcular o lucro líquido, subtraia do faturamento bruto todos os custos: combustível, manutenção, seguro, IPVA, depreciação, parcela do carro e impostos. A calculadora Uber e 99 do CustoKm faz esse cálculo automaticamente e mostra quanto você realmente ganha por km, por hora e por mês.',
-                  },
-                },
-              ],
-            }),
-          }}
+        <FaqSection
+          items={[
+            { q: 'Qual o custo por km para motorista de Uber e 99?', a: 'O custo por km de um motorista de Uber ou 99 varia entre R$ 0,70 e R$ 1,20, dependendo do veículo, combustível e região. Esse valor inclui combustível (R$ 0,30 a R$ 0,60/km), manutenção (R$ 0,10 a R$ 0,20/km), depreciação (R$ 0,05 a R$ 0,15/km), além de seguro e IPVA. Use a calculadora do CustoKm para descobrir o custo exato do seu veículo.' },
+            { q: 'Quais custos um motorista de aplicativo precisa considerar?', a: 'Além do combustível, o motorista de aplicativo precisa considerar: manutenção (óleo, pneus, freios, revisões), depreciação do veículo, seguro com cobertura para app, IPVA e licenciamento, parcela do carro (se financiado) e impostos (MEI ou Simples Nacional). Muitos motoristas ignoram esses custos e acham que têm lucro quando na verdade estão no prejuízo.' },
+            { q: 'Motorista de Uber e 99 precisa pagar imposto?', a: 'Sim. Motoristas com faturamento até R$ 81.000/ano podem ser MEI e pagam o DAS fixo de R$ 82,05 a R$ 86,05 por mês em 2026 (R$ 81,05 de INSS, 5% do salário mínimo de R$ 1.621, mais ICMS ou ISS). A LC 238/2026 eleva o limite do MEI para R$ 110.000 em 2027. Acima do limite, é preciso migrar para ME no Simples Nacional, com alíquota a partir de 6% sobre o faturamento. A calculadora do CustoKm já inclui os impostos no cálculo do lucro líquido.' },
+            { q: 'Como calcular o lucro líquido como motorista de aplicativo?', a: 'Para calcular o lucro líquido, subtraia do faturamento bruto todos os custos: combustível, manutenção, seguro, IPVA, depreciação, parcela do carro e impostos. A calculadora Uber e 99 do CustoKm faz esse cálculo automaticamente e mostra quanto você realmente ganha por km, por hora e por mês.' },
+          ]}
         />
 
         {/* SEO Content */}
@@ -428,7 +417,7 @@ export default function CustoKmPage() {
           <h3>Impostos para motorista de Uber e 99</h3>
           <p>
             Motoristas podem ser MEI se o faturamento anual não ultrapassar R$ 81.000. O MEI paga
-            ~R$ 75,90/mês (DAS). Acima disso, migre para ME com Simples Nacional (~6%). A calculadora
+            R$ 82,05 a R$ 86,05/mês de DAS em 2026 (limite sobe para R$ 110.000 em 2027). Acima disso, migre para ME com Simples Nacional (~6%). A calculadora
             do CustoKm já inclui os impostos automaticamente no cálculo do lucro líquido.
           </p>
 

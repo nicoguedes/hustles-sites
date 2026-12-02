@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "fetch:fuel": "node scripts/fetch-fuel-prices.mjs",
+    "prebuild": "node scripts/fetch-fuel-prices.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

@@ -63,6 +63,7 @@ export const metadata: Metadata = {
 const navLinks = [
   { href: '/calculadoras/vale-a-pena-corrida', label: 'Calcular Corrida' },
   { href: '/calculadoras/custo-km', label: 'Custo por Km' },
+  { href: '/preco-combustivel', label: 'Preço Combustível' },
   { href: '/blog', label: 'Blog' },
 ];
 
@@ -82,6 +83,34 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col">
         <SentryInit site="custokm" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'Organization',
+                  '@id': 'https://custokm.com.br/#organization',
+                  name: 'CustoKm',
+                  url: 'https://custokm.com.br',
+                  logo: { '@type': 'ImageObject', url: 'https://custokm.com.br/logo-512.png', width: 512, height: 512 },
+                  description: 'Calculadoras gratuitas para motoristas de Uber e 99: lucro real por corrida, custo por km e preço médio do combustível (ANP).',
+                  email: 'contato@custokm.com.br',
+                  areaServed: { '@type': 'Country', name: 'Brasil' },
+                },
+                {
+                  '@type': 'WebSite',
+                  '@id': 'https://custokm.com.br/#website',
+                  url: 'https://custokm.com.br',
+                  name: 'CustoKm',
+                  inLanguage: 'pt-BR',
+                  publisher: { '@id': 'https://custokm.com.br/#organization' },
+                },
+              ],
+            }),
+          }}
+        />
         <header className="sticky top-0 z-50 w-full border-b border-gray-800 bg-gray-950/90 backdrop-blur-md">
           <div className="max-w-5xl mx-auto px-4 sm:px-6">
             <div className="flex h-14 items-center justify-between">
