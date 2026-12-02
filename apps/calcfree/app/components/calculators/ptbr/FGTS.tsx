@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { useBrazilRates, MoneyInput } from '@hustles/ui';
+import { MoneyInput } from '@hustles/ui';
+import { useBrazilRates } from '../../../data/useBrazilRates';
 
 function formatBRL(v: number) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v); }
 
@@ -21,7 +22,8 @@ export function FGTS() {
     const totalMeses = parseInt(meses) || 0;
     if (salario <= 0 || totalMeses <= 0) return null;
     const depositoMensal = salario * 0.08;
-    const taxaMensal = taxaEfetiva / 100 / 12;
+    // FGTS yields 3% a.a. + TR (effective annual): convert to the equivalent monthly rate.
+    const taxaMensal = Math.pow(1 + taxaEfetiva / 100, 1 / 12) - 1;
     const rows: MonthRow[] = [];
     let balance = saldoInicial;
     let totalDeposits = 0;
@@ -42,37 +44,6 @@ export function FGTS() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Calculadora de FGTS', url: 'https://calcfree.org/pt-br/fgts', applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: 'pt-BR', offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' } }) }} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Como funciona o depósito do FGTS?',
-                acceptedAnswer: { '@type': 'Answer', text: 'O empregador deposita mensalmente 8% do salário bruto do trabalhador em uma conta vinculada ao FGTS. Esse depósito é obrigatório e não é descontado do salário — é um custo adicional para a empresa.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'Qual é o rendimento do FGTS?',
-                acceptedAnswer: { '@type': 'Answer', text: 'O FGTS rende Taxa Referencial (TR) + 3% ao ano. Esse rendimento é inferior à poupança e à inflação na maioria dos anos, o que significa que o poder de compra do saldo do FGTS tende a diminuir ao longo do tempo.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'Quando posso sacar o FGTS?',
-                acceptedAnswer: { '@type': 'Answer', text: 'O FGTS pode ser sacado em situações como: demissão sem justa causa, aposentadoria, compra da casa própria, doenças graves, calamidade pública e pelo saque-aniversário (parcela anual no mês de aniversário).' },
-              },
-              {
-                '@type': 'Question',
-                name: 'Como calcular o saldo acumulado do FGTS?',
-                acceptedAnswer: { '@type': 'Answer', text: 'O saldo acumulado é a soma de todos os depósitos mensais (8% do salário) mais o rendimento composto (TR + 3% ao ano). Use esta calculadora para simular o saldo com base no seu salário e tempo de trabalho.' },
-              },
-            ],
-          }),
-        }}
-      />
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Calculadora de FGTS</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">Simule o saldo acumulado do seu FGTS com depósitos mensais e rendimento composto.</p>
@@ -83,7 +54,7 @@ export function FGTS() {
             <div className="grid gap-5 sm:grid-cols-2">
               <div><label htmlFor="salario" className="calc-label">Salário bruto mensal (R$)</label><MoneyInput id="salario" value={salario} onChange={setSalario} locale="pt-BR" className="calc-input" /></div>
               <div><label htmlFor="meses" className="calc-label">Meses trabalhados</label><input id="meses" type="number" className="calc-input" value={meses} onChange={(e) => setMeses(e.target.value)} min="1" step="1" /></div>
-              <div><label htmlFor="taxaAnual" className="calc-label">Taxa de rendimento anual (%) {rates.loading ? '' : <span className="text-gray-400">— padrão: {rates.fgtsYield}%</span>}</label><input id="taxaAnual" type="number" className="calc-input" value={taxaAnual} onChange={(e) => setTaxaAnual(e.target.value)} min="0" max="20" step="0.1" placeholder={String(rates.fgtsYield)} /></div>
+              <div><label htmlFor="taxaAnual" className="calc-label">Taxa de rendimento anual (%) <span className="text-gray-400">— padrão: {rates.fgtsYield.toFixed(2).replace('.', ',')}% (3% + TR)</span></label><input id="taxaAnual" type="number" className="calc-input" value={taxaAnual} onChange={(e) => setTaxaAnual(e.target.value)} min="0" max="20" step="0.1" placeholder={String(rates.fgtsYield)} /></div>
               <div><label htmlFor="saldoInicial" className="calc-label">Saldo inicial (R$) <span className="text-gray-400">— opcional</span></label><MoneyInput id="saldoInicial" value={saldoInicial} onChange={setSaldoInicial} locale="pt-BR" className="calc-input" /></div>
             </div>
           </div>

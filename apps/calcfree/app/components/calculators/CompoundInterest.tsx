@@ -58,37 +58,6 @@ export function CompoundInterest({ locale, t }: { locale: Locale; t: Dictionary[
           }),
         }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'What is compound interest?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Compound interest is the interest calculated on both the initial principal and the accumulated interest from previous periods. It makes your money grow faster over time compared to simple interest.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'How is compound interest different from simple interest?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Simple interest is calculated only on the original principal, while compound interest is calculated on the principal plus any previously earned interest. Over time, compound interest results in significantly higher returns.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'How often is compound interest calculated?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Compound interest can be calculated at different intervals: daily, monthly, quarterly, or annually. The more frequently interest is compounded, the faster your investment grows. This calculator uses monthly compounding.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'What is the Rule of 72?',
-                acceptedAnswer: { '@type': 'Answer', text: 'The Rule of 72 is a quick way to estimate how long it takes to double your money. Divide 72 by the annual interest rate to get the approximate number of years. For example, at 8% interest, your money doubles in about 9 years.' },
-              },
-            ],
-          }),
-        }}
-      />
 
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{t.title}</h1>

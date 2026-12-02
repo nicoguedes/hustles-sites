@@ -1,22 +1,31 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { type Locale, localeConfig } from '../../i18n/config';
 import { type Dictionary } from '../../i18n/dictionaries';
 
 export function AgeCalculator({ locale, t }: { locale: Locale; t: Dictionary['ageCalculator'] }) {
   const cfg = localeConfig[locale];
-  const today = new Date();
+  // "Today" is only known in the browser: computing it during render made the statically
+  // exported HTML (build date) differ from the client render (hydration mismatch).
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => {
+    const now = new Date();
+    setToday(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+  }, []);
   const [birthDate, setBirthDate] = useState('1990-01-15');
 
-  const birth = new Date(birthDate);
-  const isValid = birthDate && !isNaN(birth.getTime()) && birth <= today;
+  // Parse YYYY-MM-DD as a LOCAL date (new Date('YYYY-MM-DD') is UTC midnight, which is the
+  // previous day in negative-offset time zones such as the Americas).
+  const [by, bm, bd] = birthDate.split('-').map(Number);
+  const birth = new Date(by, (bm || 1) - 1, bd || 1);
+  const isValid = !!today && /^\d{4}-\d{2}-\d{2}$/.test(birthDate) && !isNaN(birth.getTime()) && birth <= today;
 
   let years = 0, months = 0, days = 0;
   let totalDays = 0, totalWeeks = 0, totalMonths = 0;
   let nextBirthdayDays = 0;
 
-  if (isValid) {
+  if (isValid && today) {
     let y = today.getFullYear() - birth.getFullYear();
     let m = today.getMonth() - birth.getMonth();
     let d = today.getDate() - birth.getDate();
@@ -35,7 +44,7 @@ export function AgeCalculator({ locale, t }: { locale: Locale; t: Dictionary['ag
     months = m;
     days = d;
 
-    totalDays = Math.floor((today.getTime() - birth.getTime()) / (1000 * 60 * 60 * 24));
+    totalDays = Math.round((today.getTime() - birth.getTime()) / (1000 * 60 * 60 * 24));
     totalWeeks = Math.floor(totalDays / 7);
     totalMonths = years * 12 + months;
 
@@ -43,7 +52,7 @@ export function AgeCalculator({ locale, t }: { locale: Locale; t: Dictionary['ag
     if (nextBirthday <= today) {
       nextBirthday.setFullYear(nextBirthday.getFullYear() + 1);
     }
-    nextBirthdayDays = Math.ceil((nextBirthday.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    nextBirthdayDays = Math.round((nextBirthday.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
   }
 
   return (
@@ -60,7 +69,7 @@ export function AgeCalculator({ locale, t }: { locale: Locale; t: Dictionary['ag
           <div className="calc-card">
             <div>
               <label htmlFor="birthDate" className="calc-label">{t.birthDate}</label>
-              <input id="birthDate" type="date" className="calc-input" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} max={today.toISOString().split('T')[0]} />
+              <input id="birthDate" type="date" className="calc-input" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} max={today ? `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}` : undefined} />
             </div>
 
             {isValid && (

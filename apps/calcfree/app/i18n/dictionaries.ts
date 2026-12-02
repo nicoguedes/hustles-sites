@@ -1,4 +1,7 @@
 import { type Locale } from './config';
+import { ptBrToolDicts } from './ptbr-tools';
+import { ptBrSeo1 } from './ptbr-seo-1';
+import { ptBrSeo2 } from './ptbr-seo-2';
 
 export interface ToolCard {
   id: string;
@@ -880,7 +883,7 @@ const en: Dictionary = {
     'currency-converter': {
       heading: 'Understanding Currency Conversion',
       paragraphs: [
-        'A currency converter is an essential tool for international travelers, online shoppers, business professionals, and anyone who deals with multiple currencies. This calculator uses approximate static exchange rates to give you a quick reference for converting between 20 major world currencies.',
+        'A currency converter is an essential tool for international travelers, online shoppers, business professionals, and anyone who deals with multiple currencies. This calculator uses reference exchange rates from the European Central Bank and market data feeds, updated regularly, to give you a quick reference for converting between 20 major world currencies.',
         'Exchange rates are determined by the foreign exchange market (forex), the largest financial market in the world with over $6 trillion in daily trading volume. Rates fluctuate constantly based on economic indicators, interest rate policies, geopolitical events, and market sentiment. The rates used in this calculator are approximate and intended for reference purposes only.',
         'When exchanging currency, it is important to understand that you will rarely get the mid-market rate (the rate you see on news websites and in this converter). Banks, exchange bureaus, and credit card companies add a markup, typically ranging from 1-5%. Some services also charge flat fees. To minimize costs, compare exchange services and consider using online transfer services that offer rates closer to the mid-market rate.',
         'Major world currencies include the US Dollar (USD), Euro (EUR), British Pound (GBP), Japanese Yen (JPY), and Swiss Franc (CHF). The US Dollar is the world\'s primary reserve currency, used in about 88% of all international transactions. The Euro is the second most traded currency, used by 20 European Union member states.',
@@ -1107,8 +1110,9 @@ const en: Dictionary = {
     annual: 'Annual',
   },
   bmi: {
-    seoTitle: 'BMI Calculator \u2014 Free Body Mass Index Tool',
-    seoDescription: 'Calculate your Body Mass Index (BMI) with our free calculator. Supports metric and imperial units with color-coded results.',
+    // CTR tuning (GSC: ~5.9k impressions, 0.2% CTR at pos. 8): clearer intent + benefits in snippet
+    seoTitle: 'BMI Calculator \u2014 Check Your BMI Instantly (kg & lbs)',
+    seoDescription: 'Free BMI calculator for adults: enter your height and weight in cm/kg or ft/lbs to see your Body Mass Index and WHO category (healthy, overweight, obese) instantly.',
     seoKeywords: ['BMI calculator', 'body mass index', 'BMI chart', 'weight calculator', 'health calculator'],
     title: 'BMI Calculator',
     subtitle: 'Calculate your Body Mass Index and see where you fall on the BMI scale.',
@@ -1160,8 +1164,9 @@ const en: Dictionary = {
     nextBirthday: 'Days to Birthday',
   },
   dateDifference: {
-    seoTitle: 'Date Difference Calculator — Days Between Dates',
-    seoDescription: 'Calculate the number of days, weeks, months, and years between two dates. Free online date difference calculator.',
+    // CTR tuning (GSC: ~1.2k impressions, 0 clicks at pos. 8.8): match "how many days between" intent
+    seoTitle: 'Date Difference Calculator \u2014 How Many Days Between Two Dates?',
+    seoDescription: 'Count exactly how many days, weeks, months and years are between two dates. Free date difference calculator with instant results \u2014 leap years included.',
     seoKeywords: ['date difference calculator', 'days between dates', 'date calculator', 'how many days between', 'date duration'],
     title: 'Date Difference Calculator',
     subtitle: 'Calculate the exact number of days, weeks, months, and years between any two dates.',
@@ -1243,7 +1248,7 @@ const en: Dictionary = {
     to: 'To',
     swap: 'Swap currencies',
     result: 'Converted Amount',
-    disclaimer: 'Exchange rates are approximate and for reference only. They may not reflect current market rates. Do not use for financial transactions.',
+    disclaimer: 'Exchange rates are approximate and for reference only. They are updated regularly but may differ from the rate your bank or card provider applies. Do not use for financial transactions.',
   },
   timezoneConverter: {
     seoTitle: 'Time Zone Converter — World Clock',
@@ -1808,7 +1813,7 @@ seoContent: {
     'currency-converter': {
       heading: 'Comprender la Conversi\u00f3n de Monedas',
       paragraphs: [
-        'Un conversor de monedas es una herramienta esencial para viajeros internacionales, compradores en l\u00ednea y profesionales. Esta calculadora utiliza tasas de cambio est\u00e1ticas aproximadas para una referencia r\u00e1pida.',
+        'Un conversor de monedas es una herramienta esencial para viajeros internacionales, compradores en l\u00ednea y profesionales. Esta calculadora utiliza tipos de cambio de referencia del Banco Central Europeo y de fuentes de mercado, actualizados peri\u00f3dicamente, para una referencia r\u00e1pida.',
         'Las tasas de cambio son determinadas por el mercado de divisas (forex), el mercado financiero m\u00e1s grande del mundo con m\u00e1s de 6 billones de d\u00f3lares en volumen diario.',
         'Al cambiar moneda, es importante entender que rara vez obtendr\u00e1s la tasa media del mercado. Los bancos y casas de cambio a\u00f1aden un margen del 1-5%.',
         'Las principales monedas del mundo incluyen el D\u00f3lar estadounidense (USD), el Euro (EUR), la Libra esterlina (GBP) y el Yen japon\u00e9s (JPY).',
@@ -2168,7 +2173,7 @@ seoContent: {
     to: 'A',
     swap: 'Intercambiar monedas',
     result: 'Monto Convertido',
-    disclaimer: 'Las tasas de cambio son aproximadas y solo para referencia. No reflejan las tasas actuales del mercado. No usar para transacciones financieras.',
+    disclaimer: 'Las tasas de cambio son aproximadas y solo para referencia. Se actualizan peri\u00f3dicamente, pero pueden diferir del tipo que aplique su banco. No usar para transacciones financieras.',
   },
   timezoneConverter: {
     seoTitle: 'Conversor de Zona Horaria \u2014 Reloj Mundial',
@@ -2733,7 +2738,7 @@ seoContent: {
     'currency-converter': {
       heading: 'W\u00e4hrungsumrechnung verstehen',
       paragraphs: [
-        'Ein W\u00e4hrungsrechner ist ein unverzichtbares Werkzeug f\u00fcr internationale Reisende, Online-K\u00e4ufer und Gesch\u00e4ftsleute. Dieser Rechner verwendet ungef\u00e4hre statische Wechselkurse als schnelle Referenz.',
+        'Ein W\u00e4hrungsrechner ist ein unverzichtbares Werkzeug f\u00fcr internationale Reisende, Online-K\u00e4ufer und Gesch\u00e4ftsleute. Dieser Rechner verwendet regelm\u00e4\u00dfig aktualisierte Referenzkurse der Europ\u00e4ischen Zentralbank und von Marktdatenquellen als schnelle Referenz.',
         'Wechselkurse werden durch den Devisenmarkt (Forex) bestimmt, den gr\u00f6\u00dften Finanzmarkt der Welt mit \u00fcber 6 Billionen Dollar t\u00e4glichem Handelsvolumen.',
         'Beim W\u00e4hrungstausch erhalten Sie selten den Mittelkurs. Banken und Wechselstuben berechnen einen Aufschlag von typischerweise 1-5%.',
         'Zu den wichtigsten Weltw\u00e4hrungen geh\u00f6ren der US-Dollar (USD), der Euro (EUR), das Britische Pfund (GBP) und der Japanische Yen (JPY).',
@@ -3658,7 +3663,7 @@ seoContent: {
     'currency-converter': {
       heading: 'Comprendre la conversion de devises',
       paragraphs: [
-        "Un convertisseur de devises est un outil essentiel pour les voyageurs internationaux, les acheteurs en ligne et les professionnels. Ce calculateur utilise des taux de change statiques approximatifs pour une r\u00e9f\u00e9rence rapide.",
+        "Un convertisseur de devises est un outil essentiel pour les voyageurs internationaux, les acheteurs en ligne et les professionnels. Ce calculateur utilise des taux de r\u00e9f\u00e9rence de la Banque centrale europ\u00e9enne et de sources de march\u00e9, mis \u00e0 jour r\u00e9guli\u00e8rement, pour une r\u00e9f\u00e9rence rapide.",
         "Les taux de change sont d\u00e9termin\u00e9s par le march\u00e9 des changes (forex), le plus grand march\u00e9 financier au monde avec plus de 6 000 milliards de dollars de volume quotidien.",
         "Lors du change de devises, il est important de comprendre que vous obtiendrez rarement le taux interbancaire. Les banques et bureaux de change ajoutent une marge de 1-5%.",
         "Les principales devises mondiales comprennent le Dollar am\u00e9ricain (USD), l'Euro (EUR), la Livre sterling (GBP) et le Yen japonais (JPY).",
@@ -4201,6 +4206,8 @@ const ptBr: Dictionary = {
     },
   },
 seoContent: {
+    ...ptBrSeo1,
+    ...ptBrSeo2,
     'inss': {
       heading: 'Entendendo o Desconto do INSS',
       paragraphs: [
@@ -4238,6 +4245,8 @@ seoContent: {
       paragraphs: [
         'O Imposto de Renda Retido na Fonte (IRRF) \u00e9 um tributo federal cobrado sobre os rendimentos dos trabalhadores brasileiros. Assim como o INSS, ele \u00e9 calculado de forma progressiva, com al\u00edquotas que variam de 7,5% a 27,5%, dependendo da faixa de renda tribut\u00e1vel. Quem ganha abaixo da faixa de isen\u00e7\u00e3o n\u00e3o paga imposto.',
         'A base de c\u00e1lculo do IRRF \u00e9 o sal\u00e1rio bruto menos o desconto do INSS e outras dedu\u00e7\u00f5es permitidas, como dependentes (um valor fixo por dependente) e pens\u00e3o aliment\u00edcia judicial. Ap\u00f3s aplicar as dedu\u00e7\u00f5es, o valor restante \u00e9 tributado conforme a tabela progressiva, com cada faixa tendo sua al\u00edquota e parcela a deduzir.',
+        // Added 2026-12: Lei 15.270/2025 (source: Receita Federal guidance, Dec/2025)
+        'Desde janeiro de 2026, a Lei 15.270/2025 criou uma redução mensal do imposto: quem tem rendimentos tributáveis de até R$ 5.000 por mês fica, na prática, isento (redução de até R$ 312,89), e entre R$ 5.000,01 e R$ 7.350 a redução diminui gradualmente pela fórmula R$ 978,62 − 0,133145 × rendimento. Além disso, a fonte pagadora pode aplicar o desconto simplificado mensal de R$ 607,20 no lugar das deduções legais quando ele for mais vantajoso. Nossa calculadora já considera essas duas regras.',
         'A tabela do Imposto de Renda \u00e9 atualizada periodicamente pelo governo federal. \u00c9 fundamental acompanhar essas atualiza\u00e7\u00f5es, pois elas impactam diretamente o valor do desconto mensal e o resultado da declara\u00e7\u00e3o anual. A defasagem da tabela em rela\u00e7\u00e3o \u00e0 infla\u00e7\u00e3o tem sido tema recorrente de discuss\u00e3o pol\u00edtica.',
         'Al\u00e9m do imposto retido mensalmente na fonte, todo contribuinte que ultrapassar os limites de obrigatoriedade deve fazer a Declara\u00e7\u00e3o de Ajuste Anual do Imposto de Renda (DIRPF). Nessa declara\u00e7\u00e3o, \u00e9 poss\u00edvel incluir dedu\u00e7\u00f5es adicionais como gastos com sa\u00fade, educa\u00e7\u00e3o e previd\u00eancia privada, podendo resultar em restitui\u00e7\u00e3o.',
       ],
@@ -4260,7 +4269,7 @@ seoContent: {
       faqTitle: 'Perguntas Frequentes',
       faqs: [
         { q: 'Como funciona a tabela progressiva do IR?', a: 'A tabela progressiva aplica al\u00edquotas crescentes conforme a faixa de renda tribut\u00e1vel. A primeira faixa \u00e9 isenta, e as demais t\u00eam al\u00edquotas de 7,5%, 15%, 22,5% e 27,5%. Cada faixa tem uma parcela a deduzir que simplifica o c\u00e1lculo, garantindo que voc\u00ea pague mais apenas sobre a parte que excede cada faixa.' },
-        { q: 'Quem est\u00e1 isento do Imposto de Renda?', a: 'Est\u00e3o isentos os contribuintes cuja renda tribut\u00e1vel mensal fique abaixo da faixa de isen\u00e7\u00e3o da tabela. Tamb\u00e9m s\u00e3o isentos portadores de doen\u00e7as graves (com laudo m\u00e9dico oficial) e aposentados com mais de 65 anos sobre uma parcela adicional de seus rendimentos.' },
+        { q: 'Quem est\u00e1 isento do Imposto de Renda?', a: 'Est\u00e3o isentos os contribuintes cuja renda tribut\u00e1vel mensal fique abaixo da faixa de isen\u00e7\u00e3o da tabela. Desde 2026, com a redu\u00e7\u00e3o criada pela Lei 15.270/2025, quem recebe at\u00e9 R$ 5.000 por m\u00eas em rendimentos tribut\u00e1veis tamb\u00e9m n\u00e3o paga IR na fonte. Tamb\u00e9m s\u00e3o isentos portadores de doen\u00e7as graves (com laudo m\u00e9dico oficial) e aposentados com mais de 65 anos sobre uma parcela adicional de seus rendimentos.' },
         { q: 'O que \u00e9 a parcela a deduzir?', a: 'A parcela a deduzir \u00e9 um valor fixo subtra\u00eddo do imposto calculado em cada faixa. Ela existe para garantir a progressividade do sistema: sem ela, quem ganha R$ 1 acima de uma faixa pagaria al\u00edquota maior sobre toda a renda. A parcela a deduzir compensa essa diferen\u00e7a.' },
         { q: 'Como os dependentes reduzem o imposto?', a: 'Cada dependente cadastrado permite deduzir um valor fixo mensal da base de c\u00e1lculo do IR. Podem ser dependentes: c\u00f4njuge, filhos at\u00e9 21 anos (ou 24 se universit\u00e1rios), pais idosos sem renda, entre outros. A redu\u00e7\u00e3o \u00e9 aplic\u00e1vel tanto na fonte mensal quanto na declara\u00e7\u00e3o anual.' },
       ],
@@ -4579,16 +4588,8 @@ seoContent: {
   salary: { ...en.salary },
   bmi: { ...en.bmi },
   mortgage: { ...en.mortgage },
-  ageCalculator: { ...en.ageCalculator },
-  dateDifference: { ...en.dateDifference },
-  tipCalculator: { ...en.tipCalculator },
-  discountCalculator: { ...en.discountCalculator },
-  unitConverter: { ...en.unitConverter },
-  fuelCost: { ...en.fuelCost },
-  currencyConverter: { ...en.currencyConverter },
-  timezoneConverter: { ...en.timezoneConverter },
-  retirementCalculator: { ...en.retirementCalculator },
-  calorieCalculator: { ...en.calorieCalculator },
+  // Generic tools available in PT-BR: native translations (previously copied from English)
+  ...ptBrToolDicts,
 };
 
 export const dictionaries: Record<Locale, Dictionary> = {

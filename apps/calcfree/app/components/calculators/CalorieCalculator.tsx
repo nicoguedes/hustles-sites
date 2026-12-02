@@ -28,13 +28,15 @@ export function CalorieCalculator({ locale, t }: { locale: Locale; t: Dictionary
   const heightNum = parseFloat(height) || 0;
 
   // Mifflin-St Jeor equation
-  const bmr = gender === 'male'
+  // Only meaningful with positive inputs; clamp so empty/edge inputs never show negative calories.
+  const hasInputs = ageNum > 0 && weightNum > 0 && heightNum > 0;
+  const bmr = !hasInputs ? 0 : Math.max(0, gender === 'male'
     ? 10 * weightNum + 6.25 * heightNum - 5 * ageNum + 5
-    : 10 * weightNum + 6.25 * heightNum - 5 * ageNum - 161;
+    : 10 * weightNum + 6.25 * heightNum - 5 * ageNum - 161);
 
   const tdee = bmr * activityMultipliers[activity];
-  const loseSlow = tdee - 250;
-  const loseFast = tdee - 500;
+  const loseSlow = Math.max(0, tdee - 250);
+  const loseFast = Math.max(0, tdee - 500);
   const gainSlow = tdee + 250;
   const gainFast = tdee + 500;
 

@@ -1,0 +1,16 @@
+{
+  "source": "Banco Central do Brasil — SGS",
+  "fetchedAt": "2026-12-02T23:22:48.137Z",
+  "dates": {
+    "selic": "09/12/2026",
+    "cdi": "01/12/2026",
+    "ipca": "01/10/2026",
+    "tr": "01/12/2026"
+  },
+  "selic": 13.75,
+  "cdi": 13.65,
+  "ipca": 4.63,
+  "tr": 0.1705,
+  "poupanca": 8.23,
+  "fgtsYield": 5.07
+}

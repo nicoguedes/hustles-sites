@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { locales, tools, type Locale } from './i18n/config';
+import { locales, tools, getAlternateUrls, getHomeAlternateUrls, getPageAlternateUrls } from './i18n/config';
 
 const BASE_URL = 'https://calcfree.org';
 
@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date(),
     changeFrequency: 'monthly',
     priority: 1,
+    alternates: { languages: getHomeAlternateUrls() },
   });
 
   // Locale homepages
@@ -21,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.9,
+      alternates: { languages: getHomeAlternateUrls() },
     });
   }
 
@@ -33,6 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         lastModified: new Date(),
         changeFrequency: 'yearly',
         priority: 0.3,
+        alternates: { languages: getPageAlternateUrls(page) },
       });
     }
   }
@@ -47,6 +50,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
           lastModified: new Date(),
           changeFrequency: 'monthly',
           priority: 0.8,
+          alternates: { languages: getAlternateUrls(tool.id) },
         });
       }
     }

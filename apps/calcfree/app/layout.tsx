@@ -71,6 +71,12 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
+                  // Static export renders <html lang="en"> for every page; fix it per locale path.
+                  var seg = location.pathname.split('/')[1];
+                  var langs = { 'en': 'en', 'pt-br': 'pt-BR', 'es': 'es', 'de': 'de', 'fr': 'fr' };
+                  if (langs[seg]) document.documentElement.lang = langs[seg];
+                } catch (e) {}
+                try {
                   var mode = localStorage.getItem('theme');
                   if (mode === 'dark' || (!mode && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     document.documentElement.classList.add('dark');

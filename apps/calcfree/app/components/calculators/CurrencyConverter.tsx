@@ -1,48 +1,101 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import exchangeRates from '../../data/exchange-rates.json';
 import { type Locale, localeConfig } from '../../i18n/config';
 import { type Dictionary } from '../../i18n/dictionaries';
 
-// Static exchange rates (approximate, base: USD)
-const rates: Record<string, number> = {
-  USD: 1,
-  EUR: 0.92,
-  GBP: 0.79,
-  JPY: 149.50,
-  CHF: 0.88,
-  CAD: 1.36,
-  AUD: 1.53,
-  BRL: 5.05,
-  MXN: 17.15,
-  CNY: 7.24,
-  INR: 83.12,
-  KRW: 1325.00,
-  SEK: 10.42,
-  NOK: 10.55,
-  DKK: 6.88,
-  PLN: 3.98,
-  TRY: 30.25,
-  ZAR: 18.65,
-  ARS: 820.00,
-  CLP: 920.00,
+// Reference rates (base USD) generated at build time by scripts/fetch-exchange-rates.mjs
+// (ECB via Frankfurter + open.er-api.com for ARS/CLP). Refreshed in the browser after mount.
+const buildRates: Record<string, number> = exchangeRates.rates;
+const LIVE_URL = 'https://open.er-api.com/v6/latest/USD'; // CORS-enabled, no key
+const CACHE_KEY = 'calcfree-fx-v1';
+const CACHE_TTL = 6 * 60 * 60 * 1000;
+
+const currencyNames: Record<Locale, Record<string, string>> = {
+  en: {
+    USD: 'US Dollar', EUR: 'Euro', GBP: 'British Pound', JPY: 'Japanese Yen',
+    CHF: 'Swiss Franc', CAD: 'Canadian Dollar', AUD: 'Australian Dollar', BRL: 'Brazilian Real',
+    MXN: 'Mexican Peso', CNY: 'Chinese Yuan', INR: 'Indian Rupee', KRW: 'South Korean Won',
+    SEK: 'Swedish Krona', NOK: 'Norwegian Krone', DKK: 'Danish Krone', PLN: 'Polish Zloty',
+    TRY: 'Turkish Lira', ZAR: 'South African Rand', ARS: 'Argentine Peso', CLP: 'Chilean Peso',
+  },
+  'pt-br': {
+    USD: 'Dólar americano', EUR: 'Euro', GBP: 'Libra esterlina', JPY: 'Iene japonês',
+    CHF: 'Franco suíço', CAD: 'Dólar canadense', AUD: 'Dólar australiano', BRL: 'Real brasileiro',
+    MXN: 'Peso mexicano', CNY: 'Yuan chinês', INR: 'Rupia indiana', KRW: 'Won sul-coreano',
+    SEK: 'Coroa sueca', NOK: 'Coroa norueguesa', DKK: 'Coroa dinamarquesa', PLN: 'Zloty polonês',
+    TRY: 'Lira turca', ZAR: 'Rand sul-africano', ARS: 'Peso argentino', CLP: 'Peso chileno',
+  },
+  es: {
+    USD: 'Dólar estadounidense', EUR: 'Euro', GBP: 'Libra esterlina', JPY: 'Yen japonés',
+    CHF: 'Franco suizo', CAD: 'Dólar canadiense', AUD: 'Dólar australiano', BRL: 'Real brasileño',
+    MXN: 'Peso mexicano', CNY: 'Yuan chino', INR: 'Rupia india', KRW: 'Won surcoreano',
+    SEK: 'Corona sueca', NOK: 'Corona noruega', DKK: 'Corona danesa', PLN: 'Esloti polaco',
+    TRY: 'Lira turca', ZAR: 'Rand sudafricano', ARS: 'Peso argentino', CLP: 'Peso chileno',
+  },
+  de: {
+    USD: 'US-Dollar', EUR: 'Euro', GBP: 'Britisches Pfund', JPY: 'Japanischer Yen',
+    CHF: 'Schweizer Franken', CAD: 'Kanadischer Dollar', AUD: 'Australischer Dollar', BRL: 'Brasilianischer Real',
+    MXN: 'Mexikanischer Peso', CNY: 'Chinesischer Yuan', INR: 'Indische Rupie', KRW: 'Südkoreanischer Won',
+    SEK: 'Schwedische Krone', NOK: 'Norwegische Krone', DKK: 'Dänische Krone', PLN: 'Polnischer Złoty',
+    TRY: 'Türkische Lira', ZAR: 'Südafrikanischer Rand', ARS: 'Argentinischer Peso', CLP: 'Chilenischer Peso',
+  },
+  fr: {
+    USD: 'Dollar américain', EUR: 'Euro', GBP: 'Livre sterling', JPY: 'Yen japonais',
+    CHF: 'Franc suisse', CAD: 'Dollar canadien', AUD: 'Dollar australien', BRL: 'Réal brésilien',
+    MXN: 'Peso mexicain', CNY: 'Yuan chinois', INR: 'Roupie indienne', KRW: 'Won sud-coréen',
+    SEK: 'Couronne suédoise', NOK: 'Couronne norvégienne', DKK: 'Couronne danoise', PLN: 'Złoty polonais',
+    TRY: 'Livre turque', ZAR: 'Rand sud-africain', ARS: 'Peso argentin', CLP: 'Peso chilien',
+  },
 };
 
-const currencyNames: Record<string, string> = {
-  USD: 'US Dollar', EUR: 'Euro', GBP: 'British Pound', JPY: 'Japanese Yen',
-  CHF: 'Swiss Franc', CAD: 'Canadian Dollar', AUD: 'Australian Dollar', BRL: 'Brazilian Real',
-  MXN: 'Mexican Peso', CNY: 'Chinese Yuan', INR: 'Indian Rupee', KRW: 'South Korean Won',
-  SEK: 'Swedish Krona', NOK: 'Norwegian Krone', DKK: 'Danish Krone', PLN: 'Polish Zloty',
-  TRY: 'Turkish Lira', ZAR: 'South African Rand', ARS: 'Argentine Peso', CLP: 'Chilean Peso',
+const ratesAsOfLabel: Record<Locale, string> = {
+  en: 'Reference rates as of',
+  'pt-br': 'Taxas de referência de',
+  es: 'Tipos de referencia del',
+  de: 'Referenzkurse vom',
+  fr: 'Taux de référence du',
 };
 
-const currencies = Object.keys(rates);
+const currencies = Object.keys(buildRates);
 
 export function CurrencyConverter({ locale, t }: { locale: Locale; t: Dictionary['currencyConverter'] }) {
   const cfg = localeConfig[locale];
   const [amount, setAmount] = useState('1000');
   const [fromCurrency, setFromCurrency] = useState(cfg.currency);
   const [toCurrency, setToCurrency] = useState(cfg.currency === 'USD' ? 'EUR' : 'USD');
+
+  const [rates, setRates] = useState<Record<string, number>>(buildRates);
+  const [ratesDate, setRatesDate] = useState<string>(exchangeRates.date ?? '');
+
+  useEffect(() => {
+    let cancelled = false;
+    const apply = (r: Record<string, number>, d: string) => {
+      // Only accept a payload that covers every offered currency.
+      if (currencies.every((c) => typeof r[c] === 'number' && r[c] > 0)) {
+        setRates(Object.fromEntries(currencies.map((c) => [c, r[c]])));
+        if (d) setRatesDate(d);
+      }
+    };
+    try {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Date.now() - parsed.ts < CACHE_TTL) { apply(parsed.rates, parsed.date); return; }
+      }
+    } catch { /* ignore */ }
+    fetch(LIVE_URL, { signal: AbortSignal.timeout(5000) })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data || data.result !== 'success') return;
+        const d = data.time_last_update_unix ? new Date(data.time_last_update_unix * 1000).toISOString().slice(0, 10) : '';
+        apply(data.rates, d);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ rates: data.rates, date: d, ts: Date.now() })); } catch { /* ignore */ }
+      })
+      .catch(() => { /* keep build-time rates */ });
+    return () => { cancelled = true; };
+  }, []);
 
   const numAmount = parseFloat(amount) || 0;
   const fromRate = rates[fromCurrency] || 1;
@@ -80,7 +133,7 @@ export function CurrencyConverter({ locale, t }: { locale: Locale; t: Dictionary
                 <div>
                   <label htmlFor="fromCurrency" className="calc-label">{t.from}</label>
                   <select id="fromCurrency" className="calc-input" value={fromCurrency} onChange={(e) => setFromCurrency(e.target.value)}>
-                    {currencies.map((c) => <option key={c} value={c}>{c} - {currencyNames[c]}</option>)}
+                    {currencies.map((c) => <option key={c} value={c}>{c} - {currencyNames[locale][c]}</option>)}
                   </select>
                 </div>
                 <button onClick={swap} className="mb-1 rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-white" title={t.swap}>
@@ -89,7 +142,7 @@ export function CurrencyConverter({ locale, t }: { locale: Locale; t: Dictionary
                 <div>
                   <label htmlFor="toCurrency" className="calc-label">{t.to}</label>
                   <select id="toCurrency" className="calc-input" value={toCurrency} onChange={(e) => setToCurrency(e.target.value)}>
-                    {currencies.map((c) => <option key={c} value={c}>{c} - {currencyNames[c]}</option>)}
+                    {currencies.map((c) => <option key={c} value={c}>{c} - {currencyNames[locale][c]}</option>)}
                   </select>
                 </div>
               </div>
@@ -104,6 +157,7 @@ export function CurrencyConverter({ locale, t }: { locale: Locale; t: Dictionary
               </div>
               <hr className="border-gray-200 dark:border-gray-700" />
               <div className="text-center text-sm text-gray-500 dark:text-gray-400">
+                {ratesDate && <p className="mb-1 text-xs">{ratesAsOfLabel[locale]} {new Intl.DateTimeFormat(cfg.currencyLocale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(ratesDate + 'T00:00:00Z'))}</p>}
                 <p>1 {fromCurrency} = {exchangeRate.toLocaleString(cfg.currencyLocale, { maximumFractionDigits: 4 })} {toCurrency}</p>
                 <p>1 {toCurrency} = {inverseRate.toLocaleString(cfg.currencyLocale, { maximumFractionDigits: 4 })} {fromCurrency}</p>
               </div>

@@ -46,7 +46,7 @@ export const localeConfig: Record<
     currency: 'EUR',
     currencyLocale: 'es-ES',
     ogLocale: 'es_ES',
-    siteName: 'CalcFree Espana',
+    siteName: 'CalcFree España',
     heroGradient: 'from-primary-600 via-primary-700 to-indigo-800',
     accentColor: 'primary',
   },
@@ -343,6 +343,10 @@ export function getAlternateUrls(
       urls[langKey] = `https://calcfree.org/${locale}/${slug}`;
     }
   }
+  // x-default: English version when available, otherwise the tool's first locale.
+  const defaultLocale = tool.locales.includes('en') ? 'en' : tool.locales[0];
+  const defaultSlug = tool.slugs[defaultLocale];
+  if (defaultSlug) urls['x-default'] = `https://calcfree.org/${defaultLocale}/${defaultSlug}`;
   return urls;
 }
 
@@ -352,5 +356,17 @@ export function getHomeAlternateUrls(): Record<string, string> {
     const langKey = localeConfig[locale].lang;
     urls[langKey] = `https://calcfree.org/${locale}`;
   }
+  // Root "/" renders the English homepage and is the language-neutral entry point.
+  urls['x-default'] = 'https://calcfree.org';
+  return urls;
+}
+
+/** hreflang alternates for locale-wide static pages (about, privacy, terms). */
+export function getPageAlternateUrls(page: string): Record<string, string> {
+  const urls: Record<string, string> = {};
+  for (const locale of locales) {
+    urls[localeConfig[locale].lang] = `https://calcfree.org/${locale}/${page}`;
+  }
+  urls['x-default'] = `https://calcfree.org/en/${page}`;
   return urls;
 }

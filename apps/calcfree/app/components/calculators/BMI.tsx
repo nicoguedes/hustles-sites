@@ -44,37 +44,6 @@ export function BMI({ locale, t }: { locale: Locale; t: Dictionary['bmi'] }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: t.title, applicationCategory: 'HealthApplication', operatingSystem: 'Any', inLanguage: cfg.lang, offers: { '@type': 'Offer', price: '0', priceCurrency: cfg.currency } }) }} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'What is BMI and how is it calculated?',
-                acceptedAnswer: { '@type': 'Answer', text: 'BMI (Body Mass Index) is a measure of body fat based on height and weight. It is calculated by dividing your weight in kilograms by your height in meters squared (kg/m2). A BMI between 18.5 and 24.9 is considered normal weight.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'What are the BMI categories?',
-                acceptedAnswer: { '@type': 'Answer', text: 'The standard BMI categories are: Underweight (below 18.5), Normal weight (18.5 to 24.9), Overweight (25 to 29.9), and Obese (30 and above). These ranges apply to adults aged 20 and older.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'Is BMI an accurate measure of health?',
-                acceptedAnswer: { '@type': 'Answer', text: 'BMI is a useful screening tool but has limitations. It does not distinguish between muscle and fat, so athletes may have a high BMI despite being healthy. It also does not account for age, sex, bone density, or fat distribution. Consult a healthcare provider for a complete health assessment.' },
-              },
-              {
-                '@type': 'Question',
-                name: 'What is a healthy BMI range?',
-                acceptedAnswer: { '@type': 'Answer', text: 'A healthy BMI is generally between 18.5 and 24.9. This range is associated with the lowest risk of weight-related health problems. However, optimal BMI can vary based on individual factors like age, sex, and muscle mass.' },
-              },
-            ],
-          }),
-        }}
-      />
 
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{t.title}</h1>

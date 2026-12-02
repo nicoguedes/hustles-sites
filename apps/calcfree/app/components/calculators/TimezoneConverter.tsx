@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { type Locale, localeConfig } from '../../i18n/config';
 import { type Dictionary } from '../../i18n/dictionaries';
 
@@ -9,10 +9,12 @@ const timezones = [
   { id: 'America/Chicago', label: 'Chicago (CST/CDT)', offset: -6 },
   { id: 'America/Denver', label: 'Denver (MST/MDT)', offset: -7 },
   { id: 'America/Los_Angeles', label: 'Los Angeles (PST/PDT)', offset: -8 },
-  { id: 'America/Sao_Paulo', label: 'Sao Paulo (BRT)', offset: -3 },
+  { id: 'America/Sao_Paulo', label: 'São Paulo / Brasília (BRT)', offset: -3 },
+  { id: 'America/Manaus', label: 'Manaus (AMT)', offset: -4 },
   { id: 'America/Mexico_City', label: 'Mexico City (CST)', offset: -6 },
   { id: 'America/Buenos_Aires', label: 'Buenos Aires (ART)', offset: -3 },
   { id: 'Europe/London', label: 'London (GMT/BST)', offset: 0 },
+  { id: 'Europe/Lisbon', label: 'Lisboa (WET/WEST)', offset: 0 },
   { id: 'Europe/Paris', label: 'Paris (CET/CEST)', offset: 1 },
   { id: 'Europe/Berlin', label: 'Berlin (CET/CEST)', offset: 1 },
   { id: 'Europe/Madrid', label: 'Madrid (CET/CEST)', offset: 1 },
@@ -26,6 +28,30 @@ const timezones = [
   { id: 'Pacific/Auckland', label: 'Auckland (NZST)', offset: 12 },
   { id: 'UTC', label: 'UTC', offset: 0 },
 ];
+
+/**
+ * UTC offset (in minutes) of an IANA time zone at a given instant, DST included.
+ * The static `offset` values above are only labels; using them ignored daylight saving time
+ * (e.g. New York is UTC-4, not UTC-5, in summer).
+ */
+function tzOffsetMinutes(timeZone: string, instant: number): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).formatToParts(new Date(instant));
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const asUTC = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour') % 24, get('minute'), get('second'));
+  return Math.round((asUTC - Math.floor(instant / 1000) * 1000) / 60000);
+}
+
+/** Converts a wall-clock time in `timeZone` to a UTC timestamp. */
+function zonedTimeToUtc(y: number, mo: number, d: number, h: number, mi: number, timeZone: string): number {
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  let utc = guess - tzOffsetMinutes(timeZone, guess) * 60000;
+  // Second pass handles instants near a DST transition.
+  utc = guess - tzOffsetMinutes(timeZone, utc) * 60000;
+  return utc;
+}
 
 function formatTime(date: Date, timezone: string, locale: string): string {
   try {
@@ -51,32 +77,28 @@ export function TimezoneConverter({ locale, t }: { locale: Locale; t: Dictionary
   const [toTz, setToTz] = useState('Europe/London');
   const [hours, setHours] = useState('14');
   const [minutes, setMinutes] = useState('30');
-  const [dateStr, setDateStr] = useState(new Date().toISOString().split('T')[0]);
+  // Today's date is set after mount (render-time `new Date()` caused a hydration mismatch).
+  const [dateStr, setDateStr] = useState('');
+  useEffect(() => {
+    const now = new Date();
+    setDateStr((v) => v || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`);
+  }, []);
 
   const fromZone = timezones.find((tz) => tz.id === fromTz);
   const toZone = timezones.find((tz) => tz.id === toTz);
 
-  const h = parseInt(hours) || 0;
-  const m = parseInt(minutes) || 0;
+  const h = Math.min(23, Math.max(0, parseInt(hours) || 0));
+  const m = Math.min(59, Math.max(0, parseInt(minutes) || 0));
 
-  // Build a date in the source timezone and convert to target
   let convertedTime = '';
   let convertedDate = '';
   let diffHours = 0;
 
-  if (fromZone && toZone) {
-    diffHours = toZone.offset - fromZone.offset;
-
-    // Create a reference date and use Intl to do the real conversion
-    const refDate = new Date(`${dateStr}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`);
-
-    // Get the local offset and source offset to compute the UTC time
-    const localOffsetMin = refDate.getTimezoneOffset();
-    const sourceOffsetMin = fromZone.offset * 60;
-    const utcTime = new Date(refDate.getTime() + (localOffsetMin + sourceOffsetMin) * 60 * 1000 * -1);
-    // Adjust: we want UTC = refDate - sourceOffset
-    const utcMs = refDate.getTime() - sourceOffsetMin * 60 * 1000 + localOffsetMin * 60 * 1000;
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (fromZone && toZone && dateMatch) {
+    const utcMs = zonedTimeToUtc(Number(dateMatch[1]), Number(dateMatch[2]), Number(dateMatch[3]), h, m, fromTz);
     const utcDate = new Date(utcMs);
+    diffHours = (tzOffsetMinutes(toTz, utcMs) - tzOffsetMinutes(fromTz, utcMs)) / 60;
 
     try {
       convertedTime = new Intl.DateTimeFormat(cfg.currencyLocale, {
