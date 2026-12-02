@@ -6,13 +6,8 @@ const BASE_URL = 'https://vidtweak.com';
 export default function sitemap(): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
 
-  entries.push({
-    url: BASE_URL,
-    lastModified: new Date(),
-    changeFrequency: 'monthly',
-    priority: 1,
-  });
-
+  // `/` is not listed: it duplicates `/en` and canonicalizes to it. A sitemap should
+  // only contain canonical URLs.
   for (const locale of locales) {
     entries.push({
       url: `${BASE_URL}/${locale}`,

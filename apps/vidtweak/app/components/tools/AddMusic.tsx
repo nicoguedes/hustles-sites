@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { getFFmpeg } from '../../utils/ffmpeg';
+import { getFFmpeg, cleanupFS, resetFFmpeg, execOrThrow, outputFilename } from '../../utils/ffmpeg';
+import { getToolUi } from '../../i18n/toolUi';
 import { fetchFile } from '@ffmpeg/util';
 import FileDropZone from '../FileDropZone';
 import ProgressBar from '../ProgressBar';
@@ -16,6 +17,7 @@ function getAudioExtension(filename: string): string {
 }
 
 export default function AddMusic({ locale, t }: { locale: string; t: ToolTranslations }) {
+  const ui = getToolUi(locale);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
@@ -42,9 +44,10 @@ export default function AddMusic({ locale, t }: { locale: string; t: ToolTransla
     setProcessing(true);
     setProgress(0);
     setError('');
+    let ffmpeg: Awaited<ReturnType<typeof getFFmpeg>> | null = null;
     try {
       setLoading(true);
-      const ffmpeg = await getFFmpeg(setProgress);
+      ffmpeg = await getFFmpeg(setProgress);
       setLoading(false);
       const videoName = 'input_video' + getExtension(videoFile.name);
       const audioName = 'input_audio' + getAudioExtension(audioFile.name);
@@ -52,29 +55,37 @@ export default function AddMusic({ locale, t }: { locale: string; t: ToolTransla
       await ffmpeg.writeFile(videoName, await fetchFile(videoFile));
       await ffmpeg.writeFile(audioName, await fetchFile(audioFile));
 
-      const args = [
-        '-i', videoName,
-        '-i', audioName,
-        '-c:v', 'copy',
-        '-c:a', 'aac',
-        '-shortest',
-      ];
+      const inputs = ['-i', videoName, '-i', audioName];
+      const outOpts = ['-c:v', 'copy', '-c:a', 'aac', '-shortest', outputName];
+      const replaceArgs = [...inputs, '-map', '0:v:0', '-map', '1:a:0', ...outOpts];
 
       if (replaceAudio) {
-        args.push('-map', '0:v:0', '-map', '1:a:0');
+        await execOrThrow(ffmpeg, replaceArgs);
+      } else {
+        // Mix the original audio with the new track. Without an explicit amix, ffmpeg
+        // would just pick ONE audio stream, contradicting the "mixed" option.
+        const ret = await ffmpeg.exec([
+          ...inputs,
+          '-filter_complex', '[0:a][1:a]amix=inputs=2:duration=first:dropout_transition=0[a]',
+          '-map', '0:v:0', '-map', '[a]',
+          ...outOpts,
+        ]);
+        if (ret !== 0) {
+          // Video has no audio stream to mix with — fall back to just adding the track.
+          await ffmpeg.deleteFile(outputName).catch(() => {});
+          await execOrThrow(ffmpeg, ['-y', ...replaceArgs]);
+        }
       }
-
-      args.push(outputName);
-
-      await ffmpeg.exec(args);
       const data = await ffmpeg.readFile(outputName);
       await ffmpeg.deleteFile(videoName);
       await ffmpeg.deleteFile(audioName);
       await ffmpeg.deleteFile(outputName);
+      await cleanupFS(ffmpeg);
       setResult(data as Uint8Array);
     } catch (err) {
       captureError(err, { tool: 'AddMusic' });
       setError(t.errorFailed);
+      if (ffmpeg) resetFFmpeg();
     } finally {
       setProcessing(false);
       setLoading(false);
@@ -97,7 +108,7 @@ export default function AddMusic({ locale, t }: { locale: string; t: ToolTransla
         <>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              1. Video File
+              {ui.videoFile}
             </label>
             {!videoFile ? (
               <FileDropZone
@@ -116,7 +127,7 @@ export default function AddMusic({ locale, t }: { locale: string; t: ToolTransla
                   onClick={() => setVideoFile(null)}
                   className="text-sm text-red-500 hover:text-red-700"
                 >
-                  Remove
+                  {ui.remove}
                 </button>
               </div>
             )}
@@ -124,13 +135,13 @@ export default function AddMusic({ locale, t }: { locale: string; t: ToolTransla
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              2. Audio File
+              {ui.audioFile}
             </label>
             {!audioFile ? (
               <FileDropZone
                 accept=".mp3,.wav,.ogg,.aac,audio/*"
                 onFiles={handleAudioFiles}
-                label="Drop audio file here"
+                label={ui.dropAudio}
                 sublabel="MP3, WAV, OGG, AAC"
               />
             ) : (
@@ -143,7 +154,7 @@ export default function AddMusic({ locale, t }: { locale: string; t: ToolTransla
                   onClick={() => setAudioFile(null)}
                   className="text-sm text-red-500 hover:text-red-700"
                 >
-                  Remove
+                  {ui.remove}
                 </button>
               </div>
             )}
@@ -158,8 +169,8 @@ export default function AddMusic({ locale, t }: { locale: string; t: ToolTransla
                 className="w-5 h-5 rounded border-gray-300 text-brand-500 focus:ring-brand-500"
               />
               <div>
-                <p className="text-sm font-medium text-gray-900 dark:text-white">Replace original audio</p>
-                <p className="text-xs text-gray-500">If unchecked, both audio tracks will be mixed</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-white">{ui.replaceAudio}</p>
+                <p className="text-xs text-gray-500">{ui.replaceAudioHint}</p>
               </div>
             </label>
           </div>
@@ -175,7 +186,7 @@ export default function AddMusic({ locale, t }: { locale: string; t: ToolTransla
       {loading && (
         <div className="card text-center py-12">
           <div className="animate-spin w-8 h-8 border-4 border-brand-200 border-t-brand-500 rounded-full mx-auto mb-4" />
-          <p className="text-gray-600 dark:text-gray-400">Loading video engine...</p>
+          <p className="text-gray-600 dark:text-gray-400">{ui.loadingEngine}</p>
         </div>
       )}
 
@@ -199,7 +210,7 @@ export default function AddMusic({ locale, t }: { locale: string; t: ToolTransla
           </div>
           <DownloadButton
             data={result}
-            filename={`with_audio_${videoFile?.name || 'video.mp4'}`}
+            filename={outputFilename(videoFile?.name || 'video', 'with_audio_', '.mp4')}
             label={t.downloadBtn}
             mime="video/mp4"
           />

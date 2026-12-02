@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { locales, localeConfig, findToolBySlug, findPageBySlug, getAllStaticParams, type Locale } from '../../i18n/config';
+import { locales, findToolBySlug, findPageBySlug, getAllStaticParams, type Locale } from '../../i18n/config';
 import { getDictionary } from '../../i18n/dictionaries';
+import { buildAlternates, ogLocales } from '../../i18n/seo';
 
 const CompressVideo = dynamic(() => import('../../components/tools/CompressVideo'), { ssr: false });
 const ConvertVideo = dynamic(() => import('../../components/tools/ConvertVideo'), { ssr: false });
@@ -39,11 +40,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const pageT = dict.pages[page.id];
     if (!pageT) return {};
 
-    const alternates: Record<string, string> = {};
-    for (const loc of locales) {
-      alternates[localeConfig[loc].lang] = `https://vidtweak.com/${loc}/${page.slugs[loc]}`;
-    }
-
     return {
       title: pageT.metaTitle,
       description: pageT.metaDescription,
@@ -53,12 +49,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         url: `https://vidtweak.com/${locale}/${page.slugs[locale]}`,
         siteName: 'VidTweak',
         type: 'website',
-        locale: localeConfig[locale].lang.replace('-', '_'),
+        locale: ogLocales[locale],
         images: [{ url: '/og-image.jpg' }],
       },
-      alternates: {
-        languages: alternates,
-      },
+      alternates: buildAlternates(locale, (loc) => page.slugs[loc]),
     };
   }
 
@@ -69,33 +63,30 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const toolT = dict.tools[tool.id];
   if (!toolT) return {};
 
-  const alternates: Record<string, string> = {};
-  for (const loc of locales) {
-    alternates[localeConfig[loc].lang] = `https://vidtweak.com/${loc}/${tool.slugs[loc]}`;
-  }
+  // Tool metaTitles already include the brand; use `absolute` so the layout's
+  // "%s | VidTweak" template doesn't append it a second time.
+  const title = toolT.metaTitle.includes('VidTweak') ? toolT.metaTitle : `${toolT.metaTitle} | VidTweak`;
 
   return {
-    title: toolT.metaTitle,
+    title: { absolute: title },
     description: toolT.metaDescription,
     keywords: toolT.metaKeywords,
     openGraph: {
-      title: toolT.metaTitle,
+      title,
       description: toolT.metaDescription,
       url: `https://vidtweak.com/${locale}/${tool.slugs[locale]}`,
       siteName: 'VidTweak',
       type: 'website',
-      locale: localeConfig[locale].lang.replace('-', '_'),
+      locale: ogLocales[locale],
       images: [{ url: '/og-image.jpg' }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: toolT.metaTitle,
+      title,
       description: toolT.metaDescription,
       images: ['/og-image.jpg'],
     },
-    alternates: {
-      languages: alternates,
-    },
+    alternates: buildAlternates(locale, (loc) => tool.slugs[loc]),
   };
 }
 

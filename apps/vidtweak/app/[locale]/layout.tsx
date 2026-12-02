@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { locales, localeConfig, tools, pages, type Locale } from '../i18n/config';
 import { getDictionary } from '../i18n/dictionaries';
 import LocaleHeader from './LocaleHeader';
+import HtmlShell from '../components/HtmlShell';
+import { homeAlternates, ogLocales } from '../i18n/seo';
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -19,26 +21,26 @@ export async function generateMetadata({ params }: { params: { locale: string } 
   if (!locales.includes(locale)) return {};
 
   const dict = getDictionary(locale);
-  const config = localeConfig[locale];
-
-  const alternates: Record<string, string> = {};
-  for (const loc of locales) {
-    alternates[localeConfig[loc].lang] = `https://vidtweak.com/${loc}`;
-  }
 
   return {
     title: {
-      default: dict.site.title,
+      absolute: dict.site.title,
       template: `%s | VidTweak`,
     },
     description: dict.site.description,
+    metadataBase: new URL('https://vidtweak.com'),
+    robots: { index: true, follow: true },
+    icons: { icon: '/favicon.svg' },
+    other: {
+      'google-adsense-account': 'ca-pub-5145090180776915',
+    },
     openGraph: {
       title: dict.site.title,
       description: dict.site.description,
       url: `https://vidtweak.com/${locale}`,
       siteName: 'VidTweak',
       type: 'website',
-      locale: config.lang.replace('-', '_'),
+      locale: ogLocales[locale],
       images: [{ url: 'https://vidtweak.com/og-image.jpg', width: 1200, height: 630, alt: dict.site.title }],
     },
     twitter: {
@@ -47,9 +49,7 @@ export async function generateMetadata({ params }: { params: { locale: string } 
       description: dict.site.description,
       images: ['https://vidtweak.com/og-image.jpg'],
     },
-    alternates: {
-      languages: alternates,
-    },
+    alternates: homeAlternates(locale),
   };
 }
 
@@ -70,7 +70,7 @@ export default function LocaleLayout({ children, params }: Props) {
   const convertExtractTools = tools.filter(t => ['convert', 'video-to-gif', 'video-to-mp3', 'extract-audio', 'remove-audio', 'add-music'].includes(t.id));
 
   return (
-    <>
+    <HtmlShell lang={localeConfig[locale].lang}>
       <LocaleHeader
         locale={locale}
         tools={navTools}
@@ -150,6 +150,6 @@ export default function LocaleLayout({ children, params }: Props) {
           </div>
         </div>
       </footer>
-    </>
+    </HtmlShell>
   );
 }

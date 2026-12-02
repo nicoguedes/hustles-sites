@@ -3,8 +3,11 @@
 import { useState } from 'react';
 import { fetchFile } from '@ffmpeg/util';
 import VideoToolLayout, { type ToolTranslations, getExtension } from '../VideoToolLayout';
+import { execOrThrow, outputFilename } from '../../utils/ffmpeg';
+import { getToolUi } from '../../i18n/toolUi';
 
 export default function CropVideo({ locale, t }: { locale: string; t: ToolTranslations }) {
+  const ui = getToolUi(locale);
   const [cropW, setCropW] = useState('640');
   const [cropH, setCropH] = useState('480');
   const [cropX, setCropX] = useState('0');
@@ -12,13 +15,14 @@ export default function CropVideo({ locale, t }: { locale: string; t: ToolTransl
 
   return (
     <VideoToolLayout
+      locale={locale}
       toolName="CropVideo"
       t={t}
       renderOptions={() => (
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Width (px)
+              {ui.widthPx}
             </label>
             <input
               type="number"
@@ -29,7 +33,7 @@ export default function CropVideo({ locale, t }: { locale: string; t: ToolTransl
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Height (px)
+              {ui.heightPx}
             </label>
             <input
               type="number"
@@ -40,7 +44,7 @@ export default function CropVideo({ locale, t }: { locale: string; t: ToolTransl
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              X Offset (px)
+              {ui.xOffset}
             </label>
             <input
               type="number"
@@ -51,7 +55,7 @@ export default function CropVideo({ locale, t }: { locale: string; t: ToolTransl
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Y Offset (px)
+              {ui.yOffset}
             </label>
             <input
               type="number"
@@ -66,7 +70,7 @@ export default function CropVideo({ locale, t }: { locale: string; t: ToolTransl
         const input = 'input' + getExtension(file.name);
         const output = 'output.mp4';
         await ffmpeg.writeFile(input, await fetchFile(file));
-        await ffmpeg.exec([
+        await execOrThrow(ffmpeg, [
           '-i', input,
           '-vf', `crop=${cropW}:${cropH}:${cropX}:${cropY}`,
           output,
@@ -74,7 +78,7 @@ export default function CropVideo({ locale, t }: { locale: string; t: ToolTransl
         const data = await ffmpeg.readFile(output);
         await ffmpeg.deleteFile(input);
         await ffmpeg.deleteFile(output);
-        return { data: data as Uint8Array, filename: `cropped_${file.name}`, mime: 'video/mp4' };
+        return { data: data as Uint8Array, filename: outputFilename(file.name, 'cropped_', '.mp4'), mime: 'video/mp4' };
       }}
     />
   );

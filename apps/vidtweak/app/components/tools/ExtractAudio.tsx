@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { fetchFile } from '@ffmpeg/util';
 import VideoToolLayout, { type ToolTranslations, getExtension } from '../VideoToolLayout';
+import { execOrThrow } from '../../utils/ffmpeg';
+import { getToolUi } from '../../i18n/toolUi';
 
 const FORMAT_OPTIONS = [
   { label: 'MP3', value: 'mp3', mime: 'audio/mpeg', codec: 'libmp3lame', args: ['-q:a', '2'] },
@@ -11,16 +13,18 @@ const FORMAT_OPTIONS = [
 ];
 
 export default function ExtractAudio({ locale, t }: { locale: string; t: ToolTranslations }) {
+  const ui = getToolUi(locale);
   const [format, setFormat] = useState('mp3');
 
   return (
     <VideoToolLayout
+      locale={locale}
       toolName="ExtractAudio"
       t={t}
       renderOptions={() => (
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            Audio Format
+            {ui.audioFormat}
           </label>
           <div className="grid grid-cols-3 gap-3">
             {FORMAT_OPTIONS.map((opt) => (
@@ -44,7 +48,7 @@ export default function ExtractAudio({ locale, t }: { locale: string; t: ToolTra
         const selected = FORMAT_OPTIONS.find((f) => f.value === format)!;
         const output = `output.${selected.value}`;
         await ffmpeg.writeFile(input, await fetchFile(file));
-        await ffmpeg.exec([
+        await execOrThrow(ffmpeg, [
           '-i', input,
           '-vn',
           '-acodec', selected.codec,

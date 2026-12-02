@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { fetchFile } from '@ffmpeg/util';
 import VideoToolLayout, { type ToolTranslations, getExtension } from '../VideoToolLayout';
+import { execOrThrow } from '../../utils/ffmpeg';
+import { getToolUi } from '../../i18n/toolUi';
 
 const FORMATS = [
   { label: 'MP4', value: 'mp4', mime: 'video/mp4' },
@@ -12,16 +14,18 @@ const FORMATS = [
 ];
 
 export default function ConvertVideo({ locale, t }: { locale: string; t: ToolTranslations }) {
+  const ui = getToolUi(locale);
   const [format, setFormat] = useState('mp4');
 
   return (
     <VideoToolLayout
+      locale={locale}
       toolName="ConvertVideo"
       t={t}
       renderOptions={() => (
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            Output Format
+            {ui.outputFormat}
           </label>
           <div className="grid grid-cols-4 gap-3">
             {FORMATS.map((fmt) => (
@@ -44,7 +48,7 @@ export default function ConvertVideo({ locale, t }: { locale: string; t: ToolTra
         const input = 'input' + getExtension(file.name);
         const output = `output.${format}`;
         await ffmpeg.writeFile(input, await fetchFile(file));
-        await ffmpeg.exec(['-i', input, output]);
+        await execOrThrow(ffmpeg, ['-i', input, output]);
         const data = await ffmpeg.readFile(output);
         await ffmpeg.deleteFile(input);
         await ffmpeg.deleteFile(output);

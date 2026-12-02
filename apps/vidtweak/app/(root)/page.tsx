@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { tools as toolDefs } from './i18n/config';
-import { getDictionary } from './i18n/dictionaries';
-import Header from './components/Header';
+import { tools as toolDefs } from '../i18n/config';
+import { getDictionary } from '../i18n/dictionaries';
+import Header from '../components/Header';
 
 const toolIcons: Record<string, React.ReactNode> = {
   compress: (

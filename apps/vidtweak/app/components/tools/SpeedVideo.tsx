@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { fetchFile } from '@ffmpeg/util';
 import VideoToolLayout, { type ToolTranslations, getExtension } from '../VideoToolLayout';
+import { execOrThrow, outputFilename } from '../../utils/ffmpeg';
+import { getToolUi } from '../../i18n/toolUi';
 
 const SPEED_OPTIONS = [
   { label: '0.5x', value: 0.5 },
@@ -30,16 +32,18 @@ function buildAtempoFilters(speed: number): string[] {
 }
 
 export default function SpeedVideo({ locale, t }: { locale: string; t: ToolTranslations }) {
+  const ui = getToolUi(locale);
   const [speed, setSpeed] = useState(2);
 
   return (
     <VideoToolLayout
+      locale={locale}
       toolName="SpeedVideo"
       t={t}
       renderOptions={() => (
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            Speed
+            {ui.speed}
           </label>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
             {SPEED_OPTIONS.map((opt) => (
@@ -79,7 +83,9 @@ export default function SpeedVideo({ locale, t }: { locale: string; t: ToolTrans
 
         // Fall back to video-only if failed (e.g., no audio stream)
         if (ret !== 0) {
+          await ffmpeg.deleteFile(output).catch(() => {});
           ret = await ffmpeg.exec([
+            '-y',
             '-i', input,
             '-vf', `setpts=${ptsFactor}*PTS`,
             '-an',
@@ -92,7 +98,7 @@ export default function SpeedVideo({ locale, t }: { locale: string; t: ToolTrans
         const data = await ffmpeg.readFile(output);
         await ffmpeg.deleteFile(input);
         await ffmpeg.deleteFile(output);
-        return { data: data as Uint8Array, filename: `speed_${speed}x_${file.name}`, mime: 'video/mp4' };
+        return { data: data as Uint8Array, filename: outputFilename(file.name, `speed_${speed}x_`, '.mp4'), mime: 'video/mp4' };
       }}
     />
   );
