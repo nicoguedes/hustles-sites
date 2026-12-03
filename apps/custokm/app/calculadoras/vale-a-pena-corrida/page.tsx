@@ -7,6 +7,9 @@ import { vehicles, type Vehicle } from '../../data/vehicles';
 import { VehicleSelector } from '../../components/VehicleSelector';
 import { FaqSection } from '../../components/FaqSection';
 import { FuelPriceFields } from '../../components/FuelPriceFields';
+import { ConfigBar } from '../../components/ConfigBar';
+import { loadConfig, saveConfig } from '../../lib/motoristaConfig';
+import { DEFAULTS, aluguelMensal, depreciacaoMensal, isEletrico, manutencaoMensal } from '../../data/vehicleCosts';
 import { getFuelPrice, UF_OPTIONS, type Combustivel } from '../../data/fuel';
 
 const fmt = (v: number) =>
@@ -14,39 +17,6 @@ const fmt = (v: number) =>
 
 const fmtKm = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 3 }).format(v);
-
-const STORAGE_KEY = 'custokm-motorista-config';
-
-interface MotoristaConfig {
-  combustivel: Combustivel;
-  precoCombustivel: number;
-  uf?: string;
-  precoManual?: boolean;
-  consumoKm: number;
-  seguro: number;
-  manutencao: number;
-  parcela: number;
-  ipva: number;
-  depreciacao: number;
-  kmDia: number;
-  diasMes: number;
-  metaHora: number;
-  vehicleName?: string;
-}
-
-function loadConfig(): Partial<MotoristaConfig> {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {}
-  return {};
-}
-
-function saveConfig(config: MotoristaConfig) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-  } catch {}
-}
 
 interface OcrResult {
   valor: number | null;
@@ -106,16 +76,30 @@ export default function ValeAPenaCorridaPage() {
   const [precoManual, setPrecoManual] = useState(false);
   const [consumoKm, setConsumoKm] = useState(12);
 
-  const [seguro, setSeguro] = useState(250);
-  const [manutencao, setManutencao] = useState(300);
+  const [seguro, setSeguro] = useState(DEFAULTS.seguro);
+  const [manutencao, setManutencao] = useState(DEFAULTS.manutencao);
   const [parcela, setParcela] = useState(0);
-  const [ipva, setIpva] = useState(2400);
-  const [depreciacao, setDepreciacao] = useState(200);
+  const [ipva, setIpva] = useState(DEFAULTS.ipva);
+  const [depreciacao, setDepreciacao] = useState(DEFAULTS.depreciacao);
+  // Carro alugado: o aluguel semanal substitui seguro, manutenção, IPVA, depreciação e parcela
+  const [carroAlugado, setCarroAlugado] = useState(false);
+  const [aluguelSemanal, setAluguelSemanal] = useState(DEFAULTS.aluguelSemanal);
   const [vehicleName, setVehicleName] = useState<string | null>(null);
 
   const [kmDia, setKmDia] = useState(200);
   const [diasMes, setDiasMes] = useState(25);
   const [metaHora, setMetaHora] = useState(25);
+  // Tempo para chegar ao passageiro: ~2 min/km equivale a ~30 km/h no trânsito urbano
+  const [minutosPorKm, setMinutosPorKm] = useState(2);
+  // Critérios de aceite (padrões vindos de entrevistas com motoristas, 2025–2026) — todos editáveis
+  const [minPorKm, setMinPorKm] = useState(1.8);
+  const [minCorrida, setMinCorrida] = useState(10);
+  const [maxBuscaKm, setMaxBuscaKm] = useState(2);
+  // Detalhes opcionais da corrida (viagem longa / aeroporto)
+  const [kmVoltaStr, setKmVoltaStr] = useState('');
+  const [pedagioStr, setPedagioStr] = useState('');
+  const kmVolta = parseFloat(kmVoltaStr.replace(',', '.')) || 0;
+  const pedagio = parseFloat(pedagioStr.replace(',', '.')) || 0;
 
   const [valorCorridaStr, setValorCorridaStr] = useState('15,00');
   const [distanciaCorridaStr, setDistanciaCorridaStr] = useState('8');
@@ -133,8 +117,10 @@ export default function ValeAPenaCorridaPage() {
   const setDistanciaAtePassageiro = (v: number) => setDistanciaAtePassageiroStr(String(v).replace('.', ','));
 
   const [loaded, setLoaded] = useState(false);
+  const [avisos, setAvisos] = useState<string[]>([]);
   useEffect(() => {
-    const saved = loadConfig();
+    const { config: saved, avisos: av } = loadConfig();
+    setAvisos(av);
     const comb = saved.combustivel ?? 'gasolina';
     // ?uf=SP (links das páginas de preço por estado) tem prioridade sobre o estado salvo
     const qUf = new URLSearchParams(window.location.search).get('uf')?.toUpperCase();
@@ -155,17 +141,23 @@ export default function ValeAPenaCorridaPage() {
     if (saved.parcela != null) setParcela(saved.parcela);
     if (saved.ipva != null) setIpva(saved.ipva);
     if (saved.depreciacao != null) setDepreciacao(saved.depreciacao);
+    if (saved.carroAlugado != null) setCarroAlugado(saved.carroAlugado);
+    if (saved.aluguelSemanal != null) setAluguelSemanal(saved.aluguelSemanal);
     if (saved.kmDia != null) setKmDia(saved.kmDia);
     if (saved.diasMes != null) setDiasMes(saved.diasMes);
     if (saved.metaHora != null) setMetaHora(saved.metaHora);
+    if (saved.minutosPorKm != null) setMinutosPorKm(saved.minutosPorKm);
+    if (saved.minPorKm != null) setMinPorKm(saved.minPorKm);
+    if (saved.minCorrida != null) setMinCorrida(saved.minCorrida);
+    if (saved.maxBuscaKm != null) setMaxBuscaKm(saved.maxBuscaKm);
     if (saved.vehicleName) setVehicleName(saved.vehicleName);
     setLoaded(true);
   }, []);
 
   useEffect(() => {
     if (!loaded) return;
-    saveConfig({ combustivel, precoCombustivel, uf, precoManual, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora, vehicleName: vehicleName ?? undefined });
-  }, [loaded, combustivel, precoCombustivel, uf, precoManual, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora, vehicleName]);
+    saveConfig({ combustivel, precoCombustivel, uf, precoManual, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, carroAlugado, aluguelSemanal, kmDia, diasMes, metaHora, minutosPorKm, minPorKm, minCorrida, maxBuscaKm, vehicleName: vehicleName ?? undefined });
+  }, [loaded, combustivel, precoCombustivel, uf, precoManual, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, carroAlugado, aluguelSemanal, kmDia, diasMes, metaHora, minutosPorKm, minPorKm, minCorrida, maxBuscaKm, vehicleName]);
 
   // OCR
   const [ocrStatus, setOcrStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
@@ -217,34 +209,61 @@ export default function ValeAPenaCorridaPage() {
     const kmMes = kmDia * diasMes;
     const custoCombustivelKm = consumoKm > 0 ? precoCombustivel / consumoKm : 0;
     const ipvaMensal = ipva / 12;
-    const custosFixosMes = seguro + manutencao + parcela + ipvaMensal + depreciacao;
+    const custosFixosMes = carroAlugado
+      ? aluguelMensal(aluguelSemanal)
+      : seguro + manutencao + parcela + ipvaMensal + depreciacao;
     const custoFixoKm = kmMes > 0 ? custosFixosMes / kmMes : 0;
     const custoTotalKm = custoCombustivelKm + custoFixoKm;
     const distanciaTotal = distanciaCorrida + distanciaAtePassageiro;
-    const custoCorrida = custoTotalKm * distanciaTotal;
+    const kmRodados = distanciaTotal + kmVolta;
+    const custoCorrida = custoTotalKm * kmRodados + pedagio;
     const lucroCorrida = valorCorrida - custoCorrida;
-    const tempoDeslocamento = distanciaAtePassageiro * 2;
+    const tempoDeslocamento = (distanciaAtePassageiro + kmVolta) * minutosPorKm;
     const tempoTotal = tempoCorrida + tempoDeslocamento;
     const ganhoPorHora = tempoTotal > 0 ? (lucroCorrida / tempoTotal) * 60 : 0;
-    const valorPorKm = distanciaCorrida > 0 ? valorCorrida / distanciaCorrida : 0;
+    // R$/km como no selo da Uber: valor ÷ (km até o passageiro + km da corrida)
+    const valorPorKm = distanciaTotal > 0 ? valorCorrida / distanciaTotal : 0;
+    const valorPorKmTrajeto = distanciaCorrida > 0 ? valorCorrida / distanciaCorrida : 0;
     const pctCusto = valorCorrida > 0 ? (custoCorrida / valorCorrida) * 100 : 0;
-    const valeAPena = lucroCorrida > 0 && ganhoPorHora >= metaHora;
     const lucrativo = lucroCorrida > 0;
-    const valorMinimo = custoCorrida + (metaHora * tempoTotal) / 60;
+    // Critérios que não foram atendidos (viram o motivo do sinal amarelo)
+    const falhas: string[] = [];
+    if (ganhoPorHora < metaHora) falhas.push(`ganho de ${fmt(ganhoPorHora)}/hora, abaixo da sua meta de ${fmt(metaHora)}/hora`);
+    if (valorPorKm < minPorKm) falhas.push(`paga ${fmtKm(valorPorKm)}/km, abaixo do seu mínimo de ${fmtKm(minPorKm)}/km`);
+    if (valorCorrida < minCorrida) falhas.push(`valor abaixo da corrida mínima de ${fmt(minCorrida)}`);
+    if (distanciaAtePassageiro > maxBuscaKm) falhas.push(`busca de ${distanciaAtePassageiro} km, acima do máximo de ${maxBuscaKm} km`);
+    const valeAPena = lucrativo && falhas.length === 0;
+    // Mínimo para aceitar / pedir na contraproposta: cobre custos + meta por hora + seus pisos
+    const valorMinimo = Math.max(custoCorrida + (metaHora * tempoTotal) / 60, minPorKm * distanciaTotal, minCorrida);
 
-    return { custoTotalKm, custoCombustivelKm, custoFixoKm, distanciaTotal, custoCorrida, lucroCorrida, tempoTotal, ganhoPorHora, valorPorKm, pctCusto, valeAPena, lucrativo, valorMinimo };
-  }, [combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, metaHora, valorCorrida, distanciaCorrida, tempoCorrida, distanciaAtePassageiro]);
+    return { custoTotalKm, custoCombustivelKm, custoFixoKm, distanciaTotal, kmRodados, custoCorrida, lucroCorrida, tempoTotal, ganhoPorHora, valorPorKm, valorPorKmTrajeto, pctCusto, valeAPena, lucrativo, valorMinimo, falhas };
+  }, [combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, carroAlugado, aluguelSemanal, kmDia, diasMes, metaHora, minutosPorKm, minPorKm, minCorrida, maxBuscaKm, kmVolta, pedagio, valorCorrida, distanciaCorrida, tempoCorrida, distanciaAtePassageiro]);
 
   const handleVehicleSelect = useCallback((vehicle: Vehicle) => {
     setVehicleName(vehicle.name);
-    const consumo = combustivel === 'etanol' ? vehicle.consumoEtanol
-      : combustivel === 'gnv' && vehicle.consumoGnv ? vehicle.consumoGnv
-      : vehicle.consumoGasolina;
-    setConsumoKm(consumo);
-    setManutencao(vehicle.manutencaoMensal);
+    const kmMes = kmDia * diasMes;
+    if (isEletrico(vehicle)) {
+      // Elétrico: consumo em km/kWh e preço da energia (recarga em casa)
+      setCombustivel('eletrico');
+      setPrecoCombustivel(getFuelPrice(uf, 'eletrico'));
+      setPrecoManual(false);
+      setConsumoKm(vehicle.consumoGasolina);
+    } else {
+      const comb = combustivel === 'eletrico' ? 'gasolina' : combustivel;
+      if (comb !== combustivel) {
+        setCombustivel(comb);
+        setPrecoCombustivel(getFuelPrice(uf, comb));
+        setPrecoManual(false);
+      }
+      const consumo = comb === 'etanol' ? vehicle.consumoEtanol
+        : comb === 'gnv' && vehicle.consumoGnv ? vehicle.consumoGnv
+        : vehicle.consumoGasolina;
+      setConsumoKm(consumo);
+    }
+    setManutencao(manutencaoMensal(vehicle, kmMes));
     setIpva(vehicle.ipvaAnual);
-    setDepreciacao(vehicle.depreciacaoMensal);
-  }, [combustivel]);
+    setDepreciacao(depreciacaoMensal(vehicle, kmMes));
+  }, [combustivel, kmDia, diasMes, uf]);
 
   const handleVehicleClear = useCallback(() => {
     setVehicleName(null);
@@ -285,6 +304,8 @@ export default function ValeAPenaCorridaPage() {
             Considera combustível, desgaste do carro e seu tempo.
           </p>
         </div>
+
+        <ConfigBar avisos={avisos} />
 
         {/* Upload de Print */}
         <div
@@ -378,6 +399,23 @@ export default function ValeAPenaCorridaPage() {
               <input type="text" inputMode="decimal" value={distanciaAtePassageiroStr} onChange={(e) => setDistanciaAtePassageiroStr(e.target.value.replace(/[^0-9.,]/g, ''))} placeholder="0" className={inputClass} />
             </div>
           </div>
+          <details className="group mt-4">
+            <summary className="cursor-pointer list-none text-sm text-gray-400 hover:text-green-400 select-none">
+              <span className="group-open:hidden">+ Viagem longa? Volta vazia e pedágio</span>
+              <span className="hidden group-open:inline">− Viagem longa? Volta vazia e pedágio</span>
+            </summary>
+            <div className="mt-3 grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Km de volta sem passageiro</label>
+                <input type="text" inputMode="decimal" value={kmVoltaStr} onChange={(e) => setKmVoltaStr(e.target.value.replace(/[^0-9.,]/g, ''))} placeholder="0" className={inputClass} />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Pedágio / balsa (R$)</label>
+                <input type="text" inputMode="decimal" value={pedagioStr} onChange={(e) => setPedagioStr(e.target.value.replace(/[^0-9.,]/g, ''))} placeholder="0,00" className={inputClass} />
+              </div>
+            </div>
+            <p className="mt-2 text-xs text-gray-500">Útil para aeroporto, outra cidade ou bairro sem corridas: a volta vazia entra no custo e no tempo.</p>
+          </details>
         </div>
 
         {/* Veredicto */}
@@ -401,16 +439,23 @@ export default function ValeAPenaCorridaPage() {
                 {resultado.valeAPena
                   ? 'Vale a pena! Aceite essa corrida.'
                   : resultado.lucrativo
-                    ? 'Dá lucro, mas abaixo da sua meta.'
+                    ? 'Dá lucro, mas não bate seus critérios.'
                     : 'Não vale a pena. Recuse essa corrida.'}
               </h3>
               <p className={`text-sm mt-1 ${
                 resultado.valeAPena ? 'text-green-500/70' : resultado.lucrativo ? 'text-amber-500/70' : 'text-red-500/70'
               }`}>
                 {resultado.lucrativo
-                  ? `Lucro de ${fmt(resultado.lucroCorrida)} · ${fmt(resultado.ganhoPorHora)}/hora`
-                  : `Prejuízo de ${fmt(Math.abs(resultado.lucroCorrida))} · Valor mínimo: ${fmt(resultado.valorMinimo)}`}
+                  ? `Lucro de ${fmt(resultado.lucroCorrida)} · ${fmtKm(resultado.valorPorKm)}/km · ${fmt(resultado.ganhoPorHora)}/hora`
+                  : `Prejuízo de ${fmt(Math.abs(resultado.lucroCorrida))} · Mínimo para aceitar: ${fmt(resultado.valorMinimo)}`}
               </p>
+              {resultado.lucrativo && resultado.falhas.length > 0 && (
+                <ul className="mt-2 space-y-0.5 text-xs text-amber-400/90">
+                  {resultado.falhas.map((m) => (
+                    <li key={m}>• {m.charAt(0).toUpperCase() + m.slice(1)}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         </div>
@@ -422,16 +467,18 @@ export default function ValeAPenaCorridaPage() {
             <p className={`text-xl font-bold ${resultado.lucroCorrida >= 0 ? 'text-green-400' : 'text-red-400'}`}>{fmt(resultado.lucroCorrida)}</p>
           </div>
           <div className="bg-gray-900 rounded-2xl border border-gray-800 p-4 text-center">
-            <p className="text-xs text-gray-500 mb-1">Ganho/hora</p>
+            <p className="text-xs text-gray-500 mb-1" title="Valor ÷ (km até o passageiro + km da corrida), igual ao selo da Uber">R$ por km (com busca)</p>
+            <p className={`text-xl font-bold ${resultado.valorPorKm >= minPorKm ? 'text-green-400' : 'text-amber-400'}`}>{fmtKm(resultado.valorPorKm)}</p>
+            <p className="text-[11px] text-gray-600">só trajeto: {fmtKm(resultado.valorPorKmTrajeto)}</p>
+          </div>
+          <div className="bg-gray-900 rounded-2xl border border-gray-800 p-4 text-center">
+            <p className="text-xs text-gray-500 mb-1" title="Lucro desta corrida ÷ tempo da busca + corrida. Não inclui o tempo parado esperando corrida.">Ganho/hora desta corrida</p>
             <p className={`text-xl font-bold ${resultado.ganhoPorHora >= metaHora ? 'text-green-400' : 'text-amber-400'}`}>{fmt(resultado.ganhoPorHora)}</p>
           </div>
           <div className="bg-gray-900 rounded-2xl border border-gray-800 p-4 text-center">
-            <p className="text-xs text-gray-500 mb-1">Custo corrida</p>
-            <p className="text-xl font-bold text-red-400">{fmt(resultado.custoCorrida)}</p>
-          </div>
-          <div className="bg-gray-900 rounded-2xl border border-gray-800 p-4 text-center">
-            <p className="text-xs text-gray-500 mb-1">Custo/valor</p>
-            <p className="text-xl font-bold text-amber-400">{resultado.pctCusto.toFixed(0)}%</p>
+            <p className="text-xs text-gray-500 mb-1" title="Cobre seus custos, sua meta por hora e seus pisos de R$/km e corrida mínima">Mínimo para aceitar</p>
+            <p className="text-xl font-bold text-white">{fmt(resultado.valorMinimo)}</p>
+            <p className="text-[11px] text-gray-600">ou pedir na contraproposta</p>
           </div>
         </div>
 
@@ -468,12 +515,24 @@ export default function ValeAPenaCorridaPage() {
             </div>
             <div className="flex justify-between py-2 border-b border-gray-800">
               <span className="text-red-400">(-) Combustível ({fmtKm(resultado.custoCombustivelKm)}/km)</span>
-              <span className="text-red-400">{fmt(resultado.custoCombustivelKm * resultado.distanciaTotal)}</span>
+              <span className="text-red-400">{fmt(resultado.custoCombustivelKm * resultado.kmRodados)}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-gray-800">
               <span className="text-red-400">(-) Desgaste ({fmtKm(resultado.custoFixoKm)}/km)</span>
-              <span className="text-red-400">{fmt(resultado.custoFixoKm * resultado.distanciaTotal)}</span>
+              <span className="text-red-400">{fmt(resultado.custoFixoKm * resultado.kmRodados)}</span>
             </div>
+            {kmVolta > 0 && (
+              <div className="flex justify-between py-2 border-b border-gray-800">
+                <span className="text-gray-400">Inclui {kmVolta} km de volta sem passageiro</span>
+                <span className="text-gray-500">—</span>
+              </div>
+            )}
+            {pedagio > 0 && (
+              <div className="flex justify-between py-2 border-b border-gray-800">
+                <span className="text-red-400">(-) Pedágio / balsa</span>
+                <span className="text-red-400">{fmt(pedagio)}</span>
+              </div>
+            )}
             <div className="flex justify-between py-3 bg-green-500/10 rounded-xl px-4 mt-2">
               <span className="font-bold text-green-400 text-base">Lucro da corrida</span>
               <span className={`font-bold text-base ${resultado.lucroCorrida >= 0 ? 'text-green-400' : 'text-red-400'}`}>
@@ -492,8 +551,7 @@ export default function ValeAPenaCorridaPage() {
           {resultado.lucrativo && !resultado.valeAPena && (
             <div className="mt-4 p-3 bg-amber-500/10 rounded-xl border border-amber-500/20">
               <p className="text-xs text-amber-400">
-                <strong>Abaixo da meta.</strong> Ganho de {fmt(resultado.ganhoPorHora)}/hora, meta é {fmt(metaHora)}/hora.
-                Mínimo: <strong>{fmt(resultado.valorMinimo)}</strong>.
+                <strong>Fora dos seus critérios.</strong> Para bater todos, a corrida deveria pagar pelo menos <strong>{fmt(resultado.valorMinimo)}</strong>.
               </p>
             </div>
           )}
@@ -515,7 +573,7 @@ export default function ValeAPenaCorridaPage() {
               <p className="text-lg font-bold text-red-400">{fmtKm(resultado.custoTotalKm)}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-500 mb-1">App paga/km</p>
+              <p className="text-xs text-gray-500 mb-1">App paga/km (com busca)</p>
               <p className={`text-lg font-bold ${resultado.valorPorKm > resultado.custoTotalKm ? 'text-green-400' : 'text-red-400'}`}>
                 {fmtKm(resultado.valorPorKm)}
               </p>
@@ -555,7 +613,7 @@ export default function ValeAPenaCorridaPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-1">Tipo</label>
                   <div className="flex gap-2">
-                    {(['gasolina', 'etanol', 'gnv'] as Combustivel[]).map((c) => (
+                    {(['gasolina', 'etanol', 'gnv', 'eletrico'] as Combustivel[]).map((c) => (
                       <button
                         key={c}
                         onClick={() => {
@@ -565,12 +623,13 @@ export default function ValeAPenaCorridaPage() {
                           if (c === 'gasolina') setConsumoKm(12);
                           if (c === 'etanol') setConsumoKm(8);
                           if (c === 'gnv') setConsumoKm(14);
+                          if (c === 'eletrico') setConsumoKm(7);
                         }}
                         className={`flex-1 py-2 rounded-xl text-xs font-medium transition-all ${
                           combustivel === c ? 'bg-green-500 text-gray-950' : 'bg-gray-800 text-gray-400'
                         }`}
                       >
-                        {c === 'gnv' ? 'GNV' : c.charAt(0).toUpperCase() + c.slice(1)}
+                        {c === 'gnv' ? 'GNV' : c === 'eletrico' ? 'Elétrico' : c.charAt(0).toUpperCase() + c.slice(1)}
                       </button>
                     ))}
                   </div>
@@ -586,7 +645,7 @@ export default function ValeAPenaCorridaPage() {
                   inputClass={inputClass}
                 />
                 <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-1">Consumo (km/{combustivel === 'gnv' ? 'm³' : 'litro'})</label>
+                  <label className="block text-sm font-medium text-gray-300 mb-1">Consumo (km/{combustivel === 'gnv' ? 'm³' : combustivel === 'eletrico' ? 'kWh' : 'litro'})</label>
                   <input type="number" step={0.1} min={1} value={consumoKm} onChange={(e) => setConsumoKm(Number(e.target.value))} className={inputClass} />
                 </div>
               </div>
@@ -594,7 +653,21 @@ export default function ValeAPenaCorridaPage() {
 
             <div>
               <h3 className="text-xs font-bold text-gray-500 mb-3 uppercase tracking-wider">Custos Fixos Mensais</h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              <div className="mb-4 inline-flex rounded-xl bg-gray-800 p-1 text-xs font-medium">
+                <button type="button" onClick={() => setCarroAlugado(false)} className={`rounded-lg px-3 py-1.5 transition-all ${!carroAlugado ? 'bg-green-500 text-gray-950' : 'text-gray-400'}`}>Carro próprio</button>
+                <button type="button" onClick={() => setCarroAlugado(true)} className={`rounded-lg px-3 py-1.5 transition-all ${carroAlugado ? 'bg-green-500 text-gray-950' : 'text-gray-400'}`}>Carro alugado</button>
+              </div>
+              {carroAlugado ? (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-300 mb-1">Aluguel por semana</label>
+                    <MoneyInput value={aluguelSemanal} onChange={setAluguelSemanal} locale="pt-BR" className={inputClass} />
+                    <p className="text-xs text-gray-500 mt-1">({fmt(aluguelMensal(aluguelSemanal))}/mês)</p>
+                  </div>
+                  <p className="sm:col-span-2 self-center text-xs text-gray-500">O aluguel de carro para app costuma incluir seguro, manutenção e IPVA, então esses custos não entram na conta. Se o seu plano cobra km extra ou não inclui algo, ajuste o valor semanal.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-gray-300 mb-1">Seguro</label>
                   <MoneyInput value={seguro} onChange={setSeguro} locale="pt-BR" className={inputClass} />
@@ -617,6 +690,7 @@ export default function ValeAPenaCorridaPage() {
                   <MoneyInput value={depreciacao} onChange={setDepreciacao} locale="pt-BR" className={inputClass} />
                 </div>
               </div>
+              )}
             </div>
 
             <div>
@@ -631,8 +705,31 @@ export default function ValeAPenaCorridaPage() {
                   <input type="number" min={1} max={31} value={diasMes} onChange={(e) => setDiasMes(Number(e.target.value))} className={inputClass} />
                 </div>
                 <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-1" title="Usado para estimar o tempo até o passageiro">Minutos por km até o passageiro</label>
+                  <input type="number" min={0.5} max={10} step={0.1} value={minutosPorKm} onChange={(e) => setMinutosPorKm(Number(e.target.value))} className={inputClass} />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-bold text-gray-500 mb-1 uppercase tracking-wider">Seus critérios para aceitar</h3>
+              <p className="mb-3 text-xs text-gray-600">Padrões usados por muitos motoristas. Ajuste para a sua cidade.</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div>
                   <label className="block text-sm font-medium text-gray-300 mb-1">Meta ganho/hora</label>
                   <MoneyInput value={metaHora} onChange={setMetaHora} locale="pt-BR" className={inputClass} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-1">Mínimo R$/km</label>
+                  <input type="number" inputMode="decimal" min={0} max={20} step={0.05} value={minPorKm} onChange={(e) => setMinPorKm(Number(e.target.value))} className={inputClass} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-1">Corrida mínima</label>
+                  <MoneyInput value={minCorrida} onChange={setMinCorrida} locale="pt-BR" className={inputClass} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-1">Busca máxima (km)</label>
+                  <input type="number" min={0} max={30} step={0.5} value={maxBuscaKm} onChange={(e) => setMaxBuscaKm(Number(e.target.value))} className={inputClass} />
                 </div>
               </div>
             </div>

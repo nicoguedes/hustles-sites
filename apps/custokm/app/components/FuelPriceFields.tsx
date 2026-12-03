@@ -34,7 +34,8 @@ export function FuelPriceFields({
   onRestore,
   inputClass,
 }: Props) {
-  const unidade = combustivel === 'gnv' ? 'm³' : 'litro';
+  const eletrico = combustivel === 'eletrico';
+  const unidade = combustivel === 'gnv' ? 'm³' : eletrico ? 'kWh' : 'litro';
   const media = getFuelPrice(uf, combustivel);
   const fallbackBR = uf !== 'BR' && !hasStatePrice(uf, combustivel);
 
@@ -67,15 +68,19 @@ export function FuelPriceFields({
         <p className="mt-1 text-[11px] leading-snug text-gray-500">
           {precoManual ? (
             <>
-              Média ANP: {fmt(media)}{' '}
+              {eletrico ? 'Recarga em casa' : 'Média ANP'}: {fmt(media)}{' '}
               <button type="button" onClick={onRestore} className="text-green-400 hover:underline">
-                usar média
+                {eletrico ? 'usar padrão' : 'usar média'}
               </button>
             </>
           ) : (
-            <>
-              Média ANP {fallbackBR ? 'Brasil' : uf === 'BR' ? 'Brasil' : uf} · {FUEL_PERIOD_LABEL}. Edite com o preço do seu posto.
-            </>
+            eletrico ? (
+              <>Recarga em casa (média 2026). Em eletroposto costuma ser ~R$ 2,00/kWh — edite se usar.</>
+            ) : (
+              <>
+                Média ANP {fallbackBR ? 'Brasil' : uf === 'BR' ? 'Brasil' : uf} · {FUEL_PERIOD_LABEL}. Edite com o preço do seu posto.
+              </>
+            )
           )}
         </p>
       </div>

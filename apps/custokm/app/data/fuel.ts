@@ -1,6 +1,9 @@
 import fuelData from './fuel-prices.json';
 
-export type Combustivel = 'gasolina' | 'etanol' | 'gnv';
+export type Combustivel = 'gasolina' | 'etanol' | 'gnv' | 'eletrico';
+
+/** Preço padrão da recarga em casa (R$/kWh, 2026). Eletroposto: ~R$ 2,00. */
+export const KWH_PADRAO = 0.85;
 
 type Prices = Partial<Record<Combustivel, number>>;
 
@@ -23,10 +26,12 @@ export const UF_OPTIONS = Object.keys(states)
 
 /** Preço médio ANP; se o estado não tem amostra do combustível (ex.: GNV), usa a média Brasil. */
 export function getFuelPrice(uf: string, combustivel: Combustivel): number {
+  if (combustivel === 'eletrico') return KWH_PADRAO;
   return states[uf]?.[combustivel] ?? states.BR[combustivel] ?? 0;
 }
 
 export function hasStatePrice(uf: string, combustivel: Combustivel): boolean {
+  if (combustivel === 'eletrico') return false;
   return states[uf]?.[combustivel] != null;
 }
 

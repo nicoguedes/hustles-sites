@@ -6,46 +6,17 @@ import { vehicles, type Vehicle } from '../../data/vehicles';
 import { VehicleSelector } from '../../components/VehicleSelector';
 import { FaqSection } from '../../components/FaqSection';
 import { FuelPriceFields } from '../../components/FuelPriceFields';
+import { ConfigBar } from '../../components/ConfigBar';
+import { loadConfig, saveConfig } from '../../lib/motoristaConfig';
+import { DEFAULTS, aluguelMensal, depreciacaoMensal, isEletrico, manutencaoMensal } from '../../data/vehicleCosts';
 import { getFuelPrice, UF_OPTIONS, type Combustivel } from '../../data/fuel';
+import { DAS_MEI_MOTORISTA, MEI_LIMITE_ANUAL, MEI_LIMITE_ANUAL_2027, SIMPLES_ALIQUOTA_INICIAL } from '../../data/mei';
 
 const fmt = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 
 const fmtKm = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 3 }).format(v);
-
-const STORAGE_KEY = 'custokm-motorista-config';
-
-interface MotoristaConfig {
-  combustivel: Combustivel;
-  precoCombustivel: number;
-  uf?: string;
-  precoManual?: boolean;
-  consumoKm: number;
-  seguro: number;
-  manutencao: number;
-  parcela: number;
-  ipva: number;
-  depreciacao: number;
-  kmDia: number;
-  diasMes: number;
-  metaHora?: number;
-  vehicleName?: string;
-}
-
-function loadConfig(): Partial<MotoristaConfig> {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {}
-  return {};
-}
-
-function saveConfig(config: MotoristaConfig) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-  } catch {}
-}
 
 export default function CustoKmPage() {
   const [combustivel, setCombustivel] = useState<Combustivel>('gasolina');
@@ -54,22 +25,30 @@ export default function CustoKmPage() {
   const [precoManual, setPrecoManual] = useState(false);
   const [consumoKm, setConsumoKm] = useState(12);
 
-  const [seguro, setSeguro] = useState(250);
-  const [manutencao, setManutencao] = useState(300);
+  const [seguro, setSeguro] = useState(DEFAULTS.seguro);
+  const [manutencao, setManutencao] = useState(DEFAULTS.manutencao);
   const [parcela, setParcela] = useState(0);
-  const [ipva, setIpva] = useState(2400);
-  const [depreciacao, setDepreciacao] = useState(200);
+  const [ipva, setIpva] = useState(DEFAULTS.ipva);
+  const [depreciacao, setDepreciacao] = useState(DEFAULTS.depreciacao);
+  // Carro alugado: o aluguel semanal substitui seguro, manutenção, IPVA, depreciação e parcela
+  const [carroAlugado, setCarroAlugado] = useState(false);
+  const [aluguelSemanal, setAluguelSemanal] = useState(DEFAULTS.aluguelSemanal);
   const [vehicleName, setVehicleName] = useState<string | null>(null);
 
   const [kmDia, setKmDia] = useState(200);
   const [diasMes, setDiasMes] = useState(25);
+  const [horasDia, setHorasDia] = useState(10);
+  // null = automático (DAS do MEI ou Simples); número = valor digitado pelo motorista
+  const [impostoManual, setImpostoManual] = useState<number | null>(null);
   const [faturamentoDia, setFaturamentoDia] = useState(300);
 
   const [metaLiquida, setMetaLiquida] = useState(5000);
 
   const [loaded, setLoaded] = useState(false);
+  const [avisos, setAvisos] = useState<string[]>([]);
   useEffect(() => {
-    const saved = loadConfig();
+    const { config: saved, avisos: av } = loadConfig();
+    setAvisos(av);
     const comb = saved.combustivel ?? 'gasolina';
     // ?uf=SP (links das páginas de preço por estado) tem prioridade sobre o estado salvo
     const qUf = new URLSearchParams(window.location.search).get('uf')?.toUpperCase();
@@ -90,56 +69,78 @@ export default function CustoKmPage() {
     if (saved.parcela != null) setParcela(saved.parcela);
     if (saved.ipva != null) setIpva(saved.ipva);
     if (saved.depreciacao != null) setDepreciacao(saved.depreciacao);
+    if (saved.carroAlugado != null) setCarroAlugado(saved.carroAlugado);
+    if (saved.aluguelSemanal != null) setAluguelSemanal(saved.aluguelSemanal);
     if (saved.kmDia != null) setKmDia(saved.kmDia);
     if (saved.diasMes != null) setDiasMes(saved.diasMes);
+    if (saved.horasDia != null) setHorasDia(saved.horasDia);
+    if (saved.impostoManual != null) setImpostoManual(saved.impostoManual);
     if (saved.vehicleName) setVehicleName(saved.vehicleName);
     setLoaded(true);
   }, []);
 
   useEffect(() => {
     if (!loaded) return;
-    saveConfig({ combustivel, precoCombustivel, uf, precoManual, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, vehicleName: vehicleName ?? undefined });
-  }, [loaded, combustivel, precoCombustivel, uf, precoManual, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, vehicleName]);
+    saveConfig({ combustivel, precoCombustivel, uf, precoManual, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, carroAlugado, aluguelSemanal, kmDia, diasMes, horasDia, impostoManual, vehicleName: vehicleName ?? undefined });
+  }, [loaded, combustivel, precoCombustivel, uf, precoManual, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, carroAlugado, aluguelSemanal, kmDia, diasMes, horasDia, impostoManual, vehicleName]);
 
   const resultado = useMemo(() => {
     const kmMes = kmDia * diasMes;
     const faturamentoMes = faturamentoDia * diasMes;
     const custoCombustivelKm = consumoKm > 0 ? precoCombustivel / consumoKm : 0;
     const ipvaMensal = ipva / 12;
-    const custosFixosMes = seguro + manutencao + parcela + ipvaMensal + depreciacao;
+    const custosFixosMes = carroAlugado
+      ? aluguelMensal(aluguelSemanal)
+      : seguro + manutencao + parcela + ipvaMensal + depreciacao;
     const custoFixoKm = kmMes > 0 ? custosFixosMes / kmMes : 0;
     const custoTotalKm = custoCombustivelKm + custoFixoKm;
     const custoTotalMes = custoTotalKm * kmMes;
     const combustivelMes = custoCombustivelKm * kmMes;
     const lucroBrutoMes = faturamentoMes - custoTotalMes;
     const faturamentoAnual = faturamentoMes * 12;
-    const isMEI = faturamentoAnual <= 81000;
-    const impostoMes = isMEI ? 75.9 : faturamentoMes * 0.06;
+    const isMEI = faturamentoAnual <= MEI_LIMITE_ANUAL;
+    const impostoAuto = isMEI ? DAS_MEI_MOTORISTA : faturamentoMes * SIMPLES_ALIQUOTA_INICIAL;
+    const impostoMes = impostoManual ?? impostoAuto;
     const lucroLiquidoMes = lucroBrutoMes - impostoMes;
     const ganhoKm = kmMes > 0 ? faturamentoMes / kmMes : 0;
     const lucroKm = kmMes > 0 ? lucroLiquidoMes / kmMes : 0;
-    const horasMes = diasMes * 10;
+    const horasMes = diasMes * horasDia;
     const ganhoPorHora = horasMes > 0 ? lucroLiquidoMes / horasMes : 0;
     const valorMinKm = custoTotalKm + (metaLiquida + impostoMes) / (kmMes || 1);
     const pctCusto = faturamentoMes > 0 ? (custoTotalMes / faturamentoMes) * 100 : 0;
 
     return {
       kmMes, faturamentoMes, faturamentoAnual, custoCombustivelKm, custoFixoKm, custoTotalKm,
-      combustivelMes, custosFixosMes, custoTotalMes, lucroBrutoMes, isMEI, impostoMes,
+      combustivelMes, custosFixosMes, custoTotalMes, lucroBrutoMes, isMEI, impostoMes, impostoAuto, horasMes,
       lucroLiquidoMes, ganhoKm, lucroKm, ganhoPorHora, valorMinKm, pctCusto,
     };
-  }, [combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, kmDia, diasMes, faturamentoDia, metaLiquida]);
+  }, [combustivel, precoCombustivel, consumoKm, seguro, manutencao, parcela, ipva, depreciacao, carroAlugado, aluguelSemanal, kmDia, diasMes, horasDia, impostoManual, faturamentoDia, metaLiquida]);
 
   const handleVehicleSelect = useCallback((vehicle: Vehicle) => {
     setVehicleName(vehicle.name);
-    const consumo = combustivel === 'etanol' ? vehicle.consumoEtanol
-      : combustivel === 'gnv' && vehicle.consumoGnv ? vehicle.consumoGnv
-      : vehicle.consumoGasolina;
-    setConsumoKm(consumo);
-    setManutencao(vehicle.manutencaoMensal);
+    const kmMes = kmDia * diasMes;
+    if (isEletrico(vehicle)) {
+      // Elétrico: consumo em km/kWh e preço da energia (recarga em casa)
+      setCombustivel('eletrico');
+      setPrecoCombustivel(getFuelPrice(uf, 'eletrico'));
+      setPrecoManual(false);
+      setConsumoKm(vehicle.consumoGasolina);
+    } else {
+      const comb = combustivel === 'eletrico' ? 'gasolina' : combustivel;
+      if (comb !== combustivel) {
+        setCombustivel(comb);
+        setPrecoCombustivel(getFuelPrice(uf, comb));
+        setPrecoManual(false);
+      }
+      const consumo = comb === 'etanol' ? vehicle.consumoEtanol
+        : comb === 'gnv' && vehicle.consumoGnv ? vehicle.consumoGnv
+        : vehicle.consumoGasolina;
+      setConsumoKm(consumo);
+    }
+    setManutencao(manutencaoMensal(vehicle, kmMes));
     setIpva(vehicle.ipvaAnual);
-    setDepreciacao(vehicle.depreciacaoMensal);
-  }, [combustivel]);
+    setDepreciacao(depreciacaoMensal(vehicle, kmMes));
+  }, [combustivel, kmDia, diasMes, uf]);
 
   const handleVehicleClear = useCallback(() => {
     setVehicleName(null);
@@ -176,6 +177,8 @@ export default function CustoKmPage() {
           </p>
         </div>
 
+        <ConfigBar avisos={avisos} />
+
         {/* Veículo */}
         <div className="bg-gray-900 rounded-2xl border border-gray-800 p-6 mb-6">
           <h2 className="text-sm font-bold text-gray-300 mb-4 flex items-center gap-2">
@@ -194,7 +197,7 @@ export default function CustoKmPage() {
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-1">Combustível</label>
               <div className="flex gap-2">
-                {(['gasolina', 'etanol', 'gnv'] as Combustivel[]).map((c) => (
+                {(['gasolina', 'etanol', 'gnv', 'eletrico'] as Combustivel[]).map((c) => (
                   <button
                     key={c}
                     onClick={() => {
@@ -204,12 +207,13 @@ export default function CustoKmPage() {
                           if (c === 'gasolina') setConsumoKm(12);
                       if (c === 'etanol') setConsumoKm(8);
                       if (c === 'gnv') setConsumoKm(14);
+                          if (c === 'eletrico') setConsumoKm(7);
                     }}
                     className={`flex-1 py-2 rounded-xl text-xs font-medium transition-all ${
                       combustivel === c ? 'bg-green-500 text-gray-950' : 'bg-gray-800 text-gray-400'
                     }`}
                   >
-                    {c === 'gnv' ? 'GNV' : c.charAt(0).toUpperCase() + c.slice(1)}
+                    {c === 'gnv' ? 'GNV' : c === 'eletrico' ? 'Elétrico' : c.charAt(0).toUpperCase() + c.slice(1)}
                   </button>
                 ))}
               </div>
@@ -225,7 +229,7 @@ export default function CustoKmPage() {
                   inputClass={inputClass}
                 />
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">Consumo (km/{combustivel === 'gnv' ? 'm³' : 'litro'})</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Consumo (km/{combustivel === 'gnv' ? 'm³' : combustivel === 'eletrico' ? 'kWh' : 'litro'})</label>
               <input type="number" step={0.1} min={1} value={consumoKm} onChange={(e) => setConsumoKm(Number(e.target.value))} className={inputClass} />
             </div>
           </div>
@@ -239,7 +243,21 @@ export default function CustoKmPage() {
             </svg>
             Custos Fixos Mensais
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="mb-4 inline-flex rounded-xl bg-gray-800 p-1 text-xs font-medium">
+            <button type="button" onClick={() => setCarroAlugado(false)} className={`rounded-lg px-3 py-1.5 transition-all ${!carroAlugado ? 'bg-green-500 text-gray-950' : 'text-gray-400'}`}>Carro próprio</button>
+            <button type="button" onClick={() => setCarroAlugado(true)} className={`rounded-lg px-3 py-1.5 transition-all ${carroAlugado ? 'bg-green-500 text-gray-950' : 'text-gray-400'}`}>Carro alugado</button>
+          </div>
+          {carroAlugado ? (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-gray-300 mb-1">Aluguel por semana</label>
+                <MoneyInput value={aluguelSemanal} onChange={setAluguelSemanal} locale="pt-BR" className={inputClass} />
+                <p className="text-xs text-gray-500 mt-1">({fmt(aluguelMensal(aluguelSemanal))}/mês)</p>
+              </div>
+              <p className="sm:col-span-2 self-center text-xs text-gray-500">O aluguel de carro para app costuma incluir seguro, manutenção e IPVA, então esses custos não entram na conta. Se o seu plano cobra km extra ou não inclui algo, ajuste o valor semanal.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             <div>
               <label className="block text-xs font-medium text-gray-300 mb-1">Seguro</label>
               <MoneyInput value={seguro} onChange={setSeguro} locale="pt-BR" className={inputClass} />
@@ -262,6 +280,7 @@ export default function CustoKmPage() {
               <MoneyInput value={depreciacao} onChange={setDepreciacao} locale="pt-BR" className={inputClass} />
             </div>
           </div>
+          )}
         </div>
 
         {/* Operação */}
@@ -286,6 +305,32 @@ export default function CustoKmPage() {
               <MoneyInput value={faturamentoDia} onChange={setFaturamentoDia} locale="pt-BR" className={inputClass} />
             </div>
           </div>
+          <details className="group mt-4">
+            <summary className="cursor-pointer list-none text-sm text-gray-400 hover:text-green-400 select-none">
+              <span className="group-open:hidden">+ Ajustes avançados</span>
+              <span className="hidden group-open:inline">− Ajustes avançados</span>
+              <span className="ml-2 text-xs text-gray-600">horas por dia, imposto</span>
+            </summary>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Horas trabalhadas/dia</label>
+              <input type="number" min={1} max={24} step={0.5} value={horasDia} onChange={(e) => setHorasDia(Number(e.target.value))} className={inputClass} />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Imposto/mês</label>
+              <MoneyInput value={resultado.impostoMes} onChange={(v) => setImpostoManual(v)} locale="pt-BR" className={inputClass} />
+              <p className="mt-1 text-[11px] leading-snug text-gray-500">
+                {impostoManual == null ? (
+                  resultado.isMEI ? 'DAS do MEI 2026 (INSS + ISS).' : 'Simples Nacional ~6% (acima do limite do MEI).'
+                ) : (
+                  <button type="button" onClick={() => setImpostoManual(null)} className="text-green-400 hover:underline">
+                    usar valor automático ({fmt(resultado.impostoAuto)})
+                  </button>
+                )}
+              </p>
+            </div>
+            </div>
+          </details>
         </div>
 
         {/* Meta */}
@@ -351,7 +396,7 @@ export default function CustoKmPage() {
               <span className="font-medium text-white">{fmt(resultado.lucroBrutoMes)}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-gray-800">
-              <span className="text-red-400">(-) Imposto ({resultado.isMEI ? 'MEI — DAS fixo' : 'Simples ~6%'})</span>
+              <span className="text-red-400">(-) Imposto ({impostoManual != null ? 'informado por você' : resultado.isMEI ? 'MEI — DAS fixo' : 'Simples ~6%'})</span>
               <span className="text-red-400">{fmt(resultado.impostoMes)}</span>
             </div>
             <div className="flex justify-between py-3 bg-green-500/10 rounded-xl px-4 mt-2">
@@ -363,14 +408,14 @@ export default function CustoKmPage() {
           {resultado.isMEI && (
             <div className="mt-4 p-3 bg-green-500/10 rounded-xl border border-green-500/20">
               <p className="text-xs text-green-400">
-                <strong>MEI:</strong> Faturamento anual de {fmt(resultado.faturamentoAnual)} — dentro do limite R$ 81.000/ano. Imposto fixo ~R$ 75,90/mês.
+                <strong>MEI:</strong> Faturamento anual de {fmt(resultado.faturamentoAnual)} — dentro do limite de {fmt(MEI_LIMITE_ANUAL)}/ano (sobe para {fmt(MEI_LIMITE_ANUAL_2027)} em 2027). DAS fixo de {fmt(DAS_MEI_MOTORISTA)}/mês.
               </p>
             </div>
           )}
           {!resultado.isMEI && (
             <div className="mt-4 p-3 bg-amber-500/10 rounded-xl border border-amber-500/20">
               <p className="text-xs text-amber-400">
-                <strong>Atenção:</strong> Faturamento anual de {fmt(resultado.faturamentoAnual)} ultrapassa o limite MEI (R$ 81.000/ano). Necessário migrar para ME (Simples Nacional ~6%).
+                <strong>Atenção:</strong> Faturamento anual de {fmt(resultado.faturamentoAnual)} ultrapassa o limite do MEI ({fmt(MEI_LIMITE_ANUAL)}/ano em 2026; {fmt(MEI_LIMITE_ANUAL_2027)} em 2027). Acima disso, é preciso migrar para ME (Simples Nacional, a partir de ~6%).
               </p>
             </div>
           )}

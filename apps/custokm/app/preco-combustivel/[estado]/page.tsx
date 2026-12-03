@@ -54,7 +54,7 @@ export function generateMetadata({ params }: { params: { estado: string } }): Me
   };
 }
 
-const LABEL: Record<Combustivel, string> = { gasolina: 'Gasolina comum', etanol: 'Etanol', gnv: 'GNV' };
+const LABEL: Record<Combustivel, string> = { gasolina: 'Gasolina comum', etanol: 'Etanol', gnv: 'GNV', eletrico: 'Elétrico' };
 
 export default function EstadoPage({ params }: { params: { estado: string } }) {
   const uf = ufFromSlug(params.estado);
