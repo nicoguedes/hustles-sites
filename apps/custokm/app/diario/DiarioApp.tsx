@@ -114,8 +114,9 @@ function LoginCard({ onLogin }: { onLogin: (u: User) => void }) {
         callback: async ({ credential }) => {
           try {
             setErro(null);
-            const r = await api<{ user: User }>('/api/auth/google', { method: 'POST', body: JSON.stringify({ credential }) });
-            onLogin(r.user);
+            await api('/api/auth/google', { method: 'POST', body: JSON.stringify({ credential }) });
+            const me = await api<{ user: User | null }>('/api/me'); // traz também o flag de admin
+            if (me.user) onLogin(me.user);
           } catch (e) {
             setErro((e as Error).message);
           }
@@ -218,7 +219,10 @@ export function DiarioApp() {
     nota: f.nota || undefined,
   };
   const rAtual = resumo([atual], custoKm);
-  const preenchido = rAtual.fat > 0 || atual.km > 0;
+  // Sem km não dá para saber o custo do carro: não mostramos lucro nem deixamos salvar
+  const temFaturamento = rAtual.fat > 0;
+  const temKm = atual.km > 0;
+  const preenchido = temFaturamento && temKm;
 
   const semanaIni = inicioSemana(hojeBR());
   const mesIni = hojeBR().slice(0, 8) + '01';
@@ -351,7 +355,7 @@ export function DiarioApp() {
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-gray-300">Km rodados</label>
-            <input inputMode="decimal" value={f.km} onChange={set('km')} placeholder="0" className={inputClass} />
+            <input inputMode="decimal" value={f.km} onChange={set('km')} placeholder={`ex.: ${kmDiaCalc}`} className={`${inputClass} ${temFaturamento && !temKm ? 'border-amber-500/60' : ''}`} />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-gray-300">Horas online</label>
@@ -367,6 +371,12 @@ export function DiarioApp() {
           <input value={f.nota} onChange={set('nota')} maxLength={280} placeholder="Ex.: dia de chuva, dinâmica alta à noite" className={`${inputClass} mt-2`} />
         </details>
 
+        {temFaturamento && !temKm && (
+          <div className="mt-4 rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
+            Informe os <strong>km rodados</strong> para calcular o lucro real. Sem eles não dá para saber quanto o carro
+            custou hoje (combustível, manutenção, desgaste). Veja no hodômetro ou no resumo do app.
+          </div>
+        )}
         {preenchido && (
           <div className={`mt-4 rounded-xl px-4 py-3 ${rAtual.lucro >= settings.metaDia ? 'bg-green-500/10' : 'bg-amber-500/10'}`}>
             <p className="text-sm text-gray-300">
