@@ -43,7 +43,7 @@ const pop3 = ex(eco, '99', 3, 8);
 const totalRecibos = media.amostras;
 
 export const metadata: Metadata = {
-  title: 'Simulador de Preço Uber e 99: Quanto Custa a Corrida? (2026)',
+  title: 'Simulador de Preço Uber e 99: Quanto Custa a Corrida?',
   description: `Simule o preço da corrida de Uber e 99 antes de chamar: informe km e minutos e veja a faixa estimada lado a lado, por cidade e categoria. Ex.: 10 km de UberX sai entre ${faixa(uberX10)}.`,
   keywords: [
     'simulador 99',
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: PATH },
   openGraph: {
-    title: 'Simulador de preço de corrida Uber e 99 (2026)',
+    title: 'Simulador de preço de corrida Uber e 99',
     description: 'Quanto vai custar sua corrida? Veja a estimativa de Uber e 99 lado a lado e a tabela de preço por km da sua cidade.',
     url: PAGE_URL,
     type: 'website',

@@ -7,6 +7,7 @@ import {
   DINAMICA_OPCOES,
   DISTANCIAS_TABELA,
   TARIFAS_ATUALIZADAS_EM,
+  TARIFAS_PERIODO_AMOSTRA,
   estimarCorrida,
   tempoParaDistancia,
   type AppCorrida,
@@ -317,7 +318,7 @@ export function SimuladorPreco() {
           <p className="text-xs leading-relaxed text-amber-200/80">
             <strong className="text-amber-300">Valores aproximados, atualizados em {TARIFAS_ATUALIZADAS_EM}.</strong>{' '}
             Uber e 99 não publicam tabela oficial de preço por km no Brasil: esta é uma estimativa feita a partir de
-            centenas de recibos reais de 2026. O preço no app pode ser diferente por causa do preço dinâmico, pedágio,
+            centenas de recibos reais de corridas ({TARIFAS_PERIODO_AMOSTRA}). O preço no app pode ser diferente por causa do preço dinâmico, pedágio,
             taxa de aeroporto, rota escolhida, tempo de espera e promoções.
           </p>
         </div>

@@ -1,0 +1,155 @@
+{
+  "versao": 1,
+  "generatedAt": "2026-12-03T14:31:08Z",
+  "atualizadoEm": "dez/2026",
+  "periodoAmostra": "junho a novembro de 2026",
+  "periodo": {
+    "inicio": "2026-06-01",
+    "fim": "2026-11-24"
+  },
+  "janelaEmissao": {
+    "inicio": "2026-06-01",
+    "fim": "2026-12-03"
+  },
+  "fonte": {
+    "descricao": "CEAP — Câmara dos Deputados, dados abertos (recibos Uber/99 em PDF)",
+    "arquivos": [
+      "https://www.camara.leg.br/cotas/Ano-2026.csv.zip"
+    ]
+  },
+  "amostra": {
+    "selecionados": 2779,
+    "pdfsSorteados": 800,
+    "pdfsBaixados": 800,
+    "recibosLidos": 735,
+    "taxaLeitura": 0.919,
+    "recibosUsados": 499
+  },
+  "categorias": {
+    "economica": {
+      "uber": {
+        "nome": "UberX",
+        "base": 4.61,
+        "porKm": 1.26,
+        "porMin": 0.46,
+        "minima": 9.0,
+        "amostras": 179,
+        "confianca": "alta",
+        "metodo": "regressao"
+      },
+      "noventaENove": {
+        "nome": "99Pop",
+        "base": 4.4,
+        "porKm": 1.6,
+        "porMin": 0.09,
+        "minima": 7.5,
+        "amostras": 148,
+        "confianca": "alta",
+        "metodo": "regressao"
+      }
+    },
+    "conforto": {
+      "uber": {
+        "nome": "Uber Comfort",
+        "base": 6.86,
+        "porKm": 1.53,
+        "porMin": 0.62,
+        "minima": 13.0,
+        "amostras": 73,
+        "confianca": "alta",
+        "metodo": "regressao"
+      },
+      "noventaENove": {
+        "nome": "99Plus",
+        "base": 5.26,
+        "porKm": 1.91,
+        "porMin": 0.11,
+        "minima": 8.4,
+        "amostras": 11,
+        "confianca": "baixa",
+        "metodo": "escala"
+      }
+    },
+    "premium": {
+      "uber": {
+        "nome": "Uber Black",
+        "base": 6.81,
+        "porKm": 2.69,
+        "porMin": 0.67,
+        "minima": 16.7,
+        "amostras": 88,
+        "confianca": "alta",
+        "metodo": "regressao"
+      },
+      "noventaENove": null
+    }
+  },
+  "faixa": {
+    "uber": {
+      "baixo": 0.86,
+      "alto": 1.22
+    },
+    "99": {
+      "baixo": 0.88,
+      "alto": 1.24
+    }
+  },
+  "cidades": [
+    {
+      "id": "sao-paulo",
+      "nome": "São Paulo",
+      "fator": 1.24,
+      "amostras": 23,
+      "confianca": "média"
+    },
+    {
+      "id": "rio-de-janeiro",
+      "nome": "Rio de Janeiro",
+      "fator": 1.14,
+      "amostras": 32,
+      "confianca": "média"
+    },
+    {
+      "id": "belo-horizonte",
+      "nome": "Belo Horizonte",
+      "fator": 0.99,
+      "amostras": 71,
+      "confianca": "alta"
+    },
+    {
+      "id": "brasilia",
+      "nome": "Brasília",
+      "fator": 0.96,
+      "amostras": 136,
+      "confianca": "alta"
+    },
+    {
+      "id": "porto-alegre",
+      "nome": "Porto Alegre",
+      "fator": 0.98,
+      "amostras": 22,
+      "confianca": "média"
+    },
+    {
+      "id": "salvador",
+      "nome": "Salvador",
+      "fator": 0.98,
+      "amostras": 15,
+      "confianca": "baixa"
+    },
+    {
+      "id": "curitiba",
+      "nome": "Curitiba",
+      "fator": 1.1,
+      "amostras": 11,
+      "confianca": "baixa"
+    },
+    {
+      "id": "outra",
+      "nome": "Outra cidade (média)",
+      "fator": 1.0,
+      "amostras": 499,
+      "confianca": "média"
+    }
+  ]
+}
