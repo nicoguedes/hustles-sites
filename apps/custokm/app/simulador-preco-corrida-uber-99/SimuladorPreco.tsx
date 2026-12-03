@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CATEGORIAS,
   CIDADES,
@@ -109,6 +109,15 @@ export function SimuladorPreco() {
   const [dinamica, setDinamica] = useState(1);
   const [modo, setModo] = useState<'rota' | 'manual'>('rota');
   const [temRota, setTemRota] = useState(false);
+  const resultadoRef = useRef<HTMLDivElement>(null);
+  const [resultadoVisivel, setResultadoVisivel] = useState(true);
+  useEffect(() => {
+    const el = resultadoRef.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const obs = new IntersectionObserver(([e]) => setResultadoVisivel(e.isIntersecting), { threshold: 0.25 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const aplicarRota = (r: Rota | null) => {
     if (!r) return setTemRota(false);
@@ -149,6 +158,8 @@ export function SimuladorPreco() {
 
   return (
     <div>
+      {/* Desktop: entradas à esquerda, resultado fixo à direita */}
+      <div className="lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
       {/* Entradas */}
       <div className="rounded-2xl border-2 border-green-500/30 bg-gray-900 p-4 sm:p-6">
         <div className="mb-4 inline-flex rounded-xl bg-gray-800 p-1 text-sm font-medium" role="tablist">
@@ -279,7 +290,7 @@ export function SimuladorPreco() {
       </div>
 
       {/* Resultado */}
-      <div className="mt-6" aria-live="polite">
+      <div ref={resultadoRef} id="sim-resultado" className="mt-6 lg:mt-0 lg:sticky lg:top-20 scroll-mt-20" aria-live="polite">
         <h2 className="text-lg font-bold text-white">
           {valido ? (
             <>
@@ -311,6 +322,26 @@ export function SimuladorPreco() {
           </p>
         </div>
       </div>
+
+      </div>
+
+      {/* Celular: barra fixa com o resultado enquanto ele não está visível na tela */}
+      {valido && !resultadoVisivel && (
+        <button
+          type="button"
+          onClick={() => resultadoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          className="lg:hidden fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-3 rounded-2xl border border-green-500/40 bg-gray-900/95 px-4 py-3 text-left shadow-2xl backdrop-blur"
+        >
+          <span className="text-sm text-gray-300">
+            <span className="text-gray-500">Uber</span>{' '}
+            <strong className="text-white">{resultado.uber ? faixa(resultado.uber) : '—'}</strong>
+            <span className="mx-2 text-gray-600">·</span>
+            <span className="text-gray-500">99</span>{' '}
+            <strong className="text-white">{resultado.nn ? faixa(resultado.nn) : '—'}</strong>
+          </span>
+          <span className="shrink-0 text-xs font-semibold text-green-400">Ver ↓</span>
+        </button>
+      )}
 
       {/* Tabela por distância */}
       <div className="mt-8">

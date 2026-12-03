@@ -12,6 +12,8 @@ export interface Lugar {
   lat: number;
   lon: number;
   cidade?: string;
+  /** true quando o número digitado não existe no mapa e usamos o trecho da rua no bairro */
+  aprox?: boolean;
 }
 
 export interface Rota {
@@ -30,6 +32,7 @@ interface PhotonFeature {
     city?: string;
     state?: string;
     countrycode?: string;
+    type?: string;
   };
 }
 
@@ -45,8 +48,47 @@ function toLugar(f: PhotonFeature): Lugar {
   return { label, detalhe, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], cidade: p.city };
 }
 
+const CEP_RE = /^\s*(\d{5})-?(\d{3})\s*$/;
+
+/** Número da casa digitado ("Rua X, 455" → "455"), ignorando CEPs. */
+function numeroDigitado(q: string): string | null {
+  if (CEP_RE.test(q)) return null;
+  const m = q.match(/(?:,|\s|nº|n°)\s*(\d{1,5})(?!\d)/);
+  return m ? m[1] : null;
+}
+
+/** CEP → rua + bairro (BrasilAPI) → busca o trecho da rua naquele bairro. */
+async function buscarCep(q: string, perto?: { lat: number; lon: number }): Promise<Lugar[]> {
+  const m = q.match(CEP_RE)!;
+  const res = await fetch(`https://brasilapi.com.br/api/cep/v2/${m[1]}${m[2]}`);
+  if (!res.ok) return [];
+  const c = (await res.json()) as { street?: string; neighborhood?: string; city?: string; state?: string };
+  if (!c.city) return [];
+  const termo = [c.street, c.neighborhood, c.city].filter(Boolean).join(', ');
+  const achados = await buscarPhoton(termo, perto);
+  const rotulo = `${c.street || c.neighborhood || c.city} (CEP ${m[1]}-${m[2]})`;
+  return achados.slice(0, 3).map((l) => ({ ...l, label: rotulo, aprox: true }));
+}
+
 async function buscar(q: string, perto?: { lat: number; lon: number }): Promise<Lugar[]> {
-  const params = new URLSearchParams({ q, limit: '6', bbox: BBOX_BRASIL });
+  if (CEP_RE.test(q)) return buscarCep(q, perto);
+  const lugares = await buscarPhoton(q, perto);
+  const num = numeroDigitado(q);
+  if (!num) return lugares;
+  // Número que existe no mapa vem primeiro; se não existir, mantemos o número no rótulo
+  // e oferecemos os trechos da rua por bairro (avenidas longas aparecem divididas por bairro).
+  const exatos = lugares.filter((l) => l.numero === num);
+  if (exatos.length) return [...exatos, ...lugares.filter((l) => l.numero !== num)];
+  return lugares.map((l) =>
+    l.tipo === 'street'
+      ? { ...l, label: `${l.label}, ${num}`, detalhe: `≈ trecho ${l.detalhe}`, aprox: true }
+      : l,
+  );
+}
+
+async function buscarPhoton(q: string, perto?: { lat: number; lon: number }): Promise<(Lugar & { numero?: string; tipo?: string })[]> {
+  // Busca bastante resultados: avenidas longas vêm em vários trechos, um por bairro
+  const params = new URLSearchParams({ q, limit: '25', bbox: BBOX_BRASIL });
   if (perto) {
     params.set('lat', String(perto.lat));
     params.set('lon', String(perto.lon));
@@ -54,7 +96,9 @@ async function buscar(q: string, perto?: { lat: number; lon: number }): Promise<
   const res = await fetch(`https://photon.komoot.io/api/?${params}`);
   if (!res.ok) throw new Error('busca');
   const data = (await res.json()) as { features: PhotonFeature[] };
-  return data.features.filter((f) => f.properties.countrycode === 'BR').map(toLugar);
+  return data.features
+    .filter((f) => f.properties.countrycode === 'BR')
+    .map((f) => ({ ...toLugar(f), numero: f.properties.housenumber, tipo: f.properties.type }));
 }
 
 async function reverso(lat: number, lon: number): Promise<Lugar | null> {
@@ -115,7 +159,10 @@ function CampoEndereco({
     timer.current = setTimeout(async () => {
       try {
         setErro(false);
-        setSugestoes(await buscar(v, perto));
+        const res = await buscar(v, perto);
+        // Sem sugestões repetidas (ruas aparecem em vários trechos do mesmo bairro)
+        const vistos = new Set<string>();
+        setSugestoes(res.filter((l) => !vistos.has(`${l.label}|${l.detalhe}`) && vistos.add(`${l.label}|${l.detalhe}`)).slice(0, 8));
         setAberto(true);
       } catch {
         setErro(true);
@@ -178,6 +225,15 @@ export function RotaInputs({ onRota, perto }: { onRota: (r: Rota | null) => void
   const [status, setStatus] = useState<'idle' | 'calculando' | 'ok' | 'erro'>('idle');
   const [rota, setRota] = useState<Rota | null>(null);
   const [localizando, setLocalizando] = useState(false);
+  // Sem cidade escolhida, prioriza endereços perto do visitante (localização aproximada pelo IP)
+  const [geo, setGeo] = useState<{ lat: number; lon: number } | undefined>();
+  useEffect(() => {
+    fetch('/api/geo')
+      .then((r) => r.json())
+      .then((g) => g.lat && setGeo({ lat: g.lat, lon: g.lon }))
+      .catch(() => {});
+  }, []);
+  const pertoOrigem = perto ?? geo;
 
   useEffect(() => {
     if (!origem || !destino) {
@@ -220,10 +276,10 @@ export function RotaInputs({ onRota, perto }: { onRota: (r: Rota | null) => void
       <CampoEndereco
         id="sim-origem"
         rotulo="Origem"
-        placeholder="De onde você sai? Ex.: Av. Paulista, 1000"
+        placeholder="Endereço, local ou CEP. Ex.: Av. Paulista, 1000"
         valor={origem}
         onSelect={setOrigem}
-        perto={perto}
+        perto={pertoOrigem}
         extra={
           <button type="button" onClick={usarLocalizacao} className="mb-1 text-xs text-green-400 hover:underline">
             {localizando ? 'Localizando…' : '📍 Usar minha localização'}
@@ -233,10 +289,10 @@ export function RotaInputs({ onRota, perto }: { onRota: (r: Rota | null) => void
       <CampoEndereco
         id="sim-destino"
         rotulo="Destino"
-        placeholder="Para onde vai? Ex.: Aeroporto de Congonhas"
+        placeholder="Para onde vai? Endereço, local ou CEP"
         valor={destino}
         onSelect={setDestino}
-        perto={origem ? { lat: origem.lat, lon: origem.lon } : perto}
+        perto={origem ? { lat: origem.lat, lon: origem.lon } : pertoOrigem}
       />
       <div className="min-h-[1.25rem] text-sm">
         {status === 'calculando' && <span className="text-gray-400">Calculando a rota…</span>}
@@ -244,6 +300,11 @@ export function RotaInputs({ onRota, perto }: { onRota: (r: Rota | null) => void
           <span className="text-gray-300">
             Rota de <strong className="text-white">{rota.km.toLocaleString('pt-BR')} km</strong> · cerca de{' '}
             <strong className="text-white">{rota.min} min</strong> com trânsito
+          </span>
+        )}
+        {status === 'ok' && (origem?.aprox || destino?.aprox) && (
+          <span className="mt-1 block text-xs text-amber-400/90">
+            Endereço aproximado: o número não está no mapa, então usamos o trecho da rua no bairro escolhido.
           </span>
         )}
         {status === 'erro' && <span className="text-amber-400">Não conseguimos calcular a rota agora. Use “Distância e tempo”.</span>}

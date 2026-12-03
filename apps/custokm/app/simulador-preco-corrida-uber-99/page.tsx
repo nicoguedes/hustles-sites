@@ -131,12 +131,12 @@ export default function SimuladorPrecoCorridaPage() {
         }}
       />
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+      <div className="max-w-3xl lg:max-w-6xl mx-auto px-4 sm:px-6 py-8">
         <nav className="text-xs text-gray-500 mb-4" aria-label="Breadcrumb">
           <a href="/" className="hover:text-green-400">Início</a> <span aria-hidden="true">›</span> Simulador de preço Uber e 99
         </nav>
 
-        <div className="mb-6">
+        <div className="mb-6 max-w-3xl">
           <p className="mb-2 inline-block rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1 text-xs font-medium text-green-400">
             Para passageiros
           </p>
@@ -156,7 +156,7 @@ export default function SimuladorPrecoCorridaPage() {
 
         <SimuladorPreco />
 
-        <div className="prose prose-invert max-w-none mt-12 prose-headings:font-display prose-headings:text-white prose-p:text-gray-400 prose-li:text-gray-400 prose-strong:text-gray-200 prose-a:text-green-400">
+        <div className="prose prose-invert max-w-none lg:max-w-3xl mt-12 prose-headings:font-display prose-headings:text-white prose-p:text-gray-400 prose-li:text-gray-400 prose-strong:text-gray-200 prose-a:text-green-400">
           <h2>Como o Uber e a 99 calculam o preço da corrida</h2>
           <p>
             O preço que aparece no app antes de você confirmar a viagem é calculado na hora, mas segue uma lógica
