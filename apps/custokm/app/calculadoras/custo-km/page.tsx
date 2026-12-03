@@ -7,6 +7,7 @@ import { VehicleSelector } from '../../components/VehicleSelector';
 import { FaqSection } from '../../components/FaqSection';
 import { FuelPriceFields } from '../../components/FuelPriceFields';
 import { ConfigBar } from '../../components/ConfigBar';
+import { DiarioCta } from '../../components/DiarioCta';
 import { loadConfig, saveConfig } from '../../lib/motoristaConfig';
 import { DEFAULTS, aluguelMensal, depreciacaoMensal, isEletrico, manutencaoMensal } from '../../data/vehicleCosts';
 import { getFuelPrice, UF_OPTIONS, type Combustivel } from '../../data/fuel';
@@ -420,6 +421,11 @@ export default function CustoKmPage() {
             </div>
           )}
         </div>
+
+        <DiarioCta
+          titulo="Acompanhe seu lucro real todo dia"
+          texto="No Diário do Motorista você anota o faturamento do dia e vê quanto falta para a meta. Seu custo calculado aqui já vai junto. Grátis."
+        />
 
         {/* Link para vale a pena */}
         <div className="text-center mb-10">

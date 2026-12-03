@@ -72,6 +72,7 @@ export const metadata: Metadata = {
 };
 
 const navLinks = [
+  { href: '/simulador-preco-corrida-uber-99', label: 'Preço da Corrida' },
   { href: '/calculadoras/vale-a-pena-corrida', label: 'Calcular Corrida' },
   { href: '/calculadoras/custo-km', label: 'Custo por Km' },
   { href: '/preco-combustivel', label: 'Preço Combustível' },

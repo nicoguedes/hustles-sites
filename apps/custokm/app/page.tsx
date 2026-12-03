@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { FaqSection } from './components/FaqSection';
 import { getFuelPrice, FUEL_PERIOD_LABEL } from './data/fuel';
 import { blogPosts } from './data/blog-posts';
+import { DiarioCta } from './components/DiarioCta';
 
 const fmtBRL = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const gasolinaBR = getFuelPrice('BR', 'gasolina');
@@ -80,25 +81,30 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-5 text-lg text-gray-400 leading-relaxed animate-fade-in-up delay-200">
-              Descubra em segundos se a corrida dá lucro ou prejuízo.
-              Funciona com Uber, 99 e qualquer app.
+              Veja quanto custa a corrida no Uber e na 99 — ou, se você é motorista, se ela dá lucro.
             </p>
 
-            <div className="mt-8 animate-fade-in-up delay-300">
+            {/* Dois caminhos: ~44% das buscas são de passageiros, ~20% de motoristas (Search Console) */}
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 text-left animate-fade-in-up delay-300">
+              <a
+                href="/simulador-preco-corrida-uber-99"
+                className="group rounded-2xl border border-gray-700 bg-gray-900/80 p-5 hover:border-green-500/60 transition-colors"
+              >
+                <p className="text-xs font-medium uppercase tracking-wider text-gray-500">Sou passageiro</p>
+                <p className="mt-1 text-lg font-bold text-white">Quanto vai custar a corrida?</p>
+                <p className="mt-1 text-sm text-gray-400">Simule o preço no Uber e na 99 pela distância e cidade.</p>
+                <span className="mt-3 inline-block text-sm font-semibold text-green-400 group-hover:underline">Simular preço →</span>
+              </a>
               <a
                 href="/calculadoras/vale-a-pena-corrida"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-green-500 text-gray-950 font-bold text-base hover:bg-green-400 transition-colors shadow-lg shadow-green-500/20"
+                className="group rounded-2xl border border-green-500/40 bg-green-500/10 p-5 hover:border-green-500/70 transition-colors"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V13.5zm0 2.25h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V18zm2.498-6.75h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V13.5zm0 2.25h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V18zm2.504-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zm0 2.25h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V18zm2.498-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zM8.25 6h7.5v2.25h-7.5V6zM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.65 4.5 4.757V19.5a2.25 2.25 0 002.25 2.25h10.5a2.25 2.25 0 002.25-2.25V4.757c0-1.108-.806-2.057-1.907-2.185A48.507 48.507 0 0012 2.25z" />
-                </svg>
-                Calcular Corrida
+                <p className="text-xs font-medium uppercase tracking-wider text-green-500/80">Sou motorista</p>
+                <p className="mt-1 text-lg font-bold text-white">Essa corrida vale a pena?</p>
+                <p className="mt-1 text-sm text-gray-400">Lucro real, R$/km e mínimo para aceitar. Funciona com print.</p>
+                <span className="mt-3 inline-block text-sm font-semibold text-green-400 group-hover:underline">Calcular corrida →</span>
               </a>
             </div>
-
-            <p className="mt-4 text-sm text-gray-600 animate-fade-in-up delay-300">
-              Preencha os dados ou envie um print do app
-            </p>
           </div>
         </div>
       </section>
@@ -249,6 +255,14 @@ export default function HomePage() {
             Em segundos você tem o veredicto: aceitar ou recusar. Grátis, sem cadastro e sem limites de uso.
           </p>
         </div>
+      </section>
+
+      {/* Diário */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6">
+        <DiarioCta
+          titulo="Novo: Diário do Motorista"
+          texto="Anote quanto ganhou no dia e acompanhe a meta da semana — só faturamento ou lucro real. Grátis, como app no celular."
+        />
       </section>
 
       {/* Guias — links internos para o blog */}

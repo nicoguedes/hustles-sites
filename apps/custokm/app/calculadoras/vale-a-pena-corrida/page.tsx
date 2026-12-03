@@ -8,6 +8,7 @@ import { VehicleSelector } from '../../components/VehicleSelector';
 import { FaqSection } from '../../components/FaqSection';
 import { FuelPriceFields } from '../../components/FuelPriceFields';
 import { ConfigBar } from '../../components/ConfigBar';
+import { DiarioCta } from '../../components/DiarioCta';
 import { loadConfig, saveConfig } from '../../lib/motoristaConfig';
 import { DEFAULTS, aluguelMensal, depreciacaoMensal, isEletrico, manutencaoMensal } from '../../data/vehicleCosts';
 import { getFuelPrice, UF_OPTIONS, type Combustivel } from '../../data/fuel';
@@ -296,6 +297,7 @@ export default function ValeAPenaCorridaPage() {
           <p className="mb-2 inline-block rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1 text-xs font-medium text-green-400">
             Para motoristas de Uber, 99 e apps de corrida
           </p>
+          <a href="/simulador-preco-corrida-uber-99" className="ml-2 text-xs text-gray-500 hover:text-green-400">É passageiro? Veja quanto custa a corrida →</a>
           <h1 className="text-3xl font-bold text-white">
             Vale a Pena essa Corrida?
           </h1>
@@ -735,6 +737,11 @@ export default function ValeAPenaCorridaPage() {
             </div>
           </div>
         </details>
+
+        <DiarioCta
+          titulo="Fechou o dia? Anote no seu diário"
+          texto="Veja o faturamento ou o lucro do dia e quanto falta para a meta da semana. Funciona como app no celular. Grátis."
+        />
 
         {/* Link para custo km */}
         <div className="text-center mb-10">

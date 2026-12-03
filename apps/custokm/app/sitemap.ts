@@ -5,7 +5,7 @@ import { STATE_UFS, ufSlug } from './data/fuel';
 
 // Datas reais de alteração de conteúdo — não usar new Date() (mudaria a cada build
 // e ensina o Google a ignorar o lastmod). Atualize ao editar a página de verdade.
-const CONTENT_UPDATED = '2026-12-02';
+const CONTENT_UPDATED = '2026-12-03';
 const POLICIES_UPDATED = '2026-03-01';
 // As calculadoras mostram o preço médio ANP, então mudam quando os dados mudam.
 const FUEL_UPDATED = fuelData.lastCollection ?? CONTENT_UPDATED;
@@ -42,6 +42,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(latest(CONTENT_UPDATED, FUEL_UPDATED)),
       changeFrequency: 'monthly',
       priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/simulador-preco-corrida-uber-99`,
+      lastModified: new Date(CONTENT_UPDATED),
+      changeFrequency: 'monthly',
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/diario`,

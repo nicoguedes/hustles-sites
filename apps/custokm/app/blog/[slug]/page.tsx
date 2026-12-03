@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { blogPosts, getBlogPost } from '../../data/blog-posts';
+import { blogPosts, getBlogPost, getRelatedPosts } from '../../data/blog-posts';
 import { notFound } from 'next/navigation';
 
 export function generateStaticParams() {
@@ -26,6 +26,7 @@ export function generateMetadata({
       type: 'article',
       locale: 'pt_BR',
       publishedTime: post.date,
+      modifiedTime: post.updated ?? post.date,
       authors: ['Equipe CustoKm'],
     },
     twitter: {
@@ -52,6 +53,7 @@ export default function BlogPostPage({
 }) {
   const post = getBlogPost(params.slug);
   if (!post) return notFound();
+  const related = getRelatedPosts(post.slug, 3);
 
   return (
     <>
@@ -117,18 +119,47 @@ export default function BlogPostPage({
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white font-display leading-tight">
             {post.title}
           </h1>
-          <div className="mt-4 flex items-center gap-3 text-sm text-gray-500">
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
             <span>Equipe CustoKm</span>
             <span className="w-1 h-1 rounded-full bg-gray-700" />
-            <time dateTime={post.date}>{formatDate(post.date)}</time>
+            <span>
+              Publicado em <time dateTime={post.date}>{formatDate(post.date)}</time>
+            </span>
+            {post.updated && post.updated !== post.date && (
+              <>
+                <span className="w-1 h-1 rounded-full bg-gray-700" />
+                <span className="text-green-400/80">
+                  Atualizado em{' '}
+                  <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+                </span>
+              </>
+            )}
           </div>
         </header>
 
         {/* Content */}
         <div
-          className="prose prose-invert max-w-none prose-headings:font-display prose-headings:text-white prose-p:text-gray-400 prose-li:text-gray-400 prose-strong:text-gray-200 prose-a:text-green-400 prose-a:no-underline hover:prose-a:underline prose-ul:text-gray-400 prose-ol:text-gray-400"
+          className="prose prose-invert max-w-none prose-headings:font-display prose-headings:text-white prose-p:text-gray-400 prose-li:text-gray-400 prose-strong:text-gray-200 prose-a:text-green-400 prose-a:no-underline hover:prose-a:underline prose-ul:text-gray-400 prose-ol:text-gray-400 prose-th:text-gray-200 prose-td:text-gray-400 prose-table:text-sm [&_table]:block [&_table]:overflow-x-auto"
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
+
+        {/* Autoria */}
+        <aside className="mt-12 flex items-start gap-4 rounded-2xl border border-gray-800 bg-gray-900 p-5 sm:p-6">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green-500/10 text-green-400 font-bold font-display">
+            CK
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-white">Equipe CustoKm</p>
+            <p className="mt-1 text-sm text-gray-400 leading-relaxed">
+              Conteúdo revisado com dados da ANP, Receita Federal e das
+              plataformas. Valores que não são oficiais aparecem como exemplos,
+              com as premissas explícitas.{' '}
+              <a href="/sobre" className="text-green-400 hover:underline">
+                Sobre o CustoKm
+              </a>
+            </p>
+          </div>
+        </aside>
 
         {/* CTA Card */}
         <div className="mt-14 rounded-2xl border border-green-500/30 bg-green-500/5 p-6 sm:p-8">
@@ -154,6 +185,35 @@ export default function BlogPostPage({
             </a>
           </div>
         </div>
+
+        {/* Leia também */}
+        {related.length > 0 && (
+          <section className="mt-14" aria-labelledby="leia-tambem">
+            <h2
+              id="leia-tambem"
+              className="text-xl font-bold text-white font-display"
+            >
+              Leia também
+            </h2>
+            <ul className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {related.map((r) => (
+                <li key={r.slug}>
+                  <a
+                    href={`/blog/${r.slug}`}
+                    className="group flex h-full flex-col rounded-2xl border border-gray-800 bg-gray-900 p-5 hover:border-green-500/30 transition-colors"
+                  >
+                    <span className="text-sm font-semibold text-white group-hover:text-green-400 transition-colors leading-snug">
+                      {r.title}
+                    </span>
+                    <span className="mt-2 text-xs text-gray-500 line-clamp-3">
+                      {r.description}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </article>
     </>
   );
