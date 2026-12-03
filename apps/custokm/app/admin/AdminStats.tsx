@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 interface Serie { day: string; n: number }
 interface Stats {
   geradoEm: string;
-  totais: { usuarios: number; registros: number; usuariosComRegistro: number; usuariosQueVoltaram: number };
+  totais: { jaCadastrados: number; contasApagadas: number; apagadasQueUsaram: number; diasAnotadosHistorico: number; usuarios: number; registros: number; usuariosComRegistro: number; usuariosQueVoltaram: number };
   ativos: { hoje: number; semana: number; mes: number };
   funil30d: { visitasDiario: number; cliquesEntrar: number; cadastros: number; logins: number; registrosSalvos: number; contasApagadas: number };
   porDia: { cadastros: Serie[]; ativos: Serie[]; visitas: Serie[] };
@@ -75,11 +75,14 @@ export function AdminStats() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card label="Usuários cadastrados" value={totais.usuarios} />
+        <Card label="Já se cadastraram" value={totais.jaCadastrados} hint="todas as contas, incluindo apagadas" />
+        <Card label="Contas ativas" value={totais.usuarios} hint={`${pct(totais.usuarios, totais.jaCadastrados)} dos cadastros`} />
+        <Card label="Contas apagadas" value={totais.contasApagadas} hint={`${pct(totais.contasApagadas, totais.jaCadastrados)} dos cadastros · ${totais.apagadasQueUsaram} tinham anotado dias`} />
+        <Card label="Dias anotados (histórico)" value={totais.diasAnotadosHistorico} hint="inclui contas apagadas" />
         <Card label="Ativos hoje" value={ativos.hoje} hint="salvaram um dia hoje" />
         <Card label="Ativos na semana" value={ativos.semana} hint="últimos 7 dias" />
         <Card label="Ativos no mês" value={ativos.mes} hint="últimos 30 dias" />
-        <Card label="Dias anotados (total)" value={totais.registros} />
+        <Card label="Dias anotados (contas ativas)" value={totais.registros} />
         <Card label="Já anotaram algum dia" value={pct(totais.usuariosComRegistro, totais.usuarios)} hint={`${totais.usuariosComRegistro} de ${totais.usuarios}`} />
         <Card label="Voltaram (2+ dias)" value={pct(totais.usuariosQueVoltaram, totais.usuarios)} hint={`${totais.usuariosQueVoltaram} usuários`} />
         <Card label="Dias por usuário ativo" value={totais.usuariosComRegistro ? (totais.registros / totais.usuariosComRegistro).toFixed(1) : '—'} />

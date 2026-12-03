@@ -35,3 +35,12 @@ CREATE TABLE IF NOT EXISTS events (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_events_type_day ON events(type, day);
+-- Contas apagadas: registro ANÔNIMO (sem e-mail, nome ou ID do Google) para métricas de adoção/churn
+CREATE TABLE IF NOT EXISTS deleted_accounts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at INTEGER NOT NULL,    -- quando a conta foi criada
+  deleted_at INTEGER NOT NULL,    -- quando foi apagada
+  entries_count INTEGER NOT NULL, -- dias anotados
+  first_day TEXT,                 -- primeiro dia anotado
+  last_day TEXT                   -- último dia anotado
+);

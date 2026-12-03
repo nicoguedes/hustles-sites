@@ -56,7 +56,10 @@ export default function PrivacidadePage() {
         <p>
           <strong>Seus direitos:</strong> você pode exportar seus registros (planilha CSV) e apagar sua conta e
           todos os dados a qualquer momento, pelo botão “Apagar minha conta e meus dados” no próprio diário. A
-          exclusão é imediata. Dúvidas: contato@custokm.com.br.
+          exclusão é imediata: nome, e-mail, foto, identificador da conta Google, registros, metas e sessões são
+          apagados. Mantemos apenas um registro estatístico anônimo — data de criação e de exclusão da conta e
+          quantidade de dias anotados, sem nenhum dado que identifique você — para contarmos quantas contas
+          existiram. Dúvidas: contato@custokm.com.br.
         </p>
 
         <h2>3. Armazenamento Local (localStorage)</h2>

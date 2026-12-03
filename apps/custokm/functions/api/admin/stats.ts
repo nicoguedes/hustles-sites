@@ -13,9 +13,12 @@ export async function onRequestGet(ctx: Ctx): Promise<Response> {
   const one = async <T,>(sql: string, ...b: unknown[]) => (await db.prepare(sql).bind(...b).first<T>())!;
 
   const [totals, dau, wau, mau, funnel, signupsByDay, activeByDay, entriesByDay, repeat, recentUsers] = await Promise.all([
-    one<{ users: number; entries: number; withEntries: number }>(
+    one<{ users: number; entries: number; withEntries: number; deleted: number; deletedUsed: number; deletedEntries: number }>(
       `SELECT (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM entries) AS entries,
-              (SELECT COUNT(DISTINCT user_id) FROM entries) AS withEntries`,
+              (SELECT COUNT(DISTINCT user_id) FROM entries) AS withEntries,
+              (SELECT COUNT(*) FROM deleted_accounts) AS deleted,
+              (SELECT COUNT(*) FROM deleted_accounts WHERE entries_count > 0) AS deletedUsed,
+              (SELECT COALESCE(SUM(entries_count), 0) FROM deleted_accounts) AS deletedEntries`,
     ),
     one<{ n: number }>(`SELECT COUNT(DISTINCT user_id) AS n FROM events WHERE type = 'entry' AND day = ?`, daysAgo(0)),
     one<{ n: number }>(`SELECT COUNT(DISTINCT user_id) AS n FROM events WHERE type = 'entry' AND day >= ?`, d7),
@@ -34,7 +37,11 @@ export async function onRequestGet(ctx: Ctx): Promise<Response> {
   return json({
     geradoEm: new Date().toISOString(),
     totais: {
-      usuarios: totals.users,
+      jaCadastrados: totals.users + totals.deleted, // todas as contas que já existiram
+      contasApagadas: totals.deleted,
+      apagadasQueUsaram: totals.deletedUsed, // tinham anotado pelo menos 1 dia
+      diasAnotadosHistorico: totals.entries + totals.deletedEntries,
+      usuarios: totals.users, // contas ativas
       registros: totals.entries,
       usuariosComRegistro: totals.withEntries,
       usuariosQueVoltaram: repeat.n, // 2+ dias registrados

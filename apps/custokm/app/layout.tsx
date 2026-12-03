@@ -1,10 +1,16 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Archivo, Figtree } from 'next/font/google';
 import './globals.css';
 import { SentryInit } from '@hustles/ui/sentry';
+import { PwaRegister } from './components/InstallApp';
 
 const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', display: 'swap' });
 const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', display: 'swap' });
+
+export const viewport: Viewport = {
+  themeColor: '#030712',
+  viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://custokm.com.br'),
@@ -57,7 +63,12 @@ export const metadata: Metadata = {
   other: {
     'google-adsense-account': 'ca-pub-5145090180776915',
   },
-  icons: { icon: '/favicon.svg' },
+  icons: {
+    icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }, { url: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+  },
+  // PWA no iPhone: abre em tela cheia com o nome "CustoKm"
+  appleWebApp: { capable: true, title: 'CustoKm', statusBarStyle: 'black-translucent' },
 };
 
 const navLinks = [
@@ -84,6 +95,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col">
         <SentryInit site="custokm" />
+        <PwaRegister />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
