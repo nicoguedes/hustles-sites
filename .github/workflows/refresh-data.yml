@@ -55,8 +55,8 @@ jobs:
       - name: Verificar mudança nos dados
         id: diff
         run: |
-          # Ignora carimbos de data de coleta (fetchedAt): só conta mudança de valores
-          if git diff --unified=0 -- "apps/${{ matrix.site }}/app/data" | grep -E '^[+-] ' | grep -v '"fetchedAt"' | grep -q .; then
+          # Ignora carimbos de data de coleta (fetchedAt/atualizadoEm): só conta mudança de valores
+          if git diff --unified=0 -- "apps/${{ matrix.site }}/app/data" | grep -E '^[+-] ' | grep -v -E '"(fetchedAt|atualizadoEm)"' | grep -q .; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
