@@ -44,3 +44,7 @@ CREATE TABLE IF NOT EXISTS deleted_accounts (
   first_day TEXT,                 -- primeiro dia anotado
   last_day TEXT                   -- último dia anotado
 );
+
+-- Resumo semanal por e-mail (opt-in)
+CREATE TABLE IF NOT EXISTS email_prefs (user_id TEXT PRIMARY KEY, weekly INTEGER NOT NULL DEFAULT 0, unsub_token TEXT NOT NULL, last_sent TEXT, updated_at INTEGER NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_email_unsub ON email_prefs(unsub_token);

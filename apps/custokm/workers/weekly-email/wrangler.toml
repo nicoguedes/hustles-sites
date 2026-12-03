@@ -1,0 +1,19 @@
+# Worker agendado: resumo semanal do Diário do Motorista por e-mail (plano grátis do Cloudflare).
+# Deploy: cd apps/custokm/workers/weekly-email && wrangler deploy
+# Antes: `wrangler secret put RESEND_API_KEY` (chave criada no painel do Resend pelo dono da conta).
+name = "custokm-weekly-email"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Toda segunda às 11:00 UTC = 08:00 em Brasília
+[triggers]
+crons = ["0 11 * * 1"]
+
+[vars]
+FROM = "CustoKm <diario@custokm.com.br>"
+SITE = "https://custokm.com.br"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "custokm-diario"
+database_id = "f3168314-6b54-470d-b315-c19de961afb0"

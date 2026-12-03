@@ -20,6 +20,8 @@ export interface Env {
   GOOGLE_CLIENT_ID: string;
   /** E-mails com acesso ao painel /admin, separados por vírgula (variável do projeto no Cloudflare). */
   ADMIN_EMAILS?: string;
+  /** '1' quando o envio do resumo semanal (Resend + Worker agendado) estiver configurado. */
+  EMAIL_SEMANAL_ATIVO?: string;
 }
 
 export interface Ctx {

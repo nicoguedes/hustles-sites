@@ -176,6 +176,8 @@ export function DiarioApp() {
   const [gastoEstimado, setGastoEstimado] = useState(180);
   const [status, setStatus] = useState<string | null>(null);
   const [confirmarApagar, setConfirmarApagar] = useState(false);
+  const [emailAtivo, setEmailAtivo] = useState(false); // recurso configurado no servidor
+  const [emailSemanal, setEmailSemanal] = useState(false); // preferência do usuário
 
   const [day, setDay] = useState(hojeBR());
   const vazio = { uber: '', noventaENove: '', outros: '', gasto: '', km: '', horas: '', nota: '' };
@@ -191,8 +193,9 @@ export function DiarioApp() {
       sessionStorage.setItem('ck_diario_view', '1');
       track('diario_view');
     }
-    api<{ user: User | null }>('/api/me')
+    api<{ user: User | null; emailSemanalAtivo?: boolean }>('/api/me')
       .then((r) => {
+        setEmailAtivo(!!r.emailSemanalAtivo);
         if (r.user?.admin) localStorage.setItem('ck_admin', '1');
         setUser(r.user);
       })
@@ -200,8 +203,9 @@ export function DiarioApp() {
   }, []);
 
   const carregar = useCallback(async () => {
-    const r = await api<{ entries: Entry[]; settings: Partial<Settings> | null }>('/api/diario');
+    const r = await api<{ entries: Entry[]; settings: Partial<Settings> | null; emailSemanal?: boolean }>('/api/diario');
     setEntries(r.entries);
+    setEmailSemanal(!!r.emailSemanal);
     if (r.settings) setSettings((s) => ({ ...s, ...r.settings, modo: r.settings?.modo === 'lucro' ? 'lucro' : 'faturamento' }));
   }, []);
 
@@ -516,6 +520,24 @@ export function DiarioApp() {
             })}
           </ul>
         </section>
+      )}
+
+      {emailAtivo && (
+        <label className="flex items-center justify-between gap-3 rounded-2xl border border-gray-800 bg-gray-900 p-4 text-sm text-gray-300">
+          <span>
+            <strong className="text-white">Resumo semanal por e-mail</strong>
+            <span className="block text-xs text-gray-500">Toda segunda: quanto você fez na semana e quanto faltou para a meta.</span>
+          </span>
+          <input
+            type="checkbox"
+            checked={emailSemanal}
+            onChange={(e) => {
+              setEmailSemanal(e.target.checked);
+              api('/api/diario/email', { method: 'PUT', body: JSON.stringify({ weekly: e.target.checked }) }).catch(() => setEmailSemanal(!e.target.checked));
+            }}
+            className="h-5 w-5 accent-green-500"
+          />
+        </label>
       )}
 
       {/* Conta */}

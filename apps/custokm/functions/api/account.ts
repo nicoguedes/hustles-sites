@@ -28,6 +28,7 @@ export async function onRequestDelete(ctx: Ctx): Promise<Response> {
       .bind(info?.created_at ?? Date.now(), Date.now(), info?.entries_count ?? 0, info?.first_day ?? null, info?.last_day ?? null)]),
     db.prepare('DELETE FROM entries WHERE user_id = ?').bind(user.id),
     db.prepare('DELETE FROM settings WHERE user_id = ?').bind(user.id),
+    db.prepare('DELETE FROM email_prefs WHERE user_id = ?').bind(user.id),
     db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
     // Eventos ficam só como contagem anônima
     // Eventos de admin são descartados; os dos demais ficam como contagem anônima
