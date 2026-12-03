@@ -9,6 +9,8 @@ export async function onRequestDelete(ctx: Ctx): Promise<Response> {
   const user = await getUser(ctx);
   if (!user) return error(401, 'Faça login');
   const db = ctx.env.DB;
+  const admins = (ctx.env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  const isAdmin = admins.includes(user.email.toLowerCase());
 
   const info = await db
     .prepare(
@@ -22,15 +24,18 @@ export async function onRequestDelete(ctx: Ctx): Promise<Response> {
     .first<{ created_at: number; entries_count: number; first_day: string | null; last_day: string | null }>();
 
   await db.batch([
-    db.prepare('INSERT INTO deleted_accounts (created_at, deleted_at, entries_count, first_day, last_day) VALUES (?, ?, ?, ?, ?)')
-      .bind(info?.created_at ?? Date.now(), Date.now(), info?.entries_count ?? 0, info?.first_day ?? null, info?.last_day ?? null),
+    ...(isAdmin ? [] : [db.prepare('INSERT INTO deleted_accounts (created_at, deleted_at, entries_count, first_day, last_day) VALUES (?, ?, ?, ?, ?)')
+      .bind(info?.created_at ?? Date.now(), Date.now(), info?.entries_count ?? 0, info?.first_day ?? null, info?.last_day ?? null)]),
     db.prepare('DELETE FROM entries WHERE user_id = ?').bind(user.id),
     db.prepare('DELETE FROM settings WHERE user_id = ?').bind(user.id),
     db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
     // Eventos ficam só como contagem anônima
-    db.prepare('UPDATE events SET user_id = NULL WHERE user_id = ?').bind(user.id),
+    // Eventos de admin são descartados; os dos demais ficam como contagem anônima
+    isAdmin
+      ? db.prepare('DELETE FROM events WHERE user_id = ?').bind(user.id)
+      : db.prepare('UPDATE events SET user_id = NULL WHERE user_id = ?').bind(user.id),
     db.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
   ]);
-  await logEvent(ctx.env, 'account_deleted', null);
+  if (!isAdmin) await logEvent(ctx.env, 'account_deleted', null);
   return json({ ok: true }, 200, { 'set-cookie': sessionCookie('', 0) });
 }

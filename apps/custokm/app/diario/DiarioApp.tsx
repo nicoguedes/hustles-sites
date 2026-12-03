@@ -75,6 +75,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 function track(type: 'diario_view' | 'login_click') {
+  if (localStorage.getItem('ck_admin') === '1') return; // admin testando: não polui as métricas
   api('/api/event', { method: 'POST', body: JSON.stringify({ type }) }).catch(() => {});
 }
 
@@ -125,6 +126,7 @@ function LoginCard({ onLogin }: { onLogin: (u: User) => void }) {
             setErro(null);
             await api('/api/auth/google', { method: 'POST', body: JSON.stringify({ credential }) });
             const me = await api<{ user: User | null }>('/api/me'); // traz também o flag de admin
+            if (me.user?.admin) localStorage.setItem('ck_admin', '1');
             if (me.user) onLogin(me.user);
           } catch (e) {
             setErro((e as Error).message);
@@ -189,7 +191,10 @@ export function DiarioApp() {
       track('diario_view');
     }
     api<{ user: User | null }>('/api/me')
-      .then((r) => setUser(r.user))
+      .then((r) => {
+        if (r.user?.admin) localStorage.setItem('ck_admin', '1');
+        setUser(r.user);
+      })
       .catch(() => setUser(null));
   }, []);
 

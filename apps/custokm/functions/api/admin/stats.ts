@@ -12,25 +12,35 @@ export async function onRequestGet(ctx: Ctx): Promise<Response> {
   const d7 = daysAgo(6), d30 = daysAgo(29);
   const one = async <T,>(sql: string, ...b: unknown[]) => (await db.prepare(sql).bind(...b).first<T>())!;
 
+  // Exclui das métricas tudo o que vem das contas de admin (o dono testando o site)
+  const adminIds = (
+    await db.prepare(`SELECT id FROM users WHERE lower(email) IN (${admins.map(() => '?').join(',')})`).bind(...admins).all<{ id: string }>()
+  ).results.map((r) => r.id);
+  const ph = adminIds.map(() => '?').join(',');
+  const notAdmin = (col: string) => (adminIds.length ? ` AND (${col} IS NULL OR ${col} NOT IN (${ph}))` : '');
+  const A = adminIds; // valores para os placeholders de notAdmin
+
   const [totals, dau, wau, mau, funnel, signupsByDay, activeByDay, entriesByDay, repeat, recentUsers] = await Promise.all([
     one<{ users: number; entries: number; withEntries: number; deleted: number; deletedUsed: number; deletedEntries: number }>(
-      `SELECT (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM entries) AS entries,
-              (SELECT COUNT(DISTINCT user_id) FROM entries) AS withEntries,
+      `SELECT (SELECT COUNT(*) FROM users WHERE 1=1${notAdmin('id')}) AS users,
+              (SELECT COUNT(*) FROM entries WHERE 1=1${notAdmin('user_id')}) AS entries,
+              (SELECT COUNT(DISTINCT user_id) FROM entries WHERE 1=1${notAdmin('user_id')}) AS withEntries,
               (SELECT COUNT(*) FROM deleted_accounts) AS deleted,
               (SELECT COUNT(*) FROM deleted_accounts WHERE entries_count > 0) AS deletedUsed,
               (SELECT COALESCE(SUM(entries_count), 0) FROM deleted_accounts) AS deletedEntries`,
+      ...A, ...A, ...A,
     ),
-    one<{ n: number }>(`SELECT COUNT(DISTINCT user_id) AS n FROM events WHERE type = 'entry' AND day = ?`, daysAgo(0)),
-    one<{ n: number }>(`SELECT COUNT(DISTINCT user_id) AS n FROM events WHERE type = 'entry' AND day >= ?`, d7),
-    one<{ n: number }>(`SELECT COUNT(DISTINCT user_id) AS n FROM events WHERE type = 'entry' AND day >= ?`, d30),
-    db.prepare(`SELECT type, COUNT(*) AS n FROM events WHERE day >= ? GROUP BY type`).bind(d30).all<{ type: string; n: number }>(),
-    db.prepare(`SELECT day, COUNT(*) AS n FROM events WHERE type = 'signup' AND day >= ? GROUP BY day ORDER BY day`).bind(d30).all<{ day: string; n: number }>(),
-    db.prepare(`SELECT day, COUNT(DISTINCT user_id) AS n FROM events WHERE type = 'entry' AND day >= ? GROUP BY day ORDER BY day`).bind(d30).all<{ day: string; n: number }>(),
-    db.prepare(`SELECT day, COUNT(*) AS n FROM events WHERE type = 'diario_view' AND day >= ? GROUP BY day ORDER BY day`).bind(d30).all<{ day: string; n: number }>(),
-    one<{ n: number }>(`SELECT COUNT(*) AS n FROM (SELECT user_id FROM entries GROUP BY user_id HAVING COUNT(*) >= 2)`),
+    one<{ n: number }>(`SELECT COUNT(DISTINCT user_id) AS n FROM events WHERE type = 'entry' AND day = ?${notAdmin('user_id')}`, daysAgo(0), ...A),
+    one<{ n: number }>(`SELECT COUNT(DISTINCT user_id) AS n FROM events WHERE type = 'entry' AND day >= ?${notAdmin('user_id')}`, d7, ...A),
+    one<{ n: number }>(`SELECT COUNT(DISTINCT user_id) AS n FROM events WHERE type = 'entry' AND day >= ?${notAdmin('user_id')}`, d30, ...A),
+    db.prepare(`SELECT type, COUNT(*) AS n FROM events WHERE day >= ?${notAdmin('user_id')} GROUP BY type`).bind(d30, ...A).all<{ type: string; n: number }>(),
+    db.prepare(`SELECT day, COUNT(*) AS n FROM events WHERE type = 'signup' AND day >= ?${notAdmin('user_id')} GROUP BY day ORDER BY day`).bind(d30, ...A).all<{ day: string; n: number }>(),
+    db.prepare(`SELECT day, COUNT(DISTINCT user_id) AS n FROM events WHERE type = 'entry' AND day >= ?${notAdmin('user_id')} GROUP BY day ORDER BY day`).bind(d30, ...A).all<{ day: string; n: number }>(),
+    db.prepare(`SELECT day, COUNT(*) AS n FROM events WHERE type = 'diario_view' AND day >= ?${notAdmin('user_id')} GROUP BY day ORDER BY day`).bind(d30, ...A).all<{ day: string; n: number }>(),
+    one<{ n: number }>(`SELECT COUNT(*) AS n FROM (SELECT user_id FROM entries WHERE 1=1${notAdmin('user_id')} GROUP BY user_id HAVING COUNT(*) >= 2)`, ...A),
     db.prepare(`SELECT u.created_at, (SELECT COUNT(*) FROM entries e WHERE e.user_id = u.id) AS entries,
                        (SELECT MAX(day) FROM entries e WHERE e.user_id = u.id) AS lastDay
-                FROM users u ORDER BY u.created_at DESC LIMIT 20`).all<{ created_at: number; entries: number; lastDay: string | null }>(),
+                FROM users u WHERE 1=1${notAdmin('u.id')} ORDER BY u.created_at DESC LIMIT 20`).bind(...A).all<{ created_at: number; entries: number; lastDay: string | null }>(),
   ]);
 
   const f = Object.fromEntries(funnel.results.map((r) => [r.type, r.n]));
