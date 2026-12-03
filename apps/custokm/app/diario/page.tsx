@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { DiarioApp } from './DiarioApp';
-import { InstallApp } from '../components/InstallApp';
 import { FaqSection } from '../components/FaqSection';
 
 export const metadata: Metadata = {
@@ -66,7 +65,6 @@ export default function DiarioPage() {
         </p>
 
         <div className="mt-6">
-          <InstallApp />
           <DiarioApp />
         </div>
       </div>

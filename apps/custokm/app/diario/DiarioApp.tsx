@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GOOGLE_CLIENT_ID } from '../data/auth';
 import { custoPorKm } from '../lib/custo';
 import { loadConfig } from '../lib/motoristaConfig';
+import { InstallApp } from '../components/InstallApp';
 
 // ── Tipos ──────────────────────────────────────────────────────────────────
 interface Entry {
@@ -327,6 +328,8 @@ export function DiarioApp() {
           <button onClick={sair} className="text-gray-500 hover:text-green-400">Sair</button>
         </div>
       </div>
+
+      <InstallApp />
 
       {/* Modo + meta */}
       <section className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
