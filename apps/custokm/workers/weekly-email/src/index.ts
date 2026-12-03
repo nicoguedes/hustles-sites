@@ -87,6 +87,8 @@ async function enviar(env: Env, para: string, assunto: string, html: string, uns
     body: JSON.stringify({
       from: env.FROM,
       to: [para],
+      // Respostas vão para contato@ (Cloudflare Email Routing encaminha para o dono)
+      reply_to: 'contato@custokm.com.br',
       subject: assunto,
       html,
       headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
