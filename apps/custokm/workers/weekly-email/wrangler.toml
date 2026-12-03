@@ -4,6 +4,7 @@
 name = "custokm-weekly-email"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
+workers_dev = false
 
 # Toda segunda às 11:00 UTC = 08:00 em Brasília
 [triggers]
