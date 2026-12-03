@@ -1,0 +1,15 @@
+# Configuração do Cloudflare Pages (custokm) — usada por `wrangler pages deploy` rodado DESTA pasta.
+# O site é estático (Next.js export em ./out); as rotas /api/* são Pages Functions em ./functions.
+name = "custokm"
+pages_build_output_dir = "./out"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Client ID público do "Sign in with Google" (projeto Google Cloud custokm-516600). Não é segredo.
+GOOGLE_CLIENT_ID = "603584105443-sgd7oud8kik27pevmh02q7ek75lnl9aq.apps.googleusercontent.com"
+# ADMIN_EMAILS fica como variável do projeto no painel do Cloudflare (não versionada).
+
+[[d1_databases]]
+binding = "DB"
+database_name = "custokm-diario"
+database_id = "f3168314-6b54-470d-b315-c19de961afb0"

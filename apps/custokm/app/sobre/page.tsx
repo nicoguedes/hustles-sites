@@ -49,14 +49,16 @@ export default function SobrePage() {
 
         <h2>Privacidade e Segurança</h2>
         <p>
-          Todos os cálculos são feitos diretamente no seu navegador (ou celular). Nenhum dado sobre seu
-          veículo, corridas ou finanças é enviado para nossos servidores. Suas informações ficam salvas
-          apenas no seu dispositivo (localStorage) para sua conveniência.
+          Todos os cálculos das calculadoras são feitos diretamente no seu navegador (ou celular), e as
+          configurações ficam salvas apenas no seu dispositivo. O Diário do Motorista, opcional, guarda os
+          dias que você anotar na sua conta (login com Google) para você acessar de qualquer aparelho — e
+          você pode apagar tudo quando quiser.
         </p>
 
         <h2>Gratuito e Sem Cadastro</h2>
         <p>
-          O CustoKm é 100% gratuito e não exige cadastro. Basta acessar e usar. O site é mantido por
+          O CustoKm é 100% gratuito. As calculadoras não exigem cadastro; só o Diário do Motorista pede
+          login com Google, para salvar seus registros. O site é mantido por
           anúncios exibidos pelo Google AdSense, o que nos permite oferecer as ferramentas sem cobrar nada.
         </p>
 

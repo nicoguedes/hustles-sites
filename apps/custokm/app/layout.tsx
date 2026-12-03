@@ -64,6 +64,7 @@ const navLinks = [
   { href: '/calculadoras/vale-a-pena-corrida', label: 'Calcular Corrida' },
   { href: '/calculadoras/custo-km', label: 'Custo por Km' },
   { href: '/preco-combustivel', label: 'Preço Combustível' },
+  { href: '/diario', label: 'Diário' },
   { href: '/blog', label: 'Blog' },
 ];
 
@@ -178,7 +179,7 @@ export default function RootLayout({
                 </div>
               </div>
               <p className="mt-6 text-xs text-gray-700">
-                &copy; {new Date().getFullYear()} CustoKm. Uso gratuito. Seus dados nunca saem do seu celular.
+                &copy; {new Date().getFullYear()} CustoKm. Uso gratuito. As calculadoras rodam no seu celular, sem enviar seus dados.
               </p>
             </div>
           </div>

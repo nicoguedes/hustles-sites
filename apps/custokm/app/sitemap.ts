@@ -44,6 +44,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/diario`,
+      lastModified: new Date(CONTENT_UPDATED),
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/preco-combustivel`,
       lastModified: new Date(latest(CONTENT_UPDATED, FUEL_UPDATED)),
       changeFrequency: 'monthly',
