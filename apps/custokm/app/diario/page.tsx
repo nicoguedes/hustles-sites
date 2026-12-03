@@ -60,8 +60,8 @@ export default function DiarioPage() {
         </p>
         <h1 className="text-3xl font-bold font-display text-white">Diário do motorista de aplicativo</h1>
         <p className="mt-2 text-gray-400">
-          Anote o dia em 30 segundos e descubra quanto você <strong className="text-gray-200">realmente</strong> lucrou
-          depois de pagar o carro — e quanto falta para a meta da semana.
+          Anote quanto ganhou no dia e acompanhe a meta da semana. Use só o faturamento ou ative o{' '}
+          <strong className="text-gray-200">lucro real</strong>, descontando o seu gasto do dia.
         </p>
 
         <div className="mt-6">
@@ -81,22 +81,21 @@ export default function DiarioPage() {
           </p>
           <p>
             O Diário do Motorista do CustoKm resolve isso com um hábito simples: no fim do dia, você anota quanto
-            faturou em cada aplicativo, quantos quilômetros rodou e quantas horas ficou online. O diário desconta o
-            custo do seu carro por km (o mesmo calculado na{' '}
-            <a href="/calculadoras/custo-km">calculadora de custo por km</a>) e mostra o lucro real do dia, o ganho
-            por hora e o progresso da meta semanal.
+            faturou em cada aplicativo. Se quiser só acompanhar o faturamento e a meta, é isso. Se quiser ver o lucro
+            real, ative o modo lucro: o diário desconta o seu gasto do dia (combustível, carro, alimentação), que já
+            vem preenchido com o seu valor de costume — estimado pela{' '}
+            <a href="/calculadoras/custo-km">calculadora de custo por km</a> e sempre editável.
           </p>
 
           <h2>Como usar o diário em 3 passos</h2>
           <ol>
             <li>
-              <strong>Defina sua meta de lucro por dia.</strong> O diário calcula quanto você precisa faturar para
-              chegar lá, considerando seu custo por km e os quilômetros que costuma rodar.
+              <strong>Escolha o modo e a meta.</strong> Meta de faturamento por dia, ou meta de lucro — nesse caso
+              o diário mostra quanto você precisa faturar para chegar lá, somando o seu gasto diário.
             </li>
             <li>
-              <strong>No fim do dia, anote os números.</strong> Faturamento da Uber, da 99 e de outros apps, km
-              rodados (veja no hodômetro ou no resumo do app), horas online e gastos extras como alimentação,
-              lavagem e pedágio.
+              <strong>No fim do dia, anote os números.</strong> Faturamento da Uber, da 99 e de outros apps — e, no
+              modo lucro, o gasto do dia, se for diferente do de costume. Horas e km são opcionais.
             </li>
             <li>
               <strong>Acompanhe a semana e o mês.</strong> Veja quanto falta para a meta, qual app paga melhor por
@@ -136,11 +135,11 @@ export default function DiarioPage() {
           },
           {
             q: 'Como o diário calcula o lucro real?',
-            a: 'O lucro real é o faturamento do dia menos o custo do carro (km rodados × seu custo por km) e os gastos extras que você anotar. O custo por km vem da calculadora de custo por km do CustoKm, que considera combustível, manutenção, seguro, IPVA, depreciação ou aluguel do carro.',
+            a: 'No modo lucro, o lucro do dia é o faturamento menos o seu gasto do dia (combustível, carro, alimentação). O gasto vem preenchido com o seu valor de costume — estimado pela calculadora de custo por km do CustoKm, que considera combustível, manutenção, seguro, IPVA, depreciação ou aluguel — e você pode editar quando quiser. Se preferir, use só o modo faturamento.',
           },
           {
             q: 'Preciso anotar cada corrida?',
-            a: 'Não. Basta anotar o total do dia por aplicativo, os km rodados e as horas online. Leva menos de um minuto e já é suficiente para acompanhar lucro, ganho por hora e metas.',
+            a: 'Não. Basta anotar o total do dia por aplicativo. Horas online e km são opcionais. Leva menos de um minuto e já é suficiente para acompanhar faturamento, lucro e metas.',
           },
           {
             q: 'Posso usar o diário para a declaração do MEI ou do imposto de renda?',

@@ -11,15 +11,17 @@ interface Entry {
   uber: number;
   noventaENove: number;
   outros: number;
-  km: number;
-  horas: number;
-  gastos: number;
+  km: number; // opcional (0 = não informado)
+  horas: number; // opcional
+  gastos: number; // gasto total do dia (modo lucro)
   nota?: string;
 }
+type Modo = 'faturamento' | 'lucro';
 interface Settings {
-  metaDia: number;
+  modo: Modo;
+  metaDia: number; // meta de faturamento ou de lucro, conforme o modo
   diasSemana: number;
-  custoKm: number | null; // null = usa o custo das calculadoras
+  gastoDiario: number | null; // null = estimado pelo custo/km das calculadoras
 }
 interface User {
   email: string;
@@ -76,22 +78,20 @@ function track(type: 'diario_view' | 'login_click') {
   api('/api/event', { method: 'POST', body: JSON.stringify({ type }) }).catch(() => {});
 }
 
-function resumo(entries: Entry[], custoKm: number) {
+function resumo(entries: Entry[]) {
   const fat = entries.reduce((s, e) => s + e.uber + e.noventaENove + e.outros, 0);
-  const km = entries.reduce((s, e) => s + e.km, 0);
   const horas = entries.reduce((s, e) => s + e.horas, 0);
+  const km = entries.reduce((s, e) => s + e.km, 0);
   const gastos = entries.reduce((s, e) => s + e.gastos, 0);
-  const custoCarro = km * custoKm;
-  const lucro = fat - custoCarro - gastos;
+  const lucro = fat - gastos;
   return {
     fat,
-    km,
     horas,
+    km,
     gastos,
-    custoCarro,
     lucro,
-    porHora: horas > 0 ? lucro / horas : 0,
-    porKm: km > 0 ? fat / km : 0,
+    fatHora: horas > 0 ? fat / horas : 0,
+    lucroHora: horas > 0 ? lucro / horas : 0,
     uber: entries.reduce((s, e) => s + e.uber, 0),
     noventaENove: entries.reduce((s, e) => s + e.noventaENove, 0),
     outros: entries.reduce((s, e) => s + e.outros, 0),
@@ -100,6 +100,15 @@ function resumo(entries: Entry[], custoKm: number) {
 
 const inputClass =
   'w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-3 text-sm text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 placeholder-gray-500';
+
+function Tile({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="rounded-xl bg-gray-800/60 p-3">
+      <p className="text-[11px] text-gray-500">{k}</p>
+      <p className="text-sm font-bold text-white">{v}</p>
+    </div>
+  );
+}
 
 // ── Login ──────────────────────────────────────────────────────────────────
 function LoginCard({ onLogin }: { onLogin: (u: User) => void }) {
@@ -160,22 +169,21 @@ function LoginCard({ onLogin }: { onLogin: (u: User) => void }) {
 export function DiarioApp() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [entries, setEntries] = useState<Entry[]>([]);
-  const [settings, setSettings] = useState<Settings>({ metaDia: 200, diasSemana: 6, custoKm: null });
-  const [custoCalc, setCustoCalc] = useState(0.9);
-  const [kmDiaCalc, setKmDiaCalc] = useState(200);
+  const [settings, setSettings] = useState<Settings>({ modo: 'faturamento', metaDia: 400, diasSemana: 6, gastoDiario: null });
+  const [gastoEstimado, setGastoEstimado] = useState(180);
   const [status, setStatus] = useState<string | null>(null);
   const [confirmarApagar, setConfirmarApagar] = useState(false);
 
-  // Formulário do dia
   const [day, setDay] = useState(hojeBR());
-  const [f, setF] = useState({ uber: '', noventaENove: '', outros: '', km: '', horas: '', gastos: '', nota: '' });
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const vazio = { uber: '', noventaENove: '', outros: '', gasto: '', km: '', horas: '', nota: '' };
+  const [f, setF] = useState(vazio);
+  const set = (k: keyof typeof vazio) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setF((p) => ({ ...p, [k]: k === 'nota' ? e.target.value : e.target.value.replace(/[^0-9.,]/g, '') }));
 
   useEffect(() => {
+    // Gasto diário estimado = custo/km das calculadoras × km/dia configurados (só um ponto de partida)
     const { config } = loadConfig();
-    setCustoCalc(Math.round(custoPorKm(config).total * 1000) / 1000);
-    setKmDiaCalc(config.kmDia ?? 200);
+    setGastoEstimado(Math.round(custoPorKm(config).total * (config.kmDia ?? 200)));
     if (!sessionStorage.getItem('ck_diario_view')) {
       sessionStorage.setItem('ck_diario_view', '1');
       track('diario_view');
@@ -186,52 +194,58 @@ export function DiarioApp() {
   }, []);
 
   const carregar = useCallback(async () => {
-    const r = await api<{ entries: Entry[]; settings: Settings | null }>('/api/diario');
+    const r = await api<{ entries: Entry[]; settings: Partial<Settings> | null }>('/api/diario');
     setEntries(r.entries);
-    if (r.settings) setSettings(r.settings);
+    if (r.settings) setSettings((s) => ({ ...s, ...r.settings, modo: r.settings?.modo === 'lucro' ? 'lucro' : 'faturamento' }));
   }, []);
 
   useEffect(() => {
     if (user) carregar().catch((e) => setStatus(e.message));
   }, [user, carregar]);
 
-  // Preenche o formulário ao trocar de data, se já existir registro
+  const lucroMode = settings.modo === 'lucro';
+  const gastoPadrao = settings.gastoDiario ?? gastoEstimado;
+
+  // Preenche o formulário ao trocar de data (registro existente) ou com o gasto padrão
   useEffect(() => {
     const e = entries.find((x) => x.day === day);
     setF(
       e
-        ? { uber: toStr(e.uber), noventaENove: toStr(e.noventaENove), outros: toStr(e.outros), km: toStr(e.km), horas: toStr(e.horas), gastos: toStr(e.gastos), nota: e.nota ?? '' }
-        : { uber: '', noventaENove: '', outros: '', km: '', horas: '', gastos: '', nota: '' },
+        ? { uber: toStr(e.uber), noventaENove: toStr(e.noventaENove), outros: toStr(e.outros), gasto: toStr(e.gastos), km: toStr(e.km), horas: toStr(e.horas), nota: e.nota ?? '' }
+        : { ...vazio, gasto: toStr(gastoPadrao) },
     );
-  }, [day, entries]);
-
-  const custoKm = settings.custoKm ?? custoCalc;
-  const faturamentoNecessario = settings.metaDia + custoKm * kmDiaCalc;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day, entries, gastoPadrao]);
 
   const atual: Entry = {
     day,
     uber: num(f.uber),
     noventaENove: num(f.noventaENove),
     outros: num(f.outros),
+    gastos: lucroMode ? num(f.gasto) : 0,
     km: num(f.km),
     horas: num(f.horas),
-    gastos: num(f.gastos),
     nota: f.nota || undefined,
   };
-  const rAtual = resumo([atual], custoKm);
-  // Sem km não dá para saber o custo do carro: não mostramos lucro nem deixamos salvar
-  const temFaturamento = rAtual.fat > 0;
-  const temKm = atual.km > 0;
-  const preenchido = temFaturamento && temKm;
+  const rAtual = resumo([atual]);
+  const valorDoDia = lucroMode ? rAtual.lucro : rAtual.fat;
+  const preenchido = rAtual.fat > 0;
 
   const semanaIni = inicioSemana(hojeBR());
   const mesIni = hojeBR().slice(0, 8) + '01';
   const daSemana = useMemo(() => entries.filter((e) => e.day >= semanaIni), [entries, semanaIni]);
   const doMes = useMemo(() => entries.filter((e) => e.day >= mesIni), [entries, mesIni]);
-  const rSemana = resumo(daSemana, custoKm);
-  const rMes = resumo(doMes, custoKm);
+  const rSemana = resumo(daSemana);
+  const rMes = resumo(doMes);
   const metaSemana = settings.metaDia * settings.diasSemana;
-  const pctSemana = metaSemana > 0 ? Math.min(100, Math.max(0, (rSemana.lucro / metaSemana) * 100)) : 0;
+  const valorSemana = lucroMode ? rSemana.lucro : rSemana.fat;
+  const pctSemana = metaSemana > 0 ? Math.min(100, Math.max(0, (valorSemana / metaSemana) * 100)) : 0;
+  const palavra = lucroMode ? 'lucro' : 'faturamento';
+
+  const salvarSettings = (s: Settings) => {
+    setSettings(s);
+    api('/api/diario/settings', { method: 'PUT', body: JSON.stringify(s) }).catch(() => {});
+  };
 
   const salvar = async () => {
     try {
@@ -249,11 +263,6 @@ export function DiarioApp() {
     setEntries((prev) => prev.filter((e) => e.day !== d));
   };
 
-  const salvarSettings = async (s: Settings) => {
-    setSettings(s);
-    api('/api/diario/settings', { method: 'PUT', body: JSON.stringify(s) }).catch(() => {});
-  };
-
   const sair = async () => {
     await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
     setUser(null);
@@ -269,10 +278,10 @@ export function DiarioApp() {
 
   const exportarCSV = () => {
     const linhas = [
-      ['data', 'uber', '99', 'outros', 'faturamento', 'km', 'horas', 'gastos_extras', 'custo_carro', 'lucro', 'nota'],
+      ['data', 'uber', '99', 'outros', 'faturamento', 'gasto_do_dia', 'lucro', 'km', 'horas', 'nota'],
       ...[...entries].reverse().map((e) => {
-        const r = resumo([e], custoKm);
-        return [e.day, e.uber, e.noventaENove, e.outros, r.fat, e.km, e.horas, e.gastos, r.custoCarro.toFixed(2), r.lucro.toFixed(2), (e.nota ?? '').replace(/[;\n]/g, ' ')];
+        const r = resumo([e]);
+        return [e.day, e.uber, e.noventaENove, e.outros, r.fat, e.gastos, r.lucro.toFixed(2), e.km || '', e.horas || '', (e.nota ?? '').replace(/[;\n]/g, ' ')];
       }),
     ];
     const csv = linhas.map((l) => l.join(';')).join('\n');
@@ -314,82 +323,104 @@ export function DiarioApp() {
         </div>
       </div>
 
-      {/* Meta de hoje */}
+      {/* Modo + meta */}
       <section className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
-        <div className="grid gap-4 sm:grid-cols-3 sm:items-end">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-300">Meta de lucro por dia</label>
-            <input type="number" min={0} step={10} value={settings.metaDia} onChange={(e) => salvarSettings({ ...settings, metaDia: Number(e.target.value) })} className={inputClass} />
-          </div>
-          <div className="sm:col-span-2 rounded-xl bg-green-500/10 px-4 py-3">
-            <p className="text-sm text-gray-300">
-              Para lucrar <strong className="text-white">{fmt(settings.metaDia)}</strong> hoje, fature cerca de{' '}
-              <strong className="text-green-400 text-base">{fmt(faturamentoNecessario)}</strong>
-            </p>
-            <p className="mt-1 text-xs text-gray-500">
-              Considerando {kmDiaCalc} km a {fmt(custoKm)}/km de custo do carro.{' '}
-              <a href="/calculadoras/custo-km" className="underline hover:text-green-400">Ajustar meu custo</a>
-            </p>
-          </div>
+        <div className="mb-4 inline-flex rounded-xl bg-gray-800 p-1 text-sm font-medium">
+          {(['faturamento', 'lucro'] as Modo[]).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => salvarSettings({ ...settings, modo: m })}
+              className={`rounded-lg px-4 py-2 transition-all ${settings.modo === m ? 'bg-green-500 text-gray-950' : 'text-gray-400'}`}
+            >
+              {m === 'faturamento' ? 'Faturamento' : 'Lucro real'}
+            </button>
+          ))}
         </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="d-meta" className="mb-1 block text-sm font-medium text-gray-300">Meta de {palavra} por dia</label>
+            <input id="d-meta" type="number" min={0} step={10} value={settings.metaDia} onChange={(e) => salvarSettings({ ...settings, metaDia: Number(e.target.value) })} className={inputClass} />
+          </div>
+          {lucroMode && (
+            <div>
+              <label htmlFor="d-gastopadrao" className="mb-1 block text-sm font-medium text-gray-300">Meu gasto por dia</label>
+              <input id="d-gastopadrao" type="number" min={0} step={5} value={gastoPadrao} onChange={(e) => salvarSettings({ ...settings, gastoDiario: Number(e.target.value) })} className={inputClass} />
+              <p className="mt-1 text-[11px] text-gray-500">
+                Combustível, carro e alimentação. Vem preenchido todo dia — edite quando for diferente.
+                {settings.gastoDiario == null && <> Estimado pelo seu <a href="/calculadoras/custo-km" className="underline hover:text-green-400">custo por km</a>.</>}
+              </p>
+            </div>
+          )}
+        </div>
+        {lucroMode && (
+          <p className="mt-3 text-sm text-gray-400">
+            Para lucrar <strong className="text-white">{fmt(settings.metaDia)}</strong> fature cerca de{' '}
+            <strong className="text-green-400">{fmt(settings.metaDia + gastoPadrao)}</strong> por dia.
+          </p>
+        )}
       </section>
 
-      {/* Registrar dia */}
+      {/* Anotar o dia */}
       <section className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-white">Anotar o dia</h2>
           <input type="date" value={day} max={hojeBR()} onChange={(e) => setDay(e.target.value || hojeBR())} className="rounded-xl border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white" />
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-300">Uber (R$)</label>
-            <input inputMode="decimal" value={f.uber} onChange={set('uber')} placeholder="0" className={inputClass} />
+            <label htmlFor="d-uber" className="mb-1 block text-xs font-medium text-gray-300">Uber (R$)</label>
+            <input id="d-uber" inputMode="decimal" value={f.uber} onChange={set('uber')} placeholder="0" className={inputClass} />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-300">99 (R$)</label>
-            <input inputMode="decimal" value={f.noventaENove} onChange={set('noventaENove')} placeholder="0" className={inputClass} />
+            <label htmlFor="d-99" className="mb-1 block text-xs font-medium text-gray-300">99 (R$)</label>
+            <input id="d-99" inputMode="decimal" value={f.noventaENove} onChange={set('noventaENove')} placeholder="0" className={inputClass} />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-300">Outros apps (R$)</label>
-            <input inputMode="decimal" value={f.outros} onChange={set('outros')} placeholder="0" className={inputClass} />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-gray-300">Km rodados</label>
-            <input inputMode="decimal" value={f.km} onChange={set('km')} placeholder={`ex.: ${kmDiaCalc}`} className={`${inputClass} ${temFaturamento && !temKm ? 'border-amber-500/60' : ''}`} />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-gray-300">Horas online</label>
-            <input inputMode="decimal" value={f.horas} onChange={set('horas')} placeholder="0" className={inputClass} />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-gray-300">Gastos extras (R$)</label>
-            <input inputMode="decimal" value={f.gastos} onChange={set('gastos')} placeholder="alimentação, lavagem…" className={inputClass} />
+            <label htmlFor="d-outros" className="mb-1 block text-xs font-medium text-gray-300">Outros (R$)</label>
+            <input id="d-outros" inputMode="decimal" value={f.outros} onChange={set('outros')} placeholder="0" className={inputClass} />
           </div>
         </div>
-        <details className="group mt-3">
-          <summary className="cursor-pointer list-none text-xs text-gray-500 hover:text-green-400">+ Anotação</summary>
-          <input value={f.nota} onChange={set('nota')} maxLength={280} placeholder="Ex.: dia de chuva, dinâmica alta à noite" className={`${inputClass} mt-2`} />
-        </details>
-
-        {temFaturamento && !temKm && (
-          <div className="mt-4 rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
-            Informe os <strong>km rodados</strong> para calcular o lucro real. Sem eles não dá para saber quanto o carro
-            custou hoje (combustível, manutenção, desgaste). Veja no hodômetro ou no resumo do app.
+        {lucroMode && (
+          <div className="mt-3">
+            <label htmlFor="d-gasto" className="mb-1 block text-xs font-medium text-gray-300">Gasto do dia (R$)</label>
+            <input id="d-gasto" inputMode="decimal" value={f.gasto} onChange={set('gasto')} placeholder="0" className={inputClass} />
           </div>
         )}
+        <details className="group mt-3">
+          <summary className="cursor-pointer list-none text-xs text-gray-500 hover:text-green-400">+ Mais detalhes (horas, km, anotação)</summary>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="d-horas" className="mb-1 block text-xs font-medium text-gray-300">Horas online</label>
+              <input id="d-horas" inputMode="decimal" value={f.horas} onChange={set('horas')} placeholder="opcional" className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor="d-km" className="mb-1 block text-xs font-medium text-gray-300">Km rodados</label>
+              <input id="d-km" inputMode="decimal" value={f.km} onChange={set('km')} placeholder="opcional" className={inputClass} />
+            </div>
+            <input value={f.nota} onChange={set('nota')} maxLength={280} placeholder="Anotação: dia de chuva, dinâmica alta…" className={`${inputClass} col-span-2`} />
+          </div>
+        </details>
+
         {preenchido && (
-          <div className={`mt-4 rounded-xl px-4 py-3 ${rAtual.lucro >= settings.metaDia ? 'bg-green-500/10' : 'bg-amber-500/10'}`}>
+          <div className={`mt-4 rounded-xl px-4 py-3 ${valorDoDia >= settings.metaDia ? 'bg-green-500/10' : 'bg-amber-500/10'}`}>
             <p className="text-sm text-gray-300">
-              Faturou <strong className="text-white">{fmt(rAtual.fat)}</strong>, o carro custou{' '}
-              <strong className="text-red-400">{fmt(rAtual.custoCarro + rAtual.gastos)}</strong>
-              {' → '}lucro real de{' '}
-              <strong className={rAtual.lucro >= settings.metaDia ? 'text-green-400' : 'text-amber-400'}>{fmt(rAtual.lucro)}</strong>
-              {rAtual.horas > 0 && <> ({fmt(rAtual.porHora)}/hora)</>}.
+              {lucroMode ? (
+                <>
+                  Faturou <strong className="text-white">{fmt(rAtual.fat)}</strong> − gasto{' '}
+                  <strong className="text-red-400">{fmt(rAtual.gastos)}</strong> = lucro de{' '}
+                  <strong className={valorDoDia >= settings.metaDia ? 'text-green-400' : 'text-amber-400'}>{fmt(rAtual.lucro)}</strong>
+                </>
+              ) : (
+                <>
+                  Faturamento do dia:{' '}
+                  <strong className={valorDoDia >= settings.metaDia ? 'text-green-400' : 'text-amber-400'}>{fmt(rAtual.fat)}</strong>
+                </>
+              )}
+              {rAtual.horas > 0 && <> ({fmt(lucroMode ? rAtual.lucroHora : rAtual.fatHora)}/hora)</>}.
             </p>
             <p className="mt-1 text-xs text-gray-500">
-              {rAtual.lucro >= settings.metaDia
-                ? 'Meta do dia batida! 🎯'
-                : `Faltaram ${fmt(settings.metaDia - rAtual.lucro)} para a meta.`}
+              {valorDoDia >= settings.metaDia ? 'Meta do dia batida! 🎯' : `Faltaram ${fmt(settings.metaDia - valorDoDia)} para a meta.`}
             </p>
           </div>
         )}
@@ -407,7 +438,7 @@ export function DiarioApp() {
         <div className="flex items-baseline justify-between">
           <h2 className="text-lg font-bold text-white">Esta semana</h2>
           <p className="text-xs text-gray-500">
-            meta {fmt(metaSemana)} ({settings.diasSemana} dias){' '}
+            meta {fmt(metaSemana)}
             <select value={settings.diasSemana} onChange={(e) => salvarSettings({ ...settings, diasSemana: Number(e.target.value) })} className="ml-1 rounded bg-gray-800 px-1 text-gray-300">
               {[3, 4, 5, 6, 7].map((n) => (
                 <option key={n} value={n}>{n} dias</option>
@@ -419,39 +450,30 @@ export function DiarioApp() {
           <div className="h-full rounded-full bg-green-500 transition-all" style={{ width: `${pctSemana}%` }} />
         </div>
         <p className="mt-2 text-sm text-gray-300">
-          <strong className="text-white">{fmt(rSemana.lucro)}</strong> de lucro real
-          {rSemana.lucro < metaSemana ? <> · faltam <strong className="text-amber-400">{fmt(metaSemana - rSemana.lucro)}</strong></> : <> · <strong className="text-green-400">meta batida!</strong></>}
+          <strong className="text-white">{fmt(valorSemana)}</strong> de {palavra}
+          {valorSemana < metaSemana ? <> · faltam <strong className="text-amber-400">{fmt(metaSemana - valorSemana)}</strong></> : <> · <strong className="text-green-400">meta batida!</strong></>}
         </p>
-        <div className="mt-4 grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
-          {[
-            ['Faturamento', fmt(rSemana.fat)],
-            ['Lucro/hora', fmt(rSemana.porHora)],
-            ['Km rodados', `${rSemana.km.toLocaleString('pt-BR')} km`],
-            ['Dias anotados', String(daSemana.length)],
-          ].map(([k, v]) => (
-            <div key={k} className="rounded-xl bg-gray-800/60 p-3">
-              <p className="text-[11px] text-gray-500">{k}</p>
-              <p className="text-sm font-bold text-white">{v}</p>
-            </div>
-          ))}
+        <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+          {lucroMode ? (
+            <>
+              <Tile k="Faturamento" v={fmt(rSemana.fat)} />
+              <Tile k="Gastos" v={fmt(rSemana.gastos)} />
+            </>
+          ) : (
+            <Tile k="Por hora" v={rSemana.horas > 0 ? fmt(rSemana.fatHora) : '—'} />
+          )}
+          <Tile k="Dias anotados" v={String(daSemana.length)} />
+          {!lucroMode && <Tile k="Média por dia" v={daSemana.length ? fmt(rSemana.fat / daSemana.length) : '—'} />}
         </div>
       </section>
 
       {/* Mês */}
       <section className="rounded-2xl border border-gray-800 bg-gray-900 p-5">
         <h2 className="text-lg font-bold text-white">Este mês</h2>
-        <div className="mt-3 grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
-          {[
-            ['Lucro real', fmt(rMes.lucro)],
-            ['Faturamento', fmt(rMes.fat)],
-            ['Custo do carro', fmt(rMes.custoCarro + rMes.gastos)],
-            ['Lucro/hora', fmt(rMes.porHora)],
-          ].map(([k, v]) => (
-            <div key={k} className="rounded-xl bg-gray-800/60 p-3">
-              <p className="text-[11px] text-gray-500">{k}</p>
-              <p className="text-sm font-bold text-white">{v}</p>
-            </div>
-          ))}
+        <div className="mt-3 grid grid-cols-3 gap-3 text-center">
+          <Tile k="Faturamento" v={fmt(rMes.fat)} />
+          {lucroMode ? <Tile k="Lucro" v={fmt(rMes.lucro)} /> : <Tile k="Dias anotados" v={String(doMes.length)} />}
+          <Tile k={lucroMode ? 'Lucro/hora' : 'Por hora'} v={rMes.horas > 0 ? fmt(lucroMode ? rMes.lucroHora : rMes.fatHora) : '—'} />
         </div>
         {rMes.fat > 0 && (
           <p className="mt-3 text-xs text-gray-500">
@@ -469,14 +491,15 @@ export function DiarioApp() {
           </div>
           <ul className="mt-3 divide-y divide-gray-800">
             {entries.slice(0, 31).map((e) => {
-              const r = resumo([e], custoKm);
+              const r = resumo([e]);
+              const v = lucroMode ? r.lucro : r.fat;
               return (
                 <li key={e.day} className="flex items-center justify-between gap-2 py-2 text-sm">
                   <button onClick={() => setDay(e.day)} className="text-left text-gray-300 hover:text-green-400">
                     <span className="capitalize text-gray-500">{diaSemana(e.day)}</span> {dataBR(e.day)}
                   </button>
-                  <span className="text-gray-500">{fmt(r.fat)}</span>
-                  <span className={r.lucro >= settings.metaDia ? 'text-green-400' : 'text-amber-400'}>{fmt(r.lucro)}</span>
+                  {lucroMode && <span className="text-gray-500">{fmt(r.fat)}</span>}
+                  <span className={v >= settings.metaDia ? 'text-green-400' : 'text-amber-400'}>{fmt(v)}</span>
                   <button onClick={() => apagarDia(e.day)} className="text-xs text-gray-600 hover:text-red-400" aria-label={`Apagar ${dataBR(e.day)}`}>
                     ✕
                   </button>
