@@ -53,6 +53,7 @@ import tempfile
 import threading
 import time
 import urllib.error
+import http.client
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -148,7 +149,8 @@ def baixar(url: str, destino: Path, *, valida=None) -> bool:
             if e.code in (403, 404, 410):
                 return False
             espera = 2 ** tentativa
-        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError, http.client.HTTPException):
+            # inclui IncompleteRead (download cortado no meio): tenta de novo
             espera = 2 ** tentativa
         if tentativa < RETENTATIVAS:
             time.sleep(espera)
@@ -242,7 +244,11 @@ def baixar_pdfs(amostra: list[dict], pasta: Path) -> list[dict]:
         destino = pasta / id_doc(item['url'])
         ok = destino.exists() and destino.stat().st_size > 0
         if not ok:
-            ok = baixar(item['url'], destino, valida=lambda d: d[:5] == b'%PDF-')
+            try:
+                ok = baixar(item['url'], destino, valida=lambda d: d[:5] == b'%PDF-')
+            except Exception as e:  # um recibo com problema nunca derruba a execução
+                log(f'  aviso: falha ao baixar {item["url"]}: {e}')
+                ok = False
             time.sleep(PAUSA_ENTRE_REQ)
         with trava:
             feitos[0] += 1
