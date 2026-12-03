@@ -14,6 +14,30 @@ import {
   type Estimativa,
   type TarifaEstimada,
 } from '../data/tarifas-corrida';
+import { RotaInputs, type Rota } from './RotaInputs';
+
+// Centro aproximado das cidades com tarifa própria (para priorizar endereços próximos na busca)
+const CENTRO: Record<string, { lat: number; lon: number }> = {
+  'sao-paulo': { lat: -23.55, lon: -46.63 },
+  'rio-de-janeiro': { lat: -22.91, lon: -43.17 },
+  'belo-horizonte': { lat: -19.92, lon: -43.94 },
+  brasilia: { lat: -15.79, lon: -47.88 },
+  'porto-alegre': { lat: -30.03, lon: -51.23 },
+  salvador: { lat: -12.97, lon: -38.5 },
+  curitiba: { lat: -25.43, lon: -49.27 },
+};
+
+// Cidade do endereço de origem → cidade com tarifa (inclui regiões metropolitanas)
+const ALIAS: Record<string, string> = {
+  'são paulo': 'sao-paulo', guarulhos: 'sao-paulo', osasco: 'sao-paulo', 'santo andré': 'sao-paulo', 'são bernardo do campo': 'sao-paulo', barueri: 'sao-paulo',
+  'rio de janeiro': 'rio-de-janeiro', niterói: 'rio-de-janeiro', 'duque de caxias': 'rio-de-janeiro',
+  'belo horizonte': 'belo-horizonte', contagem: 'belo-horizonte', confins: 'belo-horizonte', 'lagoa santa': 'belo-horizonte',
+  brasília: 'brasilia', taguatinga: 'brasilia', ceilândia: 'brasilia', guará: 'brasilia', 'águas claras': 'brasilia',
+  'porto alegre': 'porto-alegre', canoas: 'porto-alegre',
+  salvador: 'salvador', 'lauro de freitas': 'salvador',
+  curitiba: 'curitiba', 'são josé dos pinhais': 'curitiba',
+};
+const cidadeDoEndereco = (c?: string) => (c && ALIAS[c.toLowerCase()]) || 'outra';
 
 const brl0 = (v: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(v);
@@ -83,6 +107,16 @@ export function SimuladorPreco() {
   const [cidadeId, setCidadeId] = useState('outra');
   const [categoriaId, setCategoriaId] = useState<CategoriaId>('economica');
   const [dinamica, setDinamica] = useState(1);
+  const [modo, setModo] = useState<'rota' | 'manual'>('rota');
+  const [temRota, setTemRota] = useState(false);
+
+  const aplicarRota = (r: Rota | null) => {
+    if (!r) return setTemRota(false);
+    setKmStr(String(r.km).replace('.', ','));
+    setMinStr(String(r.min));
+    setCidadeId(cidadeDoEndereco(r.cidade));
+    setTemRota(true);
+  };
 
   const km = parseNum(kmStr);
   const min = parseNum(minStr);
@@ -110,12 +144,37 @@ export function SimuladorPreco() {
     return { uber, nn, tabela };
   }, [categoria, cidade, km, min, dinamica]);
 
-  const valido = km > 0;
+  // No modo origem/destino, só mostra a estimativa depois que a rota foi calculada
+  const valido = km > 0 && (modo === 'manual' || temRota);
 
   return (
     <div>
       {/* Entradas */}
       <div className="rounded-2xl border-2 border-green-500/30 bg-gray-900 p-4 sm:p-6">
+        <div className="mb-4 inline-flex rounded-xl bg-gray-800 p-1 text-sm font-medium" role="tablist">
+          {(
+            [
+              ['rota', 'Origem e destino'],
+              ['manual', 'Distância e tempo'],
+            ] as const
+          ).map(([m, label]) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={modo === m}
+              onClick={() => setModo(m)}
+              className={`rounded-lg px-3 py-2 transition-all ${modo === m ? 'bg-green-500 text-gray-950' : 'text-gray-400'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {modo === 'rota' ? (
+          <RotaInputs onRota={aplicarRota} perto={CENTRO[cidadeId]} />
+        ) : (
+          <>
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <div>
             <label htmlFor="sim-km" className="block text-sm font-medium text-gray-300 mb-1">
@@ -149,6 +208,8 @@ export function SimuladorPreco() {
         <p className="mt-2 text-xs text-gray-500">
           Dica: veja a distância e o tempo da rota no Google Maps ou no Waze.
         </p>
+          </>
+        )}
 
         <div className="mt-4">
           <label htmlFor="sim-cidade" className="block text-sm font-medium text-gray-300 mb-1">
@@ -226,7 +287,7 @@ export function SimuladorPreco() {
               {dinamica > 1 && <> com dinâmico de {fmtMult(dinamica)}</>}
             </>
           ) : (
-            'Digite a distância da corrida'
+            modo === 'rota' ? 'Escolha a origem e o destino para ver o preço' : 'Digite a distância da corrida'
           )}
         </h2>
         {valido && (

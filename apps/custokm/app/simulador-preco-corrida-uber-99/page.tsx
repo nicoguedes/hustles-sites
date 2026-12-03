@@ -73,7 +73,7 @@ export const metadata: Metadata = {
 const faq = [
   {
     q: 'Como simular o preço de uma corrida da 99 ou do Uber?',
-    a: `Informe a distância em km e o tempo estimado da viagem (você encontra os dois no Google Maps ou no Waze), escolha a cidade e a categoria. O simulador do CustoKm mostra a faixa de preço estimada do Uber e da 99 lado a lado. Para o valor exato, abra o app, digite o destino e veja o preço antes de confirmar: tanto o Uber quanto a 99 mostram o valor antes de você pedir o carro.`,
+    a: `Digite a origem e o destino (ou use sua localização): o simulador calcula a rota, a distância e o tempo com trânsito e identifica a cidade. Se preferir, informe a distância e o tempo manualmente. Depois escolha a categoria. O simulador do CustoKm mostra a faixa de preço estimada do Uber e da 99 lado a lado. Para o valor exato, abra o app, digite o destino e veja o preço antes de confirmar: tanto o Uber quanto a 99 mostram o valor antes de você pedir o carro.`,
   },
   {
     q: 'Quanto custa uma corrida de Uber de 10 km?',
@@ -144,7 +144,7 @@ export default function SimuladorPrecoCorridaPage() {
             Simulador de preço de corrida Uber e 99
           </h1>
           <p className="mt-2 text-gray-400">
-            Quanto vai custar sua corrida? Informe a distância e o tempo e veja a estimativa do Uber e da 99 lado a lado.
+            Quanto vai custar sua corrida? Digite a origem e o destino e veja a estimativa do Uber e da 99 lado a lado.
           </p>
           <a
             href="/calculadoras/vale-a-pena-corrida"
