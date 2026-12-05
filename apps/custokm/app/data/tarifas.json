@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "generatedAt": "2026-12-03T16:40:40Z",
+  "generatedAt": "2026-12-05T19:47:33Z",
   "atualizadoEm": "dez/2026",
   "periodoAmostra": "junho a novembro de 2026",
   "periodo": {
@@ -9,7 +9,7 @@
   },
   "janelaEmissao": {
     "inicio": "2026-06-01",
-    "fim": "2026-12-03"
+    "fim": "2026-12-05"
   },
   "fonte": {
     "descricao": "CEAP — Câmara dos Deputados, dados abertos (recibos Uber/99 em PDF)",
@@ -18,32 +18,32 @@
     ]
   },
   "amostra": {
-    "selecionados": 2779,
+    "selecionados": 2847,
     "pdfsSorteados": 800,
     "pdfsBaixados": 800,
-    "recibosLidos": 735,
-    "taxaLeitura": 0.919,
-    "recibosUsados": 499
+    "recibosLidos": 725,
+    "taxaLeitura": 0.906,
+    "recibosUsados": 492
   },
   "categorias": {
     "economica": {
       "uber": {
         "nome": "UberX",
-        "base": 4.61,
-        "porKm": 1.26,
-        "porMin": 0.46,
-        "minima": 9.0,
-        "amostras": 179,
+        "base": 6.04,
+        "porKm": 1.29,
+        "porMin": 0.38,
+        "minima": 9.9,
+        "amostras": 161,
         "confianca": "alta",
         "metodo": "regressao"
       },
       "noventaENove": {
         "nome": "99Pop",
-        "base": 4.4,
+        "base": 4.38,
         "porKm": 1.6,
         "porMin": 0.09,
         "minima": 7.5,
-        "amostras": 148,
+        "amostras": 149,
         "confianca": "alta",
         "metodo": "regressao"
       }
@@ -51,17 +51,17 @@
     "conforto": {
       "uber": {
         "nome": "Uber Comfort",
-        "base": 6.86,
-        "porKm": 1.53,
-        "porMin": 0.62,
+        "base": 7.06,
+        "porKm": 1.91,
+        "porMin": 0.43,
         "minima": 13.0,
-        "amostras": 73,
+        "amostras": 96,
         "confianca": "alta",
         "metodo": "regressao"
       },
       "noventaENove": {
         "nome": "99Plus",
-        "base": 5.26,
+        "base": 5.24,
         "porKm": 1.91,
         "porMin": 0.11,
         "minima": 8.4,
@@ -73,11 +73,11 @@
     "premium": {
       "uber": {
         "nome": "Uber Black",
-        "base": 6.81,
-        "porKm": 2.69,
-        "porMin": 0.67,
-        "minima": 16.7,
-        "amostras": 88,
+        "base": 8.28,
+        "porKm": 2.57,
+        "porMin": 0.75,
+        "minima": 17.0,
+        "amostras": 75,
         "confianca": "alta",
         "metodo": "regressao"
       },
@@ -86,69 +86,69 @@
   },
   "faixa": {
     "uber": {
-      "baixo": 0.86,
-      "alto": 1.22
+      "baixo": 0.85,
+      "alto": 1.18
     },
     "99": {
       "baixo": 0.88,
-      "alto": 1.24
+      "alto": 1.23
     }
   },
   "cidades": [
     {
       "id": "sao-paulo",
       "nome": "São Paulo",
-      "fator": 1.24,
-      "amostras": 23,
+      "fator": 1.16,
+      "amostras": 28,
       "confianca": "média"
     },
     {
       "id": "rio-de-janeiro",
       "nome": "Rio de Janeiro",
-      "fator": 1.14,
+      "fator": 1.04,
       "amostras": 32,
       "confianca": "média"
     },
     {
       "id": "belo-horizonte",
       "nome": "Belo Horizonte",
-      "fator": 0.99,
-      "amostras": 71,
+      "fator": 1.0,
+      "amostras": 66,
       "confianca": "alta"
     },
     {
       "id": "brasilia",
       "nome": "Brasília",
-      "fator": 0.96,
-      "amostras": 136,
+      "fator": 0.97,
+      "amostras": 119,
       "confianca": "alta"
     },
     {
       "id": "porto-alegre",
       "nome": "Porto Alegre",
-      "fator": 0.98,
-      "amostras": 22,
+      "fator": 0.97,
+      "amostras": 20,
       "confianca": "média"
     },
     {
       "id": "salvador",
       "nome": "Salvador",
-      "fator": 0.98,
-      "amostras": 15,
-      "confianca": "baixa"
+      "fator": 1.0,
+      "amostras": 26,
+      "confianca": "média"
     },
     {
       "id": "curitiba",
       "nome": "Curitiba",
-      "fator": 1.1,
-      "amostras": 11,
+      "fator": 1.0,
+      "amostras": 7,
       "confianca": "baixa"
     },
     {
       "id": "outra",
       "nome": "Outra cidade (média)",
       "fator": 1.0,
-      "amostras": 499,
+      "amostras": 492,
       "confianca": "média"
     }
   ]
