@@ -1,10 +1,10 @@
 {
   "source": "Banco Central do Brasil — SGS (api.bcb.gov.br)",
-  "fetchedAt": "2026-12-02T23:33:30.152Z",
+  "fetchedAt": "2026-12-08T01:45:39.669Z",
   "selic": 13.75,
   "cdi": 13.65,
   "ipca12m": 4.63,
-  "poupancaAnual": 8.36,
+  "poupancaAnual": 7.95,
   "series": {
     "selic": {
       "code": 432,
@@ -14,7 +14,7 @@
     "cdi": {
       "code": 4389,
       "valor": 13.65,
-      "date": "2026-12-01"
+      "date": "2026-12-04"
     },
     "ipca12m": {
       "code": 13522,
@@ -28,13 +28,13 @@
     },
     "trMensal": {
       "code": 226,
-      "valor": 0.1705,
-      "date": "2026-12-01"
+      "valor": 0.1098,
+      "date": "2026-12-04"
     },
     "poupancaMensal": {
       "code": 195,
-      "valor": 0.6714,
-      "date": "2026-12-01"
+      "valor": 0.6395,
+      "date": "2026-12-03"
     }
   }
 }
