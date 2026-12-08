@@ -1,6 +1,6 @@
 {
  "fonte": "BrasilAPI — /api/banks/v1",
- "atualizadoEm": "2026-12-02",
+ "atualizadoEm": "2026-12-08",
  "bancos": [
   {
    "codigo": "001",
@@ -484,7 +484,7 @@
   },
   {
    "codigo": "274",
-   "nome": "BMP SOCIEDADE DE CRÉDITO AO MICROEMPREENDEDOR E A EMPRESA DE PEQUENO PORTE LTDA."
+   "nome": "BMP SOCIEDADE DE CRÉDITO AO MICROEMPREENDEDOR E A EMPRESA DE PEQUENO PORTE LTDA. - EM LIQUIDAÇÃO EXTRAJUDICIAL"
   },
   {
    "codigo": "276",
@@ -1140,7 +1140,7 @@
   },
   {
    "codigo": "531",
-   "nome": "BMP SOCIEDADE DE CRÉDITO DIRETO S.A"
+   "nome": "BMP SOCIEDADE DE CRÉDITO DIRETO S.A - EM LIQUIDAÇÃO EXTRAJUDICIAL"
   },
   {
    "codigo": "532",
@@ -1184,7 +1184,7 @@
   },
   {
    "codigo": "542",
-   "nome": "CLOUDWALK INSTITUIÇÃO DE PAGAMENTO E SERVICOS LTDA"
+   "nome": "CLOUDWALK INSTITUIÇÃO DE PAGAMENTO E SERVICOS S.A."
   },
   {
    "codigo": "543",
@@ -1276,7 +1276,7 @@
   },
   {
    "codigo": "569",
-   "nome": "CONTA PRONTA INSTITUICAO DE PAGAMENTO LTDA"
+   "nome": "CONTA PRONTA INSTITUICAO DE PAGAMENTO LTDA - EM LIQUIDAÇÃO EXTRAJUDICIAL"
   },
   {
    "codigo": "571",
