@@ -38,7 +38,10 @@ export function etanolRatio(uf: string): number {
   return getFuelPrice(uf, 'etanol') / getFuelPrice(uf, 'gasolina');
 }
 
-export function datasetJsonLd(name: string, description: string, url: string) {
+/** Licença declarada pela ANP para o conteúdo de gov.br/anp (de onde vêm os dados). */
+export const ANP_LICENSE_URL = 'https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR';
+
+export function datasetJsonLd(name: string, description: string, url: string, uf?: string) {
   const [y, m] = FUEL_PERIOD.split('-').map(Number);
   const lastDay = new Date(y, m, 0).getDate();
   return {
@@ -57,7 +60,11 @@ export function datasetJsonLd(name: string, description: string, url: string) {
     isBasedOn: ANP_SOURCE_URL,
     temporalCoverage: `${FUEL_PERIOD}-01/${FUEL_PERIOD}-${String(lastDay).padStart(2, '0')}`,
     dateModified: FUEL_LAST_COLLECTION,
-    spatialCoverage: { '@type': 'Country', name: 'Brasil' },
+    license: ANP_LICENSE_URL,
+    // Google aceita só Text ou Place aqui (subtipos como Country/State são rejeitados).
+    spatialCoverage: uf
+      ? { '@type': 'Place', name: `${UF_NAMES[uf]}, Brasil` }
+      : { '@type': 'Place', name: 'Brasil' },
     measurementTechnique: `Média mensal (${FUEL_PERIOD_LABEL}) dos preços de revenda coletados pela ANP em postos de cada estado.`,
     variableMeasured: [
       { '@type': 'PropertyValue', name: 'Gasolina comum', unitText: 'BRL/litro' },

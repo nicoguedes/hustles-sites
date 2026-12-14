@@ -101,6 +101,7 @@ export default function EstadoPage({ params }: { params: { estado: string } }) {
           `Preço médio de combustíveis ${inState(uf)} — ANP, ${FUEL_PERIOD_LABEL}`,
           `Preço médio de revenda de gasolina comum, etanol hidratado${hasGnv ? ' e GNV' : ''} ${inState(uf)}, calculado a partir do Levantamento de Preços de Combustíveis da ANP (última coleta em ${LAST_COLLECTION_BR}).`,
           url,
+          uf,
         )}
       />
       <JsonLd
