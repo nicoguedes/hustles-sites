@@ -2,7 +2,7 @@
   "source": "ANP — Levantamento de Preços de Combustíveis",
   "period": "2026-11",
   "lastCollection": "2026-11-30",
-  "fetchedAt": "2026-12-08T01:46:03.311Z",
+  "fetchedAt": "2026-12-15T09:57:03.499Z",
   "states": {
     "AC": {
       "gasolina": 7.42,
