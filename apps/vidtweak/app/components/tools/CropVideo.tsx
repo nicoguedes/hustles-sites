@@ -70,9 +70,16 @@ export default function CropVideo({ locale, t }: { locale: string; t: ToolTransl
         const input = 'input' + getExtension(file.name);
         const output = 'output.mp4';
         await ffmpeg.writeFile(input, await fetchFile(file));
+        // libx264 needs even dimensions: round the crop box down to even values and
+        // never exceed the source frame (otherwise FFmpeg fails on odd sizes / oversized boxes).
+        const int = (v: string, min: number) => Math.max(min, Math.floor(Number(v)) || 0);
+        const w = int(cropW, 2);
+        const h = int(cropH, 2);
+        const x = int(cropX, 0);
+        const y = int(cropY, 0);
         await execOrThrow(ffmpeg, [
           '-i', input,
-          '-vf', `crop=${cropW}:${cropH}:${cropX}:${cropY}`,
+          '-vf', `crop=trunc(min(${w}\\,iw)/2)*2:trunc(min(${h}\\,ih)/2)*2:${x}:${y}`,
           output,
         ]);
         const data = await ffmpeg.readFile(output);

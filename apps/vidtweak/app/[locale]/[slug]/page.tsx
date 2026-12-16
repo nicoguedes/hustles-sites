@@ -39,12 +39,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (page) {
     const pageT = dict.pages[page.id];
     if (!pageT) return {};
+    // Same as tool pages: avoid "| VidTweak | VidTweak" when the title already has the brand.
+    const pageTitle = pageT.metaTitle.includes('VidTweak') ? pageT.metaTitle : `${pageT.metaTitle} | VidTweak`;
 
     return {
-      title: pageT.metaTitle,
+      title: { absolute: pageTitle },
       description: pageT.metaDescription,
       openGraph: {
-        title: pageT.metaTitle,
+        title: pageTitle,
         description: pageT.metaDescription,
         url: `https://vidtweak.com/${locale}/${page.slugs[locale]}`,
         siteName: 'VidTweak',
@@ -149,6 +151,19 @@ export default function SlugPage({ params }: PageProps) {
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   };
 
+  const faqJsonLd = t.editorial?.faqs.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        inLanguage: locale,
+        mainEntity: t.editorial.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      }
+    : null;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Server-rendered SEO content — visible to crawlers */}
@@ -156,6 +171,12 @@ export default function SlugPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
       <div className="max-w-3xl mx-auto text-center mb-10">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white">
           {t.title}

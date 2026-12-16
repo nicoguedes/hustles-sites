@@ -1,4 +1,20 @@
 import type { Locale } from './config';
+import { editorialByLocale } from './editorial';
+
+export interface ToolEditorial {
+  howItWorks: string;
+  howItWorksContent: string;
+  whyItMatters: string;
+  whyItMattersContent: string;
+  privacyTitle: string;
+  privacyContent: string;
+  useCases: string;
+  useCasesContent: string;
+  tips: string;
+  tipsContent: string;
+  faqTitle: string;
+  faqs: { q: string; a: string }[];
+}
 
 export interface ToolTranslations {
   title: string;
@@ -16,20 +32,7 @@ export interface ToolTranslations {
   errorFailed: string;
   complete: string;
   startOver: string;
-  editorial?: {
-    howItWorks: string;
-    howItWorksContent: string;
-    whyItMatters: string;
-    whyItMattersContent: string;
-    privacyTitle: string;
-    privacyContent: string;
-    useCases: string;
-    useCasesContent: string;
-    tips: string;
-    tipsContent: string;
-    faqTitle: string;
-    faqs: { q: string; a: string }[];
-  };
+  editorial?: ToolEditorial;
 }
 
 export interface PageTranslations {
@@ -2723,5 +2726,11 @@ const dictionaries: Record<Locale, SiteTranslations> = {
 };
 
 export function getDictionary(locale: Locale): SiteTranslations {
-  return dictionaries[locale] || dictionaries.en;
+  const dict = dictionaries[locale] || dictionaries.en;
+  const extra = editorialByLocale[locale] ?? {};
+  const tools: Record<string, ToolTranslations> = {};
+  for (const [id, t] of Object.entries(dict.tools)) {
+    tools[id] = t.editorial || !extra[id] ? t : { ...t, editorial: extra[id] };
+  }
+  return { ...dict, tools };
 }

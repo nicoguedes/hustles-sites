@@ -6,17 +6,15 @@ import VideoToolLayout, { type ToolTranslations, getExtension } from '../VideoTo
 import { execOrThrow, outputFilename } from '../../utils/ffmpeg';
 import { getToolUi } from '../../i18n/toolUi';
 
+/**
+ * Accepts "45", "1:30", "1:02:03" (and decimals like "12.5" / "12,5") and returns
+ * seconds as a string FFmpeg understands. Invalid input falls back to 0.
+ */
 function parseTime(val: string): string {
-  const parts = val.split(':').map(Number);
-  if (parts.length === 2) {
-    const [m, s] = parts;
-    return `00:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  }
-  if (parts.length === 3) {
-    const [h, m, s] = parts;
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  }
-  return '00:00:00';
+  const parts = val.trim().replace(',', '.').split(':').map(Number);
+  if (parts.length > 3 || parts.some((n) => !Number.isFinite(n) || n < 0)) return '0';
+  const seconds = parts.reduce((acc, n) => acc * 60 + n, 0);
+  return String(Math.round(seconds * 1000) / 1000);
 }
 
 export default function TrimVideo({ locale, t }: { locale: string; t: ToolTranslations }) {
